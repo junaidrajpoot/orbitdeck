@@ -27,9 +27,11 @@
 > **OrbitDeck** is a fork of [GravityRoute](https://github.com/junaidrajpoot/gravityroute), which comes from [AnyRoute CC](https://github.com/junaidrajpoot/anyroute), itself a fork of [free-claude-code](https://github.com/Alishahryar1/free-claude-code) by Ali Khokhar and contributors. All are licensed under the GNU AGPL v3. The list of free providers was compared with the MIT-licensed [FreeLLMAPI](https://github.com/tashfeenahmed/freellmapi). See [LICENSE](LICENSE); the source of every release is available in this repository.
 <!-- rebrand:attribution:end -->
 
-**OrbitDeck** gives **Google Antigravity** a model menu you control. Add keys from
-free or paid providers, choose which model stands behind each name, press
-**Connect** once, and the menu appears in Antigravity.
+**OrbitDeck** lets you use **Google Antigravity free** of API charges with free-tier
+models from OpenRouter, NVIDIA NIM, Gemini and more. Its menu has **Opus 5.6**,
+**Sonnet 5.6**, **Fable 5.2** and **GPT-6.3 Astra** choices, plus the Gemini names,
+each mapped to a strong free model you choose. Add your keys, press **Connect**
+once, and the menu appears in Antigravity.
 
 > **The names are labels.** "Claude Opus 5.6" or "GPT-6 Astra" in the menu runs on
 > the model *you* put behind it, such as a strong free model from OpenRouter or
