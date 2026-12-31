@@ -5,16 +5,16 @@ from typing import cast
 
 import pytest
 
-from gravityroute.core.anthropic.native import NativeMessagesError
-from gravityroute.core.anthropic.native_stream import (
+from orbitdeck.core.anthropic.native import NativeMessagesError
+from orbitdeck.core.anthropic.native_stream import (
     NativeMessagesRelay,
     NativeMessagesStreamState,
 )
-from gravityroute.core.anthropic.sse import parse_sse_lines
-from gravityroute.core.anthropic.sse_aggregation import (
+from orbitdeck.core.anthropic.sse import parse_sse_lines
+from orbitdeck.core.anthropic.sse_aggregation import (
     aggregate_anthropic_sse_to_message,
 )
-from gravityroute.core.json_types import JsonObject, JsonValue
+from orbitdeck.core.json_types import JsonObject, JsonValue
 from tests.wire_payload import object_payload
 
 _START: JsonObject = {

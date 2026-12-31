@@ -8,18 +8,18 @@ import httpx
 import pytest
 from openai import AsyncOpenAI
 
-from gravityroute.application.errors import InvalidRequestError
-from gravityroute.application.model_metadata import ProviderModelInfo
-from gravityroute.config.constants import ANTHROPIC_DEFAULT_MAX_OUTPUT_TOKENS
-from gravityroute.config.provider_catalog import DEEPINFRA_DEFAULT_BASE
-from gravityroute.core.anthropic.models import MessagesRequest
-from gravityroute.core.reasoning import (
+from orbitdeck.application.errors import InvalidRequestError
+from orbitdeck.application.model_metadata import ProviderModelInfo
+from orbitdeck.config.constants import ANTHROPIC_DEFAULT_MAX_OUTPUT_TOKENS
+from orbitdeck.config.provider_catalog import DEEPINFRA_DEFAULT_BASE
+from orbitdeck.core.anthropic.models import MessagesRequest
+from orbitdeck.core.reasoning import (
     ReasoningCapability,
     ReasoningEffort,
     ReasoningPolicy,
 )
-from gravityroute.providers.model_listing import ModelListResponseError
-from gravityroute.providers.openai_chat import OpenAIChatProvider
+from orbitdeck.providers.model_listing import ModelListResponseError
+from orbitdeck.providers.openai_chat import OpenAIChatProvider
 from tests.providers.support import (
     REASONING_OFF,
     REASONING_ON,
@@ -291,7 +291,7 @@ async def test_model_catalog_uses_absolute_public_url() -> None:
         return AsyncOpenAI(*args, **kwargs)
 
     with patch(
-        "gravityroute.providers.openai_chat.client.AsyncOpenAI",
+        "orbitdeck.providers.openai_chat.client.AsyncOpenAI",
         side_effect=build_client,
     ):
         provider = profiled_provider(

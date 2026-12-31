@@ -2,11 +2,11 @@
 
 import pytest
 
-from gravityroute.core.failures import ExecutionFailure
-from gravityroute.core.json_types import JsonObject, JsonValue
-from gravityroute.core.reasoning import ReasoningPolicy
-from gravityroute.providers.admission import ProviderAdmissionController
-from gravityroute.providers.groq import GroqProvider
+from orbitdeck.core.failures import ExecutionFailure
+from orbitdeck.core.json_types import JsonObject, JsonValue
+from orbitdeck.core.reasoning import ReasoningPolicy
+from orbitdeck.providers.admission import ProviderAdmissionController
+from orbitdeck.providers.groq import GroqProvider
 from tests.api.test_delivered_stream_recovery import text_events
 from tests.provider_calls import provider_call
 from tests.providers.request_factory import make_messages_request

@@ -5,16 +5,16 @@ from typing import Literal
 
 import pytest
 
-from gravityroute.config.admin.custom_providers import CustomProviderMutation
-from gravityroute.config.admin.persistence import prepare_admin_update
-from gravityroute.config.admin.values import load_config_response
-from gravityroute.config.custom_providers import CUSTOM_PROVIDERS_ENV
-from gravityroute.config.loader import (
+from orbitdeck.config.admin.custom_providers import CustomProviderMutation
+from orbitdeck.config.admin.persistence import prepare_admin_update
+from orbitdeck.config.admin.values import load_config_response
+from orbitdeck.config.custom_providers import CUSTOM_PROVIDERS_ENV
+from orbitdeck.config.loader import (
     ManagedConfigSnapshot,
     compose_settings_snapshot,
 )
-from gravityroute.core.json_types import JsonObject
-from gravityroute.runtime.diagnostics import settings_report
+from orbitdeck.core.json_types import JsonObject
+from orbitdeck.runtime.diagnostics import settings_report
 from tests.config.credential_support import credential_edit
 from tests.wire_payload import object_payload
 

@@ -10,10 +10,10 @@ import pytest
 from fastapi.testclient import TestClient
 from openai import AsyncOpenAI
 
-from gravityroute.config.provider_catalog import NVIDIA_NIM_DEFAULT_BASE
-from gravityroute.config.settings import Settings
-from gravityroute.core.json_types import JsonObject
-from gravityroute.providers.nvidia_nim import NvidiaNimProvider
+from orbitdeck.config.provider_catalog import NVIDIA_NIM_DEFAULT_BASE
+from orbitdeck.config.settings import Settings
+from orbitdeck.core.json_types import JsonObject
+from orbitdeck.providers.nvidia_nim import NvidiaNimProvider
 from tests.api.support import create_test_app
 from tests.api.test_delivered_stream_recovery import text_events
 from tests.providers.support import immediate_admission, make_provider_config
@@ -137,7 +137,7 @@ def nim_app(reply: Callable[[httpx2.Request], httpx2.Response]):
         http_client=httpx2.AsyncClient(transport=httpx2.MockTransport(reply)),
     )
     with patch(
-        "gravityroute.providers.openai_chat.client.AsyncOpenAI",
+        "orbitdeck.providers.openai_chat.client.AsyncOpenAI",
         return_value=client,
     ):
         provider = NvidiaNimProvider(

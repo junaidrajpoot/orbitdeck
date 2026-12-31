@@ -4,15 +4,15 @@ from collections.abc import Mapping
 
 import pytest
 
-from gravityroute.core.anthropic.native import NativeMessagesOptions
-from gravityroute.core.history_replay import (
+from orbitdeck.core.anthropic.native import NativeMessagesOptions
+from orbitdeck.core.history_replay import (
     ReplayOrigin,
     ReplayRecord,
     encode_replay,
     prepare_history,
 )
-from gravityroute.core.json_types import JsonObject, JsonValue
-from gravityroute.core.openai_responses import (
+from orbitdeck.core.json_types import JsonObject, JsonValue
+from orbitdeck.core.openai_responses import (
     OpenAIResponsesRequest,
     ResponsesConversionError,
     ResponsesMessagesRequest,

@@ -6,17 +6,17 @@ import httpx2
 import openai
 import pytest
 
-from gravityroute.config.constants import PROVIDER_MAX_ATTEMPTS_DEFAULT
-from gravityroute.core.failures import ExecutionFailure, FailureKind
-from gravityroute.providers.admission import (
+from orbitdeck.config.constants import PROVIDER_MAX_ATTEMPTS_DEFAULT
+from orbitdeck.core.failures import ExecutionFailure, FailureKind
+from orbitdeck.providers.admission import (
     ProviderAdmissionController,
     ProviderOperationKind,
 )
-from gravityroute.providers.base import ProviderConfig
-from gravityroute.providers.canonical_failures import overloaded_provider_failure
-from gravityroute.providers.failure_classification import classify
-from gravityroute.providers.nvidia_nim import NvidiaNimProvider
-from gravityroute.providers.open_router import OpenRouterProvider
+from orbitdeck.providers.base import ProviderConfig
+from orbitdeck.providers.canonical_failures import overloaded_provider_failure
+from orbitdeck.providers.failure_classification import classify
+from orbitdeck.providers.nvidia_nim import NvidiaNimProvider
+from orbitdeck.providers.open_router import OpenRouterProvider
 from tests.provider_calls import provider_call
 from tests.providers.request_factory import make_messages_request
 from tests.providers.support import (
@@ -169,7 +169,7 @@ async def test_degraded_function_exhaustion_is_detailed_redacted_overload() -> N
             new_callable=AsyncMock,
             side_effect=error,
         ) as create,
-        patch("gravityroute.providers.attempt_loop.loop.trace_event") as trace,
+        patch("orbitdeck.providers.attempt_loop.loop.trace_event") as trace,
         pytest.raises(ExecutionFailure) as exc_info,
     ):
         [

@@ -5,23 +5,23 @@ from copy import deepcopy
 
 import pytest
 
-from gravityroute.api.response_streams import (
+from orbitdeck.api.response_streams import (
     ManagedStreamingResponse,
     gemini_sse_streaming_response,
 )
-from gravityroute.application.response_collection import (
+from orbitdeck.application.response_collection import (
     WireProtocol,
     collect_response,
 )
-from gravityroute.core.anthropic.sse import parse_sse_text
-from gravityroute.core.async_iterators import AsyncCloseable
-from gravityroute.core.chat_completions.request import ChatRequest
-from gravityroute.core.chat_completions.response import ChatResponseAccumulator
-from gravityroute.core.failures import ExecutionFailure
-from gravityroute.core.gemini import GeminiRequest
-from gravityroute.core.json_types import JsonObject
-from gravityroute.core.stream_output import StreamOutput
-from gravityroute.providers.open_router.client import OpenRouterProvider
+from orbitdeck.core.anthropic.sse import parse_sse_text
+from orbitdeck.core.async_iterators import AsyncCloseable
+from orbitdeck.core.chat_completions.request import ChatRequest
+from orbitdeck.core.chat_completions.response import ChatResponseAccumulator
+from orbitdeck.core.failures import ExecutionFailure
+from orbitdeck.core.gemini import GeminiRequest
+from orbitdeck.core.json_types import JsonObject
+from orbitdeck.core.stream_output import StreamOutput
+from orbitdeck.providers.open_router.client import OpenRouterProvider
 from tests.api.test_native_tool_wire_contract import public_frames
 from tests.core.test_chat_accounting_trailers import accounting, terminal
 from tests.core.test_chat_tool_buffer import call, event

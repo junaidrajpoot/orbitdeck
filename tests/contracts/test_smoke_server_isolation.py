@@ -9,15 +9,15 @@ from types import SimpleNamespace
 
 import pytest
 
-from gravityroute.config import paths
-from gravityroute.config.env_migrations import (
+from orbitdeck.config import paths
+from orbitdeck.config.env_migrations import (
     CONFIG_SCHEMA_VERSION,
     atomic_write_managed_config,
 )
-from gravityroute.config.loader import ManagedConfigStore, get_settings
-from gravityroute.core.interprocess_lock import InterprocessFileLock
-from gravityroute.core.json_types import load_json_value
-from smoke.lib.child_process import cmd_gr_server
+from orbitdeck.config.loader import ManagedConfigStore, get_settings
+from orbitdeck.core.interprocess_lock import InterprocessFileLock
+from orbitdeck.core.json_types import load_json_value
+from smoke.lib.child_process import cmd_od_server
 from smoke.lib.config import SmokeConfig
 from smoke.lib.server import RunningServer, start_server
 
@@ -27,7 +27,7 @@ def smoke_config(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
     home = tmp_path / "user-home"
     monkeypatch.setenv("HOME", str(home))
     monkeypatch.setenv("USERPROFILE", str(home))
-    monkeypatch.setattr(paths, "config_dir_path", lambda: home / ".gravityroute")
+    monkeypatch.setattr(paths, "config_dir_path", lambda: home / ".orbitdeck")
     store = ManagedConfigStore()
     store.initialize({})
     values = dict(store.read({}).managed)
@@ -57,11 +57,11 @@ def probe_command():
     probe = textwrap.dedent("""
         import json, os
         from http.server import BaseHTTPRequestHandler, HTTPServer
-        from gravityroute.cli import entrypoints
-        from gravityroute.config import paths
-        from gravityroute.config.api_keys import api_key_values
-        from gravityroute.config.loader import get_settings
-        from gravityroute.core.interprocess_lock import InterprocessFileLock
+        from orbitdeck.cli import entrypoints
+        from orbitdeck.config import paths
+        from orbitdeck.config.api_keys import api_key_values
+        from orbitdeck.config.loader import get_settings
+        from orbitdeck.core.interprocess_lock import InterprocessFileLock
 
         def serve():
             settings = get_settings()
@@ -89,7 +89,7 @@ def probe_command():
                     server.serve_forever()
         entrypoints.serve = serve
     """)
-    return [sys.executable, "-c", probe + "\n" + cmd_gr_server()[-1]]
+    return [sys.executable, "-c", probe + "\n" + cmd_od_server()[-1]]
 
 
 def snapshot(server: RunningServer):
@@ -144,8 +144,8 @@ def test_explicit_smoke_home_remains_authoritative(
 ) -> None:
     home = tmp_path / "caller-home"
     atomic_write_managed_config(
-        {"GR_CONFIG_SCHEMA": CONFIG_SCHEMA_VERSION, "ANTHROPIC_AUTH_TOKEN": "caller"},
-        path=home / ".gravityroute" / ".env",
+        {"OD_CONFIG_SCHEMA": CONFIG_SCHEMA_VERSION, "ANTHROPIC_AUTH_TOKEN": "caller"},
+        path=home / ".orbitdeck" / ".env",
     )
     with start_server(
         smoke_config,
@@ -154,11 +154,11 @@ def test_explicit_smoke_home_remains_authoritative(
         env_unset={"NVIDIA_NIM_API_KEY", "GROQ_API_KEY", "ANTHROPIC_AUTH_TOKEN"},
     ) as server:
         state = snapshot(server)
-    assert state["config"] == str(home / ".gravityroute")
+    assert state["config"] == str(home / ".orbitdeck")
     assert state["keys"] == []
     assert state["token"] != "managed-proxy-token"
-    assert state["auth"] == str(home / ".gravityroute" / "auth" / "openai.json")
-    assert (home / ".gravityroute").is_dir()
+    assert state["auth"] == str(home / ".orbitdeck" / "auth" / "openai.json")
+    assert (home / ".orbitdeck").is_dir()
 
 
 @pytest.mark.parametrize("failure", ["health", "spawn"])
@@ -194,7 +194,7 @@ def test_failed_smoke_start_cleans_private_state(
         start_server(replace(smoke_config, timeout_s=0.1), command=command),
     ):
         pytest.fail("startup should fail")
-    assert not Path(captured["GR_SMOKE_CONFIG_DIR"]).exists()
+    assert not Path(captured["OD_SMOKE_CONFIG_DIR"]).exists()
 
 
 class WindowsPermissionError(PermissionError):
@@ -223,7 +223,7 @@ def test_smoke_cleanup_waits_for_windows_handle_release(
         server_runtime.TemporaryDirectory, "cleanup", sharing_violation_once
     )
     with server_runtime.server_environment({}, caller_home=False) as env:
-        private = Path(env["GR_SMOKE_CONFIG_DIR"])
+        private = Path(env["OD_SMOKE_CONFIG_DIR"])
         assert private.is_dir()
     assert len(attempts) == 2
     assert not private.exists()

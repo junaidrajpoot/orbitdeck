@@ -7,10 +7,10 @@ from pathlib import Path
 
 import pytest
 
-from gravityroute.application.model_catalog import read_model_catalog
-from gravityroute.application.ports import ModelCatalogPort
-from gravityroute.core.async_rwlock import AsyncReadWriteLock
-from gravityroute.runtime.provider_manager import ProviderRuntimeManager
+from orbitdeck.application.model_catalog import read_model_catalog
+from orbitdeck.application.ports import ModelCatalogPort
+from orbitdeck.core.async_rwlock import AsyncReadWriteLock
+from orbitdeck.runtime.provider_manager import ProviderRuntimeManager
 
 
 class FileCatalogPublisher:

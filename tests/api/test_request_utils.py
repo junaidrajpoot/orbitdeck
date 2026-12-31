@@ -6,12 +6,12 @@ from unittest.mock import MagicMock, patch
 
 import pytest
 
-from gravityroute.core.anthropic import get_token_count
-from gravityroute.core.anthropic.models import (
+from orbitdeck.core.anthropic import get_token_count
+from orbitdeck.core.anthropic.models import (
     NativeTokenCountMessage,
     SystemContent,
 )
-from gravityroute.core.json_types import JsonObject, JsonValue
+from orbitdeck.core.json_types import JsonObject, JsonValue
 
 
 class TestGetTokenCount:
@@ -297,7 +297,7 @@ class TestGetTokenCount:
         msg.content = [{"type": "tool_result", "tool_use_id": "t1", "content": parts}]
 
         with patch(
-            "gravityroute.core.anthropic.tokens.estimate_text_tokens",
+            "orbitdeck.core.anthropic.tokens.estimate_text_tokens",
             side_effect=len,
         ):
             count = get_token_count([msg])
@@ -311,7 +311,7 @@ class TestGetTokenCount:
         msg = MagicMock()
         msg.content = user_text
         with patch(
-            "gravityroute.core.anthropic.tokens.estimate_text_tokens",
+            "orbitdeck.core.anthropic.tokens.estimate_text_tokens",
             side_effect=len,
         ):
             count = get_token_count([msg], system=system_text)

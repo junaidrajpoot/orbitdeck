@@ -4,8 +4,8 @@ import json
 
 import pytest
 
-from gravityroute.core.json_types import JsonObject, load_json_value
-from gravityroute.core.tool_input_repair import repair_tool_input
+from orbitdeck.core.json_types import JsonObject, load_json_value
+from orbitdeck.core.tool_input_repair import repair_tool_input
 
 QUESTION: JsonObject = {
     "question": 'Run "ffmpeg [x]" now?',

@@ -7,15 +7,15 @@ import httpx2
 import pytest
 from openai import AsyncOpenAI
 
-from gravityroute.application.errors import InvalidRequestError
-from gravityroute.application.model_metadata import ProviderModelInfo
-from gravityroute.config.constants import ANTHROPIC_DEFAULT_MAX_OUTPUT_TOKENS
-from gravityroute.config.provider_catalog import FEATHERLESS_DEFAULT_BASE
-from gravityroute.core.anthropic.models import MessagesRequest
-from gravityroute.core.model_capabilities import ModelInputModality
-from gravityroute.core.reasoning import ReasoningPolicy
-from gravityroute.providers.model_listing import ModelListResponseError
-from gravityroute.providers.openai_chat import OpenAIChatProvider
+from orbitdeck.application.errors import InvalidRequestError
+from orbitdeck.application.model_metadata import ProviderModelInfo
+from orbitdeck.config.constants import ANTHROPIC_DEFAULT_MAX_OUTPUT_TOKENS
+from orbitdeck.config.provider_catalog import FEATHERLESS_DEFAULT_BASE
+from orbitdeck.core.anthropic.models import MessagesRequest
+from orbitdeck.core.model_capabilities import ModelInputModality
+from orbitdeck.core.reasoning import ReasoningPolicy
+from orbitdeck.providers.model_listing import ModelListResponseError
+from orbitdeck.providers.openai_chat import OpenAIChatProvider
 from tests.mock_calls import keyword_arguments
 from tests.providers.support import (
     REASONING_OFF,
@@ -276,7 +276,7 @@ async def test_catalog_fetches_all_pages_filters_strictly_and_deduplicates_overl
     )
     monkeypatch.setattr(featherless_provider._client, "get", mock_get)
 
-    with patch("gravityroute.providers.admission.trace_event") as trace:
+    with patch("orbitdeck.providers.admission.trace_event") as trace:
         model_infos = await featherless_provider.list_model_infos()
 
     assert model_infos == frozenset(

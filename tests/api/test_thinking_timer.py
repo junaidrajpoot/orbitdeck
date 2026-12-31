@@ -8,20 +8,20 @@ import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
-from gravityroute.api import thinking_timer
-from gravityroute.api.response_streams import ManagedStreamingResponse
-from gravityroute.application.ports import ProviderCall
-from gravityroute.config.settings import Settings
-from gravityroute.core.chat_completions.request import ChatRequest
-from gravityroute.core.chat_completions.response import ChatOutput
-from gravityroute.core.failures import ExecutionFailure, FailureKind
-from gravityroute.core.json_types import (
+from orbitdeck.api import thinking_timer
+from orbitdeck.api.response_streams import ManagedStreamingResponse
+from orbitdeck.application.ports import ProviderCall
+from orbitdeck.config.settings import Settings
+from orbitdeck.core.chat_completions.request import ChatRequest
+from orbitdeck.core.chat_completions.response import ChatOutput
+from orbitdeck.core.failures import ExecutionFailure, FailureKind
+from orbitdeck.core.json_types import (
     JsonObject,
     json_object,
     json_objects,
     load_json_value,
 )
-from gravityroute.core.stream_output import StreamOutput
+from orbitdeck.core.stream_output import StreamOutput
 from tests.api.support import create_test_app, provider_manager_for_app
 
 type Stream = Callable[[ChatRequest, ProviderCall], AsyncIterator[StreamOutput]]
@@ -149,7 +149,7 @@ def test_a_failure_is_always_visible(quiet: float) -> None:
     if quiet:
         # Antigravity drops errors inside a started stream.
         assert (status, timers(deltas)) == (200, 1)
-        assert answer(deltas) == "GravityRoute could not get an answer: busy"
+        assert answer(deltas) == "OrbitDeck could not get an answer: busy"
         assert next(json_objects(events[-1]["choices"]))["finish_reason"] == "stop"
     else:
         assert status == 529

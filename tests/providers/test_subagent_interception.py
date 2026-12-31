@@ -2,16 +2,16 @@ import json
 
 import pytest
 
-from gravityroute.core.anthropic import ReasoningReplayMode
-from gravityroute.core.anthropic.sse import parse_sse_text
-from gravityroute.core.chat_completions.tool_calls import (
+from orbitdeck.core.anthropic import ReasoningReplayMode
+from orbitdeck.core.anthropic.sse import parse_sse_text
+from orbitdeck.core.chat_completions.tool_calls import (
     restore_tool_argument_aliases,
 )
-from gravityroute.core.openai_responses import (
+from orbitdeck.core.openai_responses import (
     OpenAIResponsesRequest,
     build_responses_chat_request,
 )
-from gravityroute.providers.openai_chat.stream_output import (
+from orbitdeck.providers.openai_chat.stream_output import (
     AnthropicChatStreamOutput,
     ChatStreamOutput,
     ChatStreamUsage,

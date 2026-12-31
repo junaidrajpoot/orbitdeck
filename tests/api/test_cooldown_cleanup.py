@@ -8,12 +8,12 @@ import httpx
 import httpx2
 import pytest
 
-from gravityroute.config.settings import Settings
-from gravityroute.core.diagnostics import ERROR_DETAIL_DISPLAY_CAP_BYTES
-from gravityroute.providers.admission import ProviderAdmissionController
-from gravityroute.providers.custom import CustomProvider
-from gravityroute.providers.openai_client import OpenAIRequestClient
-from gravityroute.providers.runtime.config import build_custom_provider_config
+from orbitdeck.config.settings import Settings
+from orbitdeck.core.diagnostics import ERROR_DETAIL_DISPLAY_CAP_BYTES
+from orbitdeck.providers.admission import ProviderAdmissionController
+from orbitdeck.providers.custom import CustomProvider
+from orbitdeck.providers.openai_client import OpenAIRequestClient
+from orbitdeck.providers.runtime.config import build_custom_provider_config
 from tests.api.support import create_test_app
 from tests.api.test_four_protocol_matrix import ingress_request
 from tests.api.test_retry_after_cooldown import cooldown_clock as cooldown_clock
@@ -346,8 +346,8 @@ async def test_ordinary_terminal_failure_survives_cooldown_promotion(
 @pytest.fixture(autouse=True)
 def _single_pass_fallback(monkeypatch: pytest.MonkeyPatch) -> None:
     """These tests pin one pass over the chain; long-job rounds are tested apart."""
-    from gravityroute.application.model_fallback import runner
-    from gravityroute.core.failures import ExecutionFailure
+    from orbitdeck.application.model_fallback import runner
+    from orbitdeck.core.failures import ExecutionFailure
 
     def never(_failure: ExecutionFailure) -> bool:
         return False

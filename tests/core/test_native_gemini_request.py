@@ -4,14 +4,14 @@ from typing import Any, cast
 
 import pytest
 
-from gravityroute.core.chat_completions.request import ChatRequest
-from gravityroute.core.gemini import GeminiConversionError
-from gravityroute.core.gemini.native_request import (
+from orbitdeck.core.chat_completions.request import ChatRequest
+from orbitdeck.core.gemini import GeminiConversionError
+from orbitdeck.core.gemini.native_request import (
     chat_to_gemini,
     responses_to_gemini,
 )
-from gravityroute.core.json_types import JsonObject
-from gravityroute.core.openai_responses import OpenAIResponsesRequest
+from orbitdeck.core.json_types import JsonObject
+from orbitdeck.core.openai_responses import OpenAIResponsesRequest
 from tests.wire_payload import object_array, object_payload
 
 
@@ -53,8 +53,8 @@ def test_chat_to_gemini_keeps_thoughts_typed_and_tool_ids() -> None:
 
 
 def test_messages_auto_choice_without_tools_has_no_function_config() -> None:
-    from gravityroute.core.anthropic.models import MessagesRequest
-    from gravityroute.core.gemini.native_request import messages_to_gemini
+    from orbitdeck.core.anthropic.models import MessagesRequest
+    from orbitdeck.core.gemini.native_request import messages_to_gemini
 
     request = MessagesRequest(
         model="model",
@@ -65,8 +65,8 @@ def test_messages_auto_choice_without_tools_has_no_function_config() -> None:
 
 
 def test_messages_object_tool_result_retains_complete_value() -> None:
-    from gravityroute.core.anthropic.models import MessagesRequest
-    from gravityroute.core.gemini.native_request import messages_to_gemini
+    from orbitdeck.core.anthropic.models import MessagesRequest
+    from orbitdeck.core.gemini.native_request import messages_to_gemini
 
     request = MessagesRequest(
         model="model",
@@ -96,8 +96,8 @@ def test_messages_object_tool_result_retains_complete_value() -> None:
 
 
 def test_messages_tool_result_and_followup_remain_distinct_turns() -> None:
-    from gravityroute.core.anthropic.models import MessagesRequest
-    from gravityroute.core.gemini.native_request import messages_to_gemini
+    from orbitdeck.core.anthropic.models import MessagesRequest
+    from orbitdeck.core.gemini.native_request import messages_to_gemini
 
     request = MessagesRequest(
         model="model",
@@ -109,7 +109,7 @@ def test_messages_tool_result_and_followup_remain_distinct_turns() -> None:
                         "type": "tool_use",
                         "id": "call",
                         "name": "echo",
-                        "input": {"value": "GR_RESUME"},
+                        "input": {"value": "OD_RESUME"},
                     },
                 ],
             },
@@ -119,7 +119,7 @@ def test_messages_tool_result_and_followup_remain_distinct_turns() -> None:
                     {
                         "type": "tool_result",
                         "tool_use_id": "call",
-                        "content": "GR_RESUME",
+                        "content": "OD_RESUME",
                     },
                 ],
             },
@@ -136,7 +136,7 @@ def test_messages_tool_result_and_followup_remain_distinct_turns() -> None:
                     "functionResponse": {
                         "id": "call",
                         "name": "echo",
-                        "response": {"output": "GR_RESUME"},
+                        "response": {"output": "OD_RESUME"},
                     }
                 }
             ],
@@ -149,8 +149,8 @@ def test_messages_tool_result_and_followup_remain_distinct_turns() -> None:
 
 
 def test_gemini_25_effort_uses_supported_numeric_budget() -> None:
-    from gravityroute.core.gemini.native_request import apply_reasoning
-    from gravityroute.core.reasoning import ReasoningEffort, ReasoningPolicy
+    from orbitdeck.core.gemini.native_request import apply_reasoning
+    from orbitdeck.core.reasoning import ReasoningEffort, ReasoningPolicy
 
     for model in ("gemini-2.5-flash", "models/gemini-2.5-pro", "gemini-2.5-flash-lite"):
         for effort in ReasoningEffort:
@@ -163,8 +163,8 @@ def test_gemini_25_effort_uses_supported_numeric_budget() -> None:
 
 
 def test_messages_strict_tool_guarantee_is_rejected_for_gemini() -> None:
-    from gravityroute.core.anthropic.models import MessagesRequest
-    from gravityroute.core.gemini.native_request import messages_to_gemini
+    from orbitdeck.core.anthropic.models import MessagesRequest
+    from orbitdeck.core.gemini.native_request import messages_to_gemini
 
     request = MessagesRequest(
         model="model",
@@ -176,8 +176,8 @@ def test_messages_strict_tool_guarantee_is_rejected_for_gemini() -> None:
 
 
 def test_messages_noop_context_management_keeps_claude_code_compatible() -> None:
-    from gravityroute.core.anthropic.models import MessagesRequest
-    from gravityroute.core.gemini.native_request import messages_to_gemini
+    from orbitdeck.core.anthropic.models import MessagesRequest
+    from orbitdeck.core.gemini.native_request import messages_to_gemini
 
     request = MessagesRequest(
         model="model",
@@ -219,8 +219,8 @@ def test_responses_openai_request_hints_are_omitted() -> None:
 
 def test_messages_history_written_by_another_provider_converts() -> None:
     """Switching a job from OpenRouter back to Gemini keeps working."""
-    from gravityroute.core.anthropic.models import MessagesRequest
-    from gravityroute.core.gemini.native_request import messages_to_gemini
+    from orbitdeck.core.anthropic.models import MessagesRequest
+    from orbitdeck.core.gemini.native_request import messages_to_gemini
 
     request = MessagesRequest.model_validate(
         {

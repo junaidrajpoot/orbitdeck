@@ -2,12 +2,12 @@
 
 import json
 
-from gravityroute.application.model_recommendation import (
+from orbitdeck.application.model_recommendation import (
     Health,
     OfferedModel,
     recommend,
 )
-from gravityroute.config.loader import settings_from_env
+from orbitdeck.config.loader import settings_from_env
 
 NIM = [
     OfferedModel("nvidia_nim/nvidia/nemotron-3-ultra-550b-a55b"),

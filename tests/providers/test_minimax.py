@@ -6,12 +6,12 @@ from unittest.mock import AsyncMock, MagicMock, patch
 import pytest
 from openai.types.chat import ChatCompletionChunk
 
-from gravityroute.application.model_metadata import ProviderModelInfo
-from gravityroute.config.constants import ANTHROPIC_DEFAULT_MAX_OUTPUT_TOKENS
-from gravityroute.config.provider_catalog import MINIMAX_DEFAULT_BASE
-from gravityroute.core.anthropic.models import Message, MessagesRequest, Tool
-from gravityroute.core.anthropic.sse import parse_sse_text
-from gravityroute.providers.openai_chat import OpenAIChatProvider
+from orbitdeck.application.model_metadata import ProviderModelInfo
+from orbitdeck.config.constants import ANTHROPIC_DEFAULT_MAX_OUTPUT_TOKENS
+from orbitdeck.config.provider_catalog import MINIMAX_DEFAULT_BASE
+from orbitdeck.core.anthropic.models import Message, MessagesRequest, Tool
+from orbitdeck.core.anthropic.sse import parse_sse_text
+from orbitdeck.providers.openai_chat import OpenAIChatProvider
 from tests.provider_calls import provider_call
 from tests.providers.support import (
     REASONING_OFF,

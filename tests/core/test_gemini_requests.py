@@ -6,27 +6,27 @@ from copy import deepcopy
 import pytest
 from pydantic import ValidationError
 
-from gravityroute.core.anthropic.native import NativeMessagesOptions
-from gravityroute.core.gemini import GeminiConversionError, GeminiRequest
-from gravityroute.core.gemini.replay import (
+from orbitdeck.core.anthropic.native import NativeMessagesOptions
+from orbitdeck.core.gemini import GeminiConversionError, GeminiRequest
+from orbitdeck.core.gemini.replay import (
     CallReplay,
     ReplayBundle,
     apply_call_replay,
     decode_bundle,
     encode_bundle,
 )
-from gravityroute.core.gemini.request import (
+from orbitdeck.core.gemini.request import (
     build_gemini_chat_request,
     build_gemini_messages_request,
     build_gemini_responses_request,
 )
-from gravityroute.core.gemini.schema import json_schema
-from gravityroute.core.history_replay import (
+from orbitdeck.core.gemini.schema import json_schema
+from orbitdeck.core.history_replay import (
     ReplayOrigin,
     ReplayRecord,
 )
-from gravityroute.core.json_types import JsonObject, JsonValue
-from gravityroute.core.reasoning import ReasoningPolicy
+from orbitdeck.core.json_types import JsonObject, JsonValue
+from orbitdeck.core.reasoning import ReasoningPolicy
 from tests.wire_payload import object_array, object_payload
 
 

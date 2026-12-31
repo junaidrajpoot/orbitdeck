@@ -5,15 +5,15 @@ import asyncio
 import httpx
 import pytest
 
-from gravityroute.config.constants import PROVIDER_MAX_ATTEMPTS_DEFAULT
-from gravityroute.config.loader import settings_from_env
-from gravityroute.core.json_types import JsonObject
-from gravityroute.providers.admission import ProviderOperationKind
-from gravityroute.providers.admission_policy import ProviderAdmissionLimits
-from gravityroute.providers.admission_registry import ProviderAdmissionRegistry
-from gravityroute.providers.groq import GroqProvider
-from gravityroute.providers.recovery_errors import ProviderRecoveryExhausted
-from gravityroute.providers.runtime import ProviderRuntime
+from orbitdeck.config.constants import PROVIDER_MAX_ATTEMPTS_DEFAULT
+from orbitdeck.config.loader import settings_from_env
+from orbitdeck.core.json_types import JsonObject
+from orbitdeck.providers.admission import ProviderOperationKind
+from orbitdeck.providers.admission_policy import ProviderAdmissionLimits
+from orbitdeck.providers.admission_registry import ProviderAdmissionRegistry
+from orbitdeck.providers.groq import GroqProvider
+from orbitdeck.providers.recovery_errors import ProviderRecoveryExhausted
+from orbitdeck.providers.runtime import ProviderRuntime
 
 
 @pytest.mark.asyncio

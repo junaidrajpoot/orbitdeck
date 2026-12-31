@@ -9,8 +9,8 @@ from pathlib import Path
 from typing import override
 
 _REPO_ROOT = Path(__file__).resolve().parents[2]
-_PACKAGE_ROOT = _REPO_ROOT / "src" / "gravityroute"
-_PACKAGE_NAME = "gravityroute"
+_PACKAGE_ROOT = _REPO_ROOT / "src" / "orbitdeck"
+_PACKAGE_NAME = "orbitdeck"
 
 ALLOWED_PACKAGE_DEPENDENCIES: dict[str, set[str]] = {
     "config": {"core"},
@@ -33,15 +33,15 @@ ALLOWED_PACKAGE_DEPENDENCIES: dict[str, set[str]] = {
 
 IMPORT_EXCEPTIONS: dict[tuple[str, str], str] = {
     (
-        "gravityroute.cli.doctor",
-        "gravityroute.runtime.diagnostics",
+        "orbitdeck.cli.doctor",
+        "orbitdeck.runtime.diagnostics",
     ): (
         "Owner: installed diagnostic command. "
         "Reason: read-only report composition owns provider and harness inspection."
     ),
     (
-        "gravityroute.cli.commands",
-        "gravityroute.runtime.bootstrap",
+        "orbitdeck.cli.commands",
+        "orbitdeck.runtime.bootstrap",
     ): (
         "Owner: installed server command. "
         "Reason: the command delegates construction to the process composition root."
@@ -49,14 +49,14 @@ IMPORT_EXCEPTIONS: dict[tuple[str, str], str] = {
 }
 
 FACADE_ONLY_BOUNDARIES = {
-    "gravityroute.application.model_fallback",
-    "gravityroute.core.openai_responses",
-    "gravityroute.providers.attempt_loop",
-    "gravityroute.providers.failure_classification",
-    "gravityroute.providers.openai_chat",
-    "gravityroute.providers.recovery_policy",
-    "gravityroute.providers.request_correction",
-    "gravityroute.providers.stream_failure_resolution",
+    "orbitdeck.application.model_fallback",
+    "orbitdeck.core.openai_responses",
+    "orbitdeck.providers.attempt_loop",
+    "orbitdeck.providers.failure_classification",
+    "orbitdeck.providers.openai_chat",
+    "orbitdeck.providers.recovery_policy",
+    "orbitdeck.providers.request_correction",
+    "orbitdeck.providers.stream_failure_resolution",
 }
 
 
@@ -143,14 +143,14 @@ class _ImportVisitor(ast.NodeVisitor):
 
 def test_api_configuration_access_goes_through_runtime() -> None:
     storage_modules = {
-        "gravityroute.config.loader",
-        "gravityroute.config.env_files",
-        "gravityroute.config.env_migrations",
+        "orbitdeck.config.loader",
+        "orbitdeck.config.env_files",
+        "orbitdeck.config.env_migrations",
     }
     offenders = [
         record.describe()
         for record in _scan_imports(_PACKAGE_ROOT)
-        if record.importer.startswith("gravityroute.api.")
+        if record.importer.startswith("orbitdeck.api.")
         and record.imported in storage_modules
     ]
     assert not offenders, (
@@ -487,15 +487,15 @@ def test_provider_backchannel_detector_reports_untyped_private_access(
 
 def test_legacy_first_party_import_detector_rejects_bare_owner_names() -> None:
     record = ImportRecord(
-        importer="gravityroute.api.routes",
+        importer="orbitdeck.api.routes",
         imported="core.anthropic",
-        path="gravityroute/api/routes.py",
+        path="orbitdeck/api/routes.py",
         line=7,
         inside_function=False,
     )
 
     assert _legacy_first_party_import_offenders([record], {"api", "core"}) == [
-        "gravityroute/api/routes.py:7: gravityroute.api.routes -> core.anthropic"
+        "orbitdeck/api/routes.py:7: orbitdeck.api.routes -> core.anthropic"
     ]
 
 
@@ -733,8 +733,8 @@ def test_core_does_not_import_provider_transport_sdks() -> None:
         record.describe()
         for record in _scan_imports(_PACKAGE_ROOT)
         if (
-            record.importer == "gravityroute.core"
-            or record.importer.startswith("gravityroute.core.")
+            record.importer == "orbitdeck.core"
+            or record.importer.startswith("orbitdeck.core.")
         )
         and record.imported.split(".", 1)[0] in forbidden_roots
     ]
@@ -743,8 +743,8 @@ def test_core_does_not_import_provider_transport_sdks() -> None:
 
 
 def test_web_tool_workflow_has_no_http_adapter_owner() -> None:
-    former_owner = "gravityroute.api.web_tools"
-    application_owner = "gravityroute.application.web_tools"
+    former_owner = "orbitdeck.api.web_tools"
+    application_owner = "orbitdeck.application.web_tools"
     forbidden_clients = {"aiohttp", "httpx", "requests", "socket"}
     offenders = [
         record.describe()

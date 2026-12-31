@@ -1,6 +1,6 @@
 import pytest
 
-from gravityroute.core.anthropic import (
+from orbitdeck.core.anthropic import (
     ContentType,
     ThinkTagParser,
 )

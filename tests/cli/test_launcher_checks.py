@@ -4,7 +4,7 @@ from unittest.mock import patch
 
 import pytest
 
-from gravityroute.cli.launchers import common, runner
+from orbitdeck.cli.launchers import common, runner
 from tests.cli.conftest import LaunchCapture
 from tests.cli.test_launcher_workflow import launch
 

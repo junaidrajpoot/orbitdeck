@@ -7,16 +7,16 @@ from typing import TYPE_CHECKING
 import pytest
 from loguru import logger
 
-from gravityroute.config import env_migrations, paths
-from gravityroute.config.loader import clear_settings_cache
-from gravityroute.core.json_types import JsonObject
-from gravityroute.core.stream_delivery import (
+from orbitdeck.config import env_migrations, paths
+from orbitdeck.config.loader import clear_settings_cache
+from orbitdeck.core.json_types import JsonObject
+from orbitdeck.core.stream_delivery import (
     StreamDeliveryState,
     bind_stream_delivery,
 )
-from gravityroute.core.trace import TRACE_PAYLOAD_BINDING
-from gravityroute.harnesses import antigravity_app, antigravity_integration
-from gravityroute.providers.base import ProviderConfig
+from orbitdeck.core.trace import TRACE_PAYLOAD_BINDING
+from orbitdeck.harnesses import antigravity_app, antigravity_integration
+from orbitdeck.providers.base import ProviderConfig
 from tests.providers.support import (
     immediate_admission,
     make_provider_config,
@@ -62,7 +62,7 @@ def _response_delivery_context(request: pytest.FixtureRequest):
 def _isolate_managed_config(monkeypatch: pytest.MonkeyPatch, tmp_path: Path):
     """Keep every test away from real home, checkout, and running-server config."""
 
-    config_dir = tmp_path / ".gravityroute"
+    config_dir = tmp_path / ".orbitdeck"
     # Never let a test see, quit or reopen the developer's own Antigravity.
     monkeypatch.setattr(antigravity_app, "running_apps", lambda: ())
     monkeypatch.setattr(
@@ -95,7 +95,7 @@ def provider_config():
 
 @pytest.fixture
 def nim_provider(provider_config: ProviderConfig):
-    from gravityroute.providers.nvidia_nim import NvidiaNimProvider
+    from orbitdeck.providers.nvidia_nim import NvidiaNimProvider
 
     return NvidiaNimProvider(
         provider_config,
@@ -105,14 +105,14 @@ def nim_provider(provider_config: ProviderConfig):
 
 @pytest.fixture
 def open_router_provider(provider_config: ProviderConfig):
-    from gravityroute.providers.open_router import OpenRouterProvider
+    from orbitdeck.providers.open_router import OpenRouterProvider
 
     return OpenRouterProvider(provider_config, admission=immediate_admission())
 
 
 @pytest.fixture
 def lmstudio_provider(provider_config: ProviderConfig):
-    from gravityroute.providers.lmstudio import LMStudioProvider
+    from orbitdeck.providers.lmstudio import LMStudioProvider
 
     lmstudio_config = make_provider_config(
         api_key="lm-studio",
@@ -129,7 +129,7 @@ def lmstudio_provider(provider_config: ProviderConfig):
 
 @pytest.fixture
 def llamacpp_provider(provider_config: object):
-    from gravityroute.providers.openai_chat import create_openai_chat_provider
+    from orbitdeck.providers.openai_chat import create_openai_chat_provider
 
     llamacpp_config = make_provider_config(
         api_key="llamacpp",
@@ -168,7 +168,7 @@ def _propagate_loguru_to_caplog(caplog: pytest.LogCaptureFixture):
 @pytest.fixture(autouse=True)
 def _fresh_candidate_health():
     """Model cooldowns are process-wide; no test may see another's failures."""
-    from gravityroute.application.model_fallback.health import CANDIDATE_HEALTH
+    from orbitdeck.application.model_fallback.health import CANDIDATE_HEALTH
 
     CANDIDATE_HEALTH.clear()
     yield
@@ -178,7 +178,7 @@ def _fresh_candidate_health():
 @pytest.fixture(autouse=True)
 def _instant_fallback_rounds(monkeypatch: pytest.MonkeyPatch):
     """Whole-chain retry rounds keep their count but not their wall-clock wait."""
-    from gravityroute.application.model_fallback import runner
+    from orbitdeck.application.model_fallback import runner
 
     monkeypatch.setattr(runner, "ROUND_BACKOFF_SECONDS", (0.0,))
 

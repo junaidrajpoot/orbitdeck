@@ -1,12 +1,12 @@
 #!/bin/sh
 set -eu
 
-PACKAGE_NAME="gravityroute"
-GR_HOME_DIRNAME=".gravityroute"
-GR_MACOS_BUNDLE_ID="io.github.junaidrajpoot.gravityroute"
-GR_MACOS_OWNER_FILE=".gravityroute-owner"
+PACKAGE_NAME="orbitdeck"
+OD_HOME_DIRNAME=".orbitdeck"
+OD_MACOS_BUNDLE_ID="io.github.junaidrajpoot.orbitdeck"
+OD_MACOS_OWNER_FILE=".orbitdeck-owner"
 # Include retired entry points so older installations are fully stopped and removed.
-GR_COMMANDS="gr-desktop gr-server gr-agy gr-doctor gr-update gravityroute"
+OD_COMMANDS="od-desktop od-server od-agy od-doctor od-update orbitdeck"
 
 dry_run=0
 keep_integrations=0
@@ -16,7 +16,7 @@ show_usage() {
     cat <<'USAGE'
 Usage: uninstall.sh [options]
 
-Removes the GravityRoute uv tool and deletes ~/.gravityroute/ after removal is verified.
+Removes the OrbitDeck uv tool and deletes ~/.orbitdeck/ after removal is verified.
 Does not remove uv, Antigravity, the uv-managed Python runtime, or shared PATH entries.
 
 Options:
@@ -96,11 +96,11 @@ add_known_uv_paths() {
     hash -r 2>/dev/null || true
 }
 
-gr_process_ids() {
+od_process_ids() {
     command_name=$1
 
     # Match the program itself (or the script Python runs), never a mention of the
-    # name elsewhere on a command line, such as a GitHub URL ending in /gravityroute.
+    # name elsewhere on a command line, such as a GitHub URL ending in /orbitdeck.
     if command -v pgrep >/dev/null 2>&1; then
         {
             pgrep -x "$command_name" 2>/dev/null || true
@@ -124,20 +124,20 @@ gr_process_ids() {
         ' || true
 }
 
-is_gr_command_running() {
-    [ -n "$(gr_process_ids "$1")" ]
+is_od_command_running() {
+    [ -n "$(od_process_ids "$1")" ]
 }
 
-assert_no_gr_processes_running() {
+assert_no_od_processes_running() {
     running=""
-    for command_name in $GR_COMMANDS; do
-        if is_gr_command_running "$command_name"; then
+    for command_name in $OD_COMMANDS; do
+        if is_od_command_running "$command_name"; then
             running="${running} ${command_name}"
         fi
     done
 
     if [ -n "$running" ]; then
-        fail "GravityRoute is still running (${running# }). Stop those processes, then rerun uninstall."
+        fail "OrbitDeck is still running (${running# }). Stop those processes, then rerun uninstall."
     fi
 }
 
@@ -150,7 +150,7 @@ initialize_uv_context() {
     fi
 
     if ! command -v uv >/dev/null 2>&1; then
-        fail "uv is required to remove the GravityRoute tool. Install uv, then rerun this uninstaller; ~/.gravityroute was not deleted."
+        fail "uv is required to remove the OrbitDeck tool. Install uv, then rerun this uninstaller; ~/.orbitdeck was not deleted."
     fi
 
     print_command uv tool dir --bin
@@ -158,12 +158,12 @@ initialize_uv_context() {
         :
     else
         status=$?
-        fail "Could not determine the uv tool bin directory (exit code $status); ~/.gravityroute was not deleted."
+        fail "Could not determine the uv tool bin directory (exit code $status); ~/.orbitdeck was not deleted."
     fi
-    [ -n "$uv_tool_bin" ] || fail "uv returned an empty tool bin directory; ~/.gravityroute was not deleted."
+    [ -n "$uv_tool_bin" ] || fail "uv returned an empty tool bin directory; ~/.orbitdeck was not deleted."
 }
 
-uninstall_gravityroute() {
+uninstall_orbitdeck() {
     print_command uv tool uninstall "$PACKAGE_NAME"
     if [ "$dry_run" -eq 1 ]; then
         return 0
@@ -179,56 +179,56 @@ uninstall_gravityroute() {
     fi
 
     if is_missing_uv_tool_error "$output"; then
-        printf 'GravityRoute uv tool is already absent; verifying its entry points.\n'
+        printf 'OrbitDeck uv tool is already absent; verifying its entry points.\n'
         return 0
     fi
     if [ -n "$output" ]; then
         printf '%s\n' "$output" >&2
     fi
-    fail "uv tool uninstall $PACKAGE_NAME failed with exit code $status; ~/.gravityroute was not deleted."
+    fail "uv tool uninstall $PACKAGE_NAME failed with exit code $status; ~/.orbitdeck was not deleted."
 }
 
 disconnect_integrations() {
     [ "$keep_integrations" -eq 0 ] || return 0
     if [ "$dry_run" -eq 1 ]; then
-        print_command gr-doctor --disconnect-integrations
+        print_command od-doctor --disconnect-integrations
         return 0
     fi
-    doctor="$uv_tool_bin/gr-doctor"
+    doctor="$uv_tool_bin/od-doctor"
     if [ ! -x "$doctor" ]; then
-        fail "GravityRoute's integration cleanup command is unavailable. Update GravityRoute first, or disconnect editor/app integrations manually and rerun with --keep-integrations. GravityRoute data was not deleted."
+        fail "OrbitDeck's integration cleanup command is unavailable. Update OrbitDeck first, or disconnect editor/app integrations manually and rerun with --keep-integrations. OrbitDeck data was not deleted."
     fi
     print_command "$doctor" --disconnect-integrations
     if "$doctor" --disconnect-integrations; then
         return 0
     fi
-    fail "Editor/app integration cleanup failed. Correct the reported problem and retry. For older GravityRoute versions, update first or disconnect manually and rerun with --keep-integrations. GravityRoute and its data were not deleted."
+    fail "Editor/app integration cleanup failed. Correct the reported problem and retry. For older OrbitDeck versions, update first or disconnect manually and rerun with --keep-integrations. OrbitDeck and its data were not deleted."
 }
 
-verify_gr_commands_removed() {
+verify_od_commands_removed() {
     if [ "$dry_run" -eq 1 ]; then
-        printf '+ verify all GravityRoute entry points are absent from the uv tool bin directory\n'
+        printf '+ verify all OrbitDeck entry points are absent from the uv tool bin directory\n'
         return 0
     fi
 
     remaining=""
-    for command_name in $GR_COMMANDS gr-update.cmd; do
+    for command_name in $OD_COMMANDS od-update.cmd; do
         command_path="$uv_tool_bin/$command_name"
         if [ -e "$command_path" ] || [ -L "$command_path" ]; then
             remaining="${remaining} ${command_path}"
         fi
     done
     if [ -n "$remaining" ]; then
-        fail "GravityRoute entry points remain after uv uninstall:${remaining}; ~/.gravityroute was not deleted."
+        fail "OrbitDeck entry points remain after uv uninstall:${remaining}; ~/.orbitdeck was not deleted."
     fi
 }
 
-macos_app_is_gr_owned() {
+macos_app_is_od_owned() {
     # POSIX sh has no local variables: never reuse a caller's name here.
     checked_app=$1
     [ -d "$checked_app" ] && [ ! -L "$checked_app" ] || return 1
-    for owner_file in "$checked_app/Contents/Resources/$GR_MACOS_OWNER_FILE" "$checked_app/Contents/$GR_MACOS_OWNER_FILE"; do
-        if [ -f "$owner_file" ] && [ "$(cat "$owner_file")" = "$GR_MACOS_BUNDLE_ID" ]; then
+    for owner_file in "$checked_app/Contents/Resources/$OD_MACOS_OWNER_FILE" "$checked_app/Contents/$OD_MACOS_OWNER_FILE"; do
+        if [ -f "$owner_file" ] && [ "$(cat "$owner_file")" = "$OD_MACOS_BUNDLE_ID" ]; then
             return 0
         fi
     done
@@ -237,17 +237,17 @@ macos_app_is_gr_owned() {
 
 # The shared Applications folder can hold another user's copy: leave it alone.
 macos_app_is_mine() {
-    macos_app_is_gr_owned "$1" || return 1
-    home_file="$1/Contents/Resources/.gravityroute-home"
+    macos_app_is_od_owned "$1" || return 1
+    home_file="$1/Contents/Resources/.orbitdeck-home"
     [ -f "$home_file" ] && [ "$(cat "$home_file")" = "$HOME" ]
 }
 
 remove_macos_desktop_app() {
     [ "$(uname -s)" = "Darwin" ] || return 0
 
-    app_dir="$HOME/Applications/GravityRoute.app"
-    desktop_link="$HOME/Desktop/GravityRoute.app"
-    system_app="/Applications/GravityRoute.app"
+    app_dir="$HOME/Applications/OrbitDeck.app"
+    desktop_link="$HOME/Desktop/OrbitDeck.app"
+    system_app="/Applications/OrbitDeck.app"
     if macos_app_is_mine "$system_app"; then
         if [ -L "$desktop_link" ] && [ "$(readlink "$desktop_link")" = "$system_app" ]; then
             run rm -f "$desktop_link"
@@ -256,12 +256,12 @@ remove_macos_desktop_app() {
         [ -e "$app_dir" ] || return 0
     fi
 
-    if ! macos_app_is_gr_owned "$app_dir"; then
+    if ! macos_app_is_od_owned "$app_dir"; then
         if [ -e "$app_dir" ] || [ -L "$app_dir" ]; then
-            printf 'An app not managed by GravityRoute exists at %s; leaving it unchanged.\n' "$app_dir"
+            printf 'An app not managed by OrbitDeck exists at %s; leaving it unchanged.\n' "$app_dir"
         fi
         if [ -e "$desktop_link" ] || [ -L "$desktop_link" ]; then
-            printf 'The GravityRoute desktop item cannot be verified; leaving it unchanged.\n'
+            printf 'The OrbitDeck desktop item cannot be verified; leaving it unchanged.\n'
         fi
         return 0
     fi
@@ -270,26 +270,26 @@ remove_macos_desktop_app() {
         if [ "$(readlink "$desktop_link")" = "$app_dir" ]; then
             run rm -f "$desktop_link"
         else
-            printf 'A non-GravityRoute link exists at %s; leaving it unchanged.\n' "$desktop_link"
+            printf 'A non-OrbitDeck link exists at %s; leaving it unchanged.\n' "$desktop_link"
         fi
     elif [ -e "$desktop_link" ]; then
-        printf 'A non-GravityRoute item exists at %s; leaving it unchanged.\n' "$desktop_link"
+        printf 'A non-OrbitDeck item exists at %s; leaving it unchanged.\n' "$desktop_link"
     fi
     if [ -e "$app_dir" ]; then
         run rm -rf "$app_dir"
     fi
 }
 
-purge_gr_home() {
-    gr_home="$HOME/$GR_HOME_DIRNAME"
-    if [ ! -e "$gr_home" ]; then
-        printf 'No GravityRoute config directory at %s; skipping purge.\n' "$gr_home"
+purge_od_home() {
+    od_home="$HOME/$OD_HOME_DIRNAME"
+    if [ ! -e "$od_home" ]; then
+        printf 'No OrbitDeck config directory at %s; skipping purge.\n' "$od_home"
         return 0
     fi
 
-    run rm -rf "$gr_home"
-    if [ "$dry_run" -eq 0 ] && [ -e "$gr_home" ]; then
-        fail "GravityRoute config directory still exists after deletion: $gr_home"
+    run rm -rf "$od_home"
+    if [ "$dry_run" -eq 0 ] && [ -e "$od_home" ]; then
+        fail "OrbitDeck config directory still exists after deletion: $od_home"
     fi
 }
 
@@ -316,32 +316,32 @@ parse_args() {
 }
 
 parse_args "$@"
-[ -n "${HOME:-}" ] || fail "HOME is not set; cannot locate GravityRoute data."
+[ -n "${HOME:-}" ] || fail "HOME is not set; cannot locate OrbitDeck data."
 
-step "Checking for running GravityRoute processes"
-assert_no_gr_processes_running
+step "Checking for running OrbitDeck processes"
+assert_no_od_processes_running
 
-step "Locating the uv-managed GravityRoute installation"
+step "Locating the uv-managed OrbitDeck installation"
 initialize_uv_context
 
-step "Disconnecting GravityRoute editor/app integrations"
+step "Disconnecting OrbitDeck editor/app integrations"
 disconnect_integrations
 
-step "Removing the GravityRoute uv tool"
-uninstall_gravityroute
+step "Removing the OrbitDeck uv tool"
+uninstall_orbitdeck
 
-step "Verifying GravityRoute entry points were removed"
-verify_gr_commands_removed
+step "Verifying OrbitDeck entry points were removed"
+verify_od_commands_removed
 
-step "Removing the GravityRoute desktop launcher"
+step "Removing the OrbitDeck desktop launcher"
 remove_macos_desktop_app
 
-step "Purging GravityRoute config and data from ~/.gravityroute"
-purge_gr_home
+step "Purging OrbitDeck config and data from ~/.orbitdeck"
+purge_od_home
 
 if [ "$dry_run" -eq 1 ]; then
     printf '\nDry run complete. No changes were made.\n'
 else
-    printf '\nGravityRoute has been removed and verified.\n'
+    printf '\nOrbitDeck has been removed and verified.\n'
     printf 'uv, Antigravity, the uv-managed Python runtime, and shared PATH entries were left installed.\n'
 fi

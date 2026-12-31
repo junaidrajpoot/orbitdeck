@@ -7,7 +7,7 @@ from unittest.mock import AsyncMock
 
 import pytest
 
-from gravityroute.providers.github_copilot import login
+from orbitdeck.providers.github_copilot import login
 
 
 class Pipe(asyncio.StreamReader):

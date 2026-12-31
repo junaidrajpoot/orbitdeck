@@ -5,9 +5,9 @@ from unittest.mock import AsyncMock
 
 import pytest
 
-from gravityroute.application.model_metadata import ProviderModelInfo
-from gravityroute.config.provider_catalog import NARAROUTE_DEFAULT_BASE
-from gravityroute.core.reasoning import ReasoningCapability
+from orbitdeck.application.model_metadata import ProviderModelInfo
+from orbitdeck.config.provider_catalog import NARAROUTE_DEFAULT_BASE
+from orbitdeck.core.reasoning import ReasoningCapability
 from tests.providers.support import (
     immediate_admission,
     make_provider_config,

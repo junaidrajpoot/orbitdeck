@@ -5,17 +5,17 @@ from typing import Any
 
 import pytest
 
-from gravityroute.application.response_collection import WireProtocol
-from gravityroute.core.history_replay import HistoryMode, ReplayOrigin
-from gravityroute.core.json_types import JsonObject
-from gravityroute.core.stream_recovery import ContinuationSeed
-from gravityroute.providers.continuation import ContinuationRequest
-from gravityroute.providers.history_negotiation import (
+from orbitdeck.application.response_collection import WireProtocol
+from orbitdeck.core.history_replay import HistoryMode, ReplayOrigin
+from orbitdeck.core.json_types import JsonObject
+from orbitdeck.core.stream_recovery import ContinuationSeed
+from orbitdeck.providers.continuation import ContinuationRequest
+from orbitdeck.providers.history_negotiation import (
     HistoryModeCache,
     HistoryNegotiation,
 )
-from gravityroute.providers.openai_chat import OpenAIChatProvider
-from gravityroute.providers.openai_responses.transport import (
+from orbitdeck.providers.openai_chat import OpenAIChatProvider
+from orbitdeck.providers.openai_responses.transport import (
     OpenAIResponsesTransport,
 )
 from tests.provider_calls import provider_call
@@ -140,10 +140,10 @@ def test_response_continuation_preserves_delivered_part_text() -> None:
 async def test_fallback_prefix_follows_effective_sdk_history_override(
     protocol: str,
 ) -> None:
-    from gravityroute.core.anthropic.models import MessagesRequest
-    from gravityroute.core.openai_responses import OpenAIResponsesRequest
-    from gravityroute.core.reasoning import ReasoningPolicy
-    from gravityroute.providers.deepseek import DeepSeekProvider
+    from orbitdeck.core.anthropic.models import MessagesRequest
+    from orbitdeck.core.openai_responses import OpenAIResponsesRequest
+    from orbitdeck.core.reasoning import ReasoningPolicy
+    from orbitdeck.providers.deepseek import DeepSeekProvider
     from tests.api.test_delivered_stream_recovery import text_events
     from tests.providers.support import immediate_admission, make_provider_config
     from tests.providers.test_history_transports import _harness, _saved_reply

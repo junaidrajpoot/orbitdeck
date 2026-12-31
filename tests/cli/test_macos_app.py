@@ -7,8 +7,8 @@ from pathlib import Path
 
 import pytest
 
-from gravityroute.cli import macos_app
-from gravityroute.core.json_types import JsonObject
+from orbitdeck.cli import macos_app
+from orbitdeck.core.json_types import JsonObject
 
 # Windows reports link targets in its extended form, and never installs this app.
 posix_links = pytest.mark.skipif(os.name == "nt", reason="POSIX symlink targets")
@@ -104,8 +104,8 @@ def installer(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, runtime: object):
     resources = tmp_path / "package"
     templates = resources / "assets/macos"
     templates.mkdir(parents=True)
-    (templates / "gr-desktop-x86_64").write_bytes(b"intel template")
-    (templates / "gr-desktop-arm64").write_bytes(b"arm template")
+    (templates / "od-desktop-x86_64").write_bytes(b"intel template")
+    (templates / "od-desktop-arm64").write_bytes(b"arm template")
 
     def replace_files(package: object):
         return resources
@@ -121,8 +121,8 @@ def installer(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, runtime: object):
     def sign(command: list[str], **kwargs: object):
         bundle = Path(command[-1])
         assert (bundle / "Contents/Resources/runtime.plist").is_file()
-        assert (bundle / "Contents/Resources/.gravityroute-owner").is_file()
-        assert (bundle / "Contents/MacOS/gr-desktop").read_bytes() == b"intel template"
+        assert (bundle / "Contents/Resources/.orbitdeck-owner").is_file()
+        assert (bundle / "Contents/MacOS/od-desktop").read_bytes() == b"intel template"
         calls.append(command)
 
     monkeypatch.setattr(macos_app.subprocess, "run", sign)
@@ -135,28 +135,28 @@ def test_complete_bundle_is_signed_before_publication(
 ) -> None:
     home, _resources, calls = installer
     app = macos_app.install()
-    assert app == home / "Applications/GravityRoute.app"
+    assert app == home / "Applications/OrbitDeck.app"
     contents = app / "Contents"
     with (contents / "Info.plist").open("rb") as stream:
         info: JsonObject = plistlib.load(stream)
     assert info["CFBundleIdentifier"] == macos_app.BUNDLE_ID
-    assert info["CFBundleExecutable"] == "gr-desktop"
+    assert info["CFBundleExecutable"] == "od-desktop"
     assert info["LSUIElement"] and info["LSMultipleInstancesProhibited"]
     with (contents / "Resources/runtime.plist").open("rb") as stream:
         assert plistlib.load(stream)["PythonExecutable"] == str(runtime[0])
-    assert (home / "Desktop/GravityRoute.app").resolve() == app.resolve()
+    assert (home / "Desktop/OrbitDeck.app").resolve() == app.resolve()
     assert [call[:-1] for call in calls] == [
         ["/usr/bin/codesign", "--force", "--sign", "-"],
         ["/usr/bin/codesign", "--verify", "--strict"],
     ]
     if os.name != "nt":
-        assert (contents / "MacOS/gr-desktop").stat().st_mode & 0o111 == 0o111
+        assert (contents / "MacOS/od-desktop").stat().st_mode & 0o111 == 0o111
 
 
 def owned_app(home: Path):
-    app = home / "Applications/GravityRoute.app"
+    app = home / "Applications/OrbitDeck.app"
     (app / "Contents").mkdir(parents=True)
-    (app / "Contents/.gravityroute-owner").write_text(macos_app.BUNDLE_ID)
+    (app / "Contents/.orbitdeck-owner").write_text(macos_app.BUNDLE_ID)
     (app / "old").write_text("preserve on failure")
     return app
 
@@ -198,13 +198,13 @@ def test_failure_preserves_existing_app(
         rename = Path.rename
 
         def fail(path: Path, destination: Path):
-            if path.name == "GravityRoute.app" and path != app:
+            if path.name == "OrbitDeck.app" and path != app:
                 raise OSError("publication failed")
             return rename(path, destination)
 
         monkeypatch.setattr(Path, "rename", fail)
     else:
-        (resources / "assets/macos/gr-desktop-x86_64").unlink()
+        (resources / "assets/macos/od-desktop-x86_64").unlink()
     with pytest.raises((OSError, subprocess.CalledProcessError)):
         macos_app.install()
     assert (app / "old").read_text() == "preserve on failure"
@@ -215,7 +215,7 @@ def test_unowned_app_is_preserved(
     installer: tuple[Path, Path, list[list[str]]],
 ) -> None:
     home, _resources, calls = installer
-    app = home / "Applications/GravityRoute.app"
+    app = home / "Applications/OrbitDeck.app"
     app.mkdir(parents=True)
     with pytest.raises(ValueError, match="not managed"):
         macos_app.install()
@@ -237,7 +237,7 @@ def test_failed_restore_keeps_backup_for_recovery(
     monkeypatch.setattr(Path, "rename", fail)
     with pytest.raises(OSError):
         macos_app.install()
-    backups = list(app.parent.glob(".gravityroute-app-*/previous.app/old"))
+    backups = list(app.parent.glob(".orbitdeck-app-*/previous.app/old"))
     assert len(backups) == 1
     assert backups[0].read_text() == "preserve on failure"
 
@@ -261,7 +261,7 @@ def test_unrelated_desktop_item_is_preserved(
     home, _resources, _calls = installer
     desktop = home / "Desktop"
     desktop.mkdir()
-    item = desktop / "GravityRoute.app"
+    item = desktop / "OrbitDeck.app"
     item.write_text("unrelated")
     macos_app.install()
     assert item.read_text() == "unrelated"
@@ -284,7 +284,7 @@ def test_app_goes_to_the_main_applications_folder(
     home, app = system_folder
     assert macos_app.install() == app
     assert macos_app.belongs_to(app, home)
-    assert (home / "Desktop/GravityRoute.app").readlink() == app
+    assert (home / "Desktop/OrbitDeck.app").readlink() == app
     assert not (home / "Applications").exists()
     assert macos_app.install() == app
     assert list(app.parent.iterdir()) == [app]
@@ -297,10 +297,10 @@ def test_update_moves_an_older_personal_install(
     home, app = system_folder
     old = owned_app(home)
     (home / "Desktop").mkdir()
-    (home / "Desktop/GravityRoute.app").symlink_to(old, target_is_directory=True)
+    (home / "Desktop/OrbitDeck.app").symlink_to(old, target_is_directory=True)
     assert macos_app.install() == app
     assert not old.exists()
-    assert (home / "Desktop/GravityRoute.app").readlink() == app
+    assert (home / "Desktop/OrbitDeck.app").readlink() == app
 
 
 def test_another_users_copy_is_never_replaced(
@@ -310,7 +310,7 @@ def test_another_users_copy_is_never_replaced(
     macos_app.install()
     marker = app / "Contents/Resources" / macos_app.HOME_FILE
     marker.write_text("/Users/someone-else\n")
-    assert macos_app.install() == home / "Applications/GravityRoute.app"
+    assert macos_app.install() == home / "Applications/OrbitDeck.app"
     assert marker.read_text() == "/Users/someone-else\n"
 
 
@@ -326,7 +326,7 @@ def test_blocked_applications_folder_falls_back_to_the_personal_one(
         return rename(path, destination)
 
     monkeypatch.setattr(Path, "rename", deny)
-    assert macos_app.install() == home / "Applications/GravityRoute.app"
+    assert macos_app.install() == home / "Applications/OrbitDeck.app"
     assert list(app.parent.iterdir()) == []
 
 
@@ -335,5 +335,5 @@ def test_isolated_home_keeps_its_own_applications_folder(
 ) -> None:
     home, _resources, _calls = installer
     macos_app.SYSTEM_APPLICATIONS.mkdir()
-    assert macos_app.install() == home / "Applications/GravityRoute.app"
+    assert macos_app.install() == home / "Applications/OrbitDeck.app"
     assert list(macos_app.SYSTEM_APPLICATIONS.iterdir()) == []

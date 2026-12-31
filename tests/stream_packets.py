@@ -2,8 +2,8 @@
 
 from collections.abc import AsyncIterator
 
-from gravityroute.core.async_iterators import try_close_async_iterator
-from gravityroute.core.stream_output import StreamOutput
+from orbitdeck.core.async_iterators import try_close_async_iterator
+from orbitdeck.core.stream_output import StreamOutput
 
 
 class PacketFixtureStream(AsyncIterator[StreamOutput]):

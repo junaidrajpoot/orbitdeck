@@ -14,24 +14,24 @@ from openai.types.chat import ChatCompletionChunk
 from openai.types.chat.completion_create_params import CompletionCreateParamsStreaming
 from pydantic import BaseModel
 
-from gravityroute.application.reasoning import client_reasoning_policy
-from gravityroute.config.constants import PROVIDER_MAX_ATTEMPTS_DEFAULT
-from gravityroute.core.anthropic.models import MessagesRequest
-from gravityroute.core.async_iterators import AsyncCloseable
-from gravityroute.core.chat_completions.request import ChatRequest
-from gravityroute.core.gemini import GeminiRequest
-from gravityroute.core.json_types import JsonObject, JsonValue
-from gravityroute.core.openai_responses import OpenAIResponsesRequest
-from gravityroute.core.reasoning import DEFAULT_REASONING_POLICY, ReasoningPolicy
-from gravityroute.core.stream_output import StreamOutput
-from gravityroute.core.stream_recovery import ContinuationSeed
-from gravityroute.providers.admission import (
+from orbitdeck.application.reasoning import client_reasoning_policy
+from orbitdeck.config.constants import PROVIDER_MAX_ATTEMPTS_DEFAULT
+from orbitdeck.core.anthropic.models import MessagesRequest
+from orbitdeck.core.async_iterators import AsyncCloseable
+from orbitdeck.core.chat_completions.request import ChatRequest
+from orbitdeck.core.gemini import GeminiRequest
+from orbitdeck.core.json_types import JsonObject, JsonValue
+from orbitdeck.core.openai_responses import OpenAIResponsesRequest
+from orbitdeck.core.reasoning import DEFAULT_REASONING_POLICY, ReasoningPolicy
+from orbitdeck.core.stream_output import StreamOutput
+from orbitdeck.core.stream_recovery import ContinuationSeed
+from orbitdeck.providers.admission import (
     ProviderAdmission,
     ProviderAdmissionController,
     _ClientAdmission,
 )
-from gravityroute.providers.base import BaseProvider, ProviderConfig
-from gravityroute.providers.openai_chat import (
+from orbitdeck.providers.base import BaseProvider, ProviderConfig
+from orbitdeck.providers.openai_chat import (
     OpenAIChatProvider,
     create_openai_chat_provider,
 )
@@ -315,7 +315,7 @@ def without_empty_reasoning(value: JsonValue) -> JsonValue:
 
 
 def continuation_seed(text: str = "", thinking: str = ""):
-    from gravityroute.core.stream_recovery import ContinuationSeed
+    from orbitdeck.core.stream_recovery import ContinuationSeed
 
     items: list[JsonObject] = []
     if thinking:

@@ -6,7 +6,7 @@ from pathlib import Path
 import pytest
 from playwright.sync_api import Page, expect
 
-from gravityroute.harnesses import antigravity_app
+from orbitdeck.harnesses import antigravity_app
 
 
 def test_home_reflects_saved_slots_and_opens_them(page: Page, admin_base_url: str):
@@ -86,7 +86,7 @@ def test_free_models_fill_the_form_without_saving(page: Page, admin_base_url: st
     )
 
 
-def test_switch_between_gravityroute_and_built_in_models(
+def test_switch_between_orbitdeck_and_built_in_models(
     page: Page, admin_base_url: str, monkeypatch: pytest.MonkeyPatch
 ):
     restarts: list[bool] = []
@@ -100,7 +100,7 @@ def test_switch_between_gravityroute_and_built_in_models(
     monkeypatch.setattr(antigravity_app, "can_restart", lambda: True)
     monkeypatch.setattr(antigravity_app, "restart", restart)
     page.goto(f"{admin_base_url}/admin")
-    ours = page.locator("#useGravityRoute")
+    ours = page.locator("#useOrbitDeck")
     built_in = page.locator("#useBuiltIn")
     expect(built_in).to_have_attribute("aria-pressed", "true")
 
@@ -130,7 +130,7 @@ def test_switch_reports_an_app_that_did_not_close(
     monkeypatch.setattr(antigravity_app, "can_restart", lambda: True)
     monkeypatch.setattr(antigravity_app, "restart", restart)
     page.goto(f"{admin_base_url}/admin")
-    page.locator("#useGravityRoute").click()
+    page.locator("#useOrbitDeck").click()
     page.locator("#confirmSource").click()
     expect(page.locator("#sourceMessage")).to_contain_text("did not close")
-    expect(page.locator("#useGravityRoute")).to_have_attribute("aria-pressed", "true")
+    expect(page.locator("#useOrbitDeck")).to_have_attribute("aria-pressed", "true")

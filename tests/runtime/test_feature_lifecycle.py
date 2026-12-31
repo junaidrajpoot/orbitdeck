@@ -3,10 +3,10 @@ from unittest.mock import AsyncMock
 
 import pytest
 
-from gravityroute.application.errors import ApplicationUnavailableError
-from gravityroute.runtime.application import ApplicationRuntime
-from gravityroute.runtime.configuration import ConfigurationService
-from gravityroute.runtime.provider_manager import ProviderRuntimeManager
+from orbitdeck.application.errors import ApplicationUnavailableError
+from orbitdeck.runtime.application import ApplicationRuntime
+from orbitdeck.runtime.configuration import ConfigurationService
+from orbitdeck.runtime.provider_manager import ProviderRuntimeManager
 from tests.runtime.test_application_runtime import _settings
 
 

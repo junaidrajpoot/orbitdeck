@@ -2,14 +2,14 @@
 
 import pytest
 
-from gravityroute.application.response_collection import WireProtocol
-from gravityroute.core.delivered_response import DeliveredResponse
-from gravityroute.core.history_replay import (
+from orbitdeck.application.response_collection import WireProtocol
+from orbitdeck.core.delivered_response import DeliveredResponse
+from orbitdeck.core.history_replay import (
     ReplayOrigin,
     ReplayRecord,
     encode_replay,
 )
-from gravityroute.core.json_types import JsonObject
+from orbitdeck.core.json_types import JsonObject
 
 
 def carrier(protocol: WireProtocol, native: JsonObject):

@@ -13,16 +13,16 @@ import pytest
 from fastapi.testclient import TestClient
 from openai import AsyncOpenAI
 
-from gravityroute.config.model_refs import ModelFallback
-from gravityroute.config.provider_catalog import GEMINI_DEFAULT_BASE
-from gravityroute.config.settings import Settings
-from gravityroute.core.anthropic import aggregate_anthropic_sse_to_message
-from gravityroute.core.anthropic.sse import parse_sse_text
-from gravityroute.core.chat_completions.response import ChatResponseAccumulator
-from gravityroute.core.gemini.response import GeminiResponseAccumulator
-from gravityroute.core.json_types import JsonObject, JsonValue
-from gravityroute.providers.gemini import GeminiProvider
-from gravityroute.providers.open_router import OpenRouterProvider
+from orbitdeck.config.model_refs import ModelFallback
+from orbitdeck.config.provider_catalog import GEMINI_DEFAULT_BASE
+from orbitdeck.config.settings import Settings
+from orbitdeck.core.anthropic import aggregate_anthropic_sse_to_message
+from orbitdeck.core.anthropic.sse import parse_sse_text
+from orbitdeck.core.chat_completions.response import ChatResponseAccumulator
+from orbitdeck.core.gemini.response import GeminiResponseAccumulator
+from orbitdeck.core.json_types import JsonObject, JsonValue
+from orbitdeck.providers.gemini import GeminiProvider
+from orbitdeck.providers.open_router import OpenRouterProvider
 from tests.api.support import create_test_app, provider_manager_for_app
 from tests.api.test_delivered_stream_recovery import text_events
 from tests.providers.support import (
@@ -182,7 +182,7 @@ def matrix_app(
             http_client=httpx2.AsyncClient(transport=httpx2.MockTransport(sdk_handler)),
         )
         with patch(
-            "gravityroute.providers.openai_chat.client.AsyncOpenAI",
+            "orbitdeck.providers.openai_chat.client.AsyncOpenAI",
             return_value=client,
         ):
             instance = OpenRouterProvider(

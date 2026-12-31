@@ -7,23 +7,23 @@ from typing import Any, cast
 
 import pytest
 
-from gravityroute.core.anthropic import ReasoningReplayMode
-from gravityroute.core.anthropic.conversion import AnthropicToOpenAIConverter
-from gravityroute.core.anthropic.models import MessagesRequest
-from gravityroute.core.history_replay import (
+from orbitdeck.core.anthropic import ReasoningReplayMode
+from orbitdeck.core.anthropic.conversion import AnthropicToOpenAIConverter
+from orbitdeck.core.anthropic.models import MessagesRequest
+from orbitdeck.core.history_replay import (
     HistoryMode,
     ReplayOrigin,
     prepare_history,
 )
-from gravityroute.core.json_types import JsonObject, JsonValue
-from gravityroute.core.openai_responses.chat_request import (
+from orbitdeck.core.json_types import JsonObject, JsonValue
+from orbitdeck.core.openai_responses.chat_request import (
     build_responses_chat_request,
 )
-from gravityroute.core.openai_responses.models import OpenAIResponsesRequest
-from gravityroute.core.reasoning import ReasoningPolicy
-from gravityroute.providers.deepseek.client import DeepSeekProvider
-from gravityroute.providers.deepseek.compat import finalize_deepseek_chat_body
-from gravityroute.providers.open_router import OpenRouterProvider
+from orbitdeck.core.openai_responses.models import OpenAIResponsesRequest
+from orbitdeck.core.reasoning import ReasoningPolicy
+from orbitdeck.providers.deepseek.client import DeepSeekProvider
+from orbitdeck.providers.deepseek.compat import finalize_deepseek_chat_body
+from orbitdeck.providers.open_router import OpenRouterProvider
 from tests.provider_calls import provider_call
 from tests.providers.support import (
     immediate_admission,
@@ -427,7 +427,7 @@ def test_completed_native_hosted_tools_become_readable_chat_history() -> None:
 
 @pytest.mark.parametrize("wire", ["messages", "responses"])
 def test_malformed_carrier_fails_startup_before_inference(wire: str) -> None:
-    from gravityroute.application.errors import InvalidRequestError
+    from orbitdeck.application.errors import InvalidRequestError
 
     provider = OpenRouterProvider(
         make_provider_config(api_key="synthetic", base_url="https://example.org/v1"),

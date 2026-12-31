@@ -12,31 +12,31 @@ import pytest
 from openai import AsyncOpenAI
 from starlette.responses import JSONResponse
 
-from gravityroute.api.response_streams import (
+from orbitdeck.api.response_streams import (
     ManagedStreamingResponse,
     anthropic_sse_streaming_response,
     gemini_sse_streaming_response,
 )
-from gravityroute.core.anthropic import ReasoningReplayMode
-from gravityroute.core.failures import ExecutionFailure, FailureKind
-from gravityroute.core.reasoning import ReasoningPolicy
-from gravityroute.providers.admission import (
+from orbitdeck.core.anthropic import ReasoningReplayMode
+from orbitdeck.core.failures import ExecutionFailure, FailureKind
+from orbitdeck.core.reasoning import ReasoningPolicy
+from orbitdeck.providers.admission import (
     ProviderAdmissionController,
     ProviderOperationKind,
 )
-from gravityroute.providers.anthropic_messages.transport import (
+from orbitdeck.providers.anthropic_messages.transport import (
     AnthropicMessagesTransport,
 )
-from gravityroute.providers.gemini.transport import GeminiTransport
-from gravityroute.providers.history_negotiation import HistoryModeCache
-from gravityroute.providers.openai_chat import (
+from orbitdeck.providers.gemini.transport import GeminiTransport
+from orbitdeck.providers.history_negotiation import HistoryModeCache
+from orbitdeck.providers.openai_chat import (
     NO_REASONING,
     OpenAIChatBehavior,
     OpenAIChatProfile,
     OpenAIChatRequestPolicy,
     OpenAIChatTransport,
 )
-from gravityroute.providers.openai_responses import OpenAIResponsesTransport
+from orbitdeck.providers.openai_responses import OpenAIResponsesTransport
 from tests.provider_calls import provider_call
 from tests.providers.request_factory import make_messages_request
 from tests.providers.test_anthropic_messages_transport import Endpoint, _events, _sse

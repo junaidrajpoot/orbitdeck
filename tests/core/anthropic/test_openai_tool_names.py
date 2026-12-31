@@ -1,7 +1,7 @@
 import re
 
-from gravityroute.core.anthropic.models import MessagesRequest
-from gravityroute.core.openai_tool_names import OpenAIToolNameCodec
+from orbitdeck.core.anthropic.models import MessagesRequest
+from orbitdeck.core.openai_tool_names import OpenAIToolNameCodec
 
 _PORTABLE_NAME = re.compile(r"^[A-Za-z0-9_-]{1,64}$")
 

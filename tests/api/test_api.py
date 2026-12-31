@@ -6,17 +6,17 @@ from fastapi.applications import FastAPI
 from fastapi.testclient import TestClient
 from httpx import Response
 
-from gravityroute.application.ports import ProviderCall
-from gravityroute.config.constants import DEFAULT_MODEL
-from gravityroute.config.settings import Settings
-from gravityroute.core.anthropic import ReasoningReplayMode
-from gravityroute.core.anthropic.models import MessagesRequest
-from gravityroute.core.failures import ExecutionFailure, FailureKind
-from gravityroute.core.json_types import JsonObject
-from gravityroute.core.reasoning import ReasoningPolicy
-from gravityroute.core.stream_output import StreamOutput
-from gravityroute.providers.nvidia_nim import NvidiaNimProvider
-from gravityroute.providers.openai_chat import (
+from orbitdeck.application.ports import ProviderCall
+from orbitdeck.config.constants import DEFAULT_MODEL
+from orbitdeck.config.settings import Settings
+from orbitdeck.core.anthropic import ReasoningReplayMode
+from orbitdeck.core.anthropic.models import MessagesRequest
+from orbitdeck.core.failures import ExecutionFailure, FailureKind
+from orbitdeck.core.json_types import JsonObject
+from orbitdeck.core.reasoning import ReasoningPolicy
+from orbitdeck.core.stream_output import StreamOutput
+from orbitdeck.providers.nvidia_nim import NvidiaNimProvider
+from orbitdeck.providers.openai_chat import (
     NO_REASONING,
     OpenAIChatProfile,
     OpenAIChatProvider,
@@ -28,7 +28,7 @@ from tests.wire_payload import array_payload, object_payload, response_object
 
 
 @pytest.mark.parametrize("stream", [False, True])
-@pytest.mark.parametrize("prefix", ["", "anthropic/", "claude-3-gr-no-thinking/"])
+@pytest.mark.parametrize("prefix", ["", "anthropic/", "claude-3-od-no-thinking/"])
 @pytest.mark.parametrize(
     "ref,upstream",
     [
@@ -58,7 +58,7 @@ def test_retired_model_ingress_calls_replacement(
     request, call = _stream_messages_calls[0]
     assert request.model == upstream
     assert call.response_model == original
-    if prefix == "claude-3-gr-no-thinking/":
+    if prefix == "claude-3-od-no-thinking/":
         assert call.reasoning == ReasoningPolicy.off()
 
 
@@ -135,7 +135,7 @@ def client(app: FastAPI):
     """HTTP client with provider resolution stubbed; patch only for this file."""
     with (
         patch(
-            "gravityroute.api.routes.resolve_provider",
+            "orbitdeck.api.routes.resolve_provider",
             return_value=mock_provider,
         ),
         TestClient(app) as test_client,
@@ -163,7 +163,7 @@ def test_models_list(client: TestClient) -> None:
     data = response_object(response)
     assert data["has_more"] is False
     ids = [object_payload(item)["id"] for item in array_payload(data["data"])]
-    assert "gr-default" in ids
+    assert "od-default" in ids
     assert data["first_id"] == ids[0]
     assert data["last_id"] == ids[-1]
     assert response.headers["x-request-id"] == response.headers["request-id"]
@@ -248,7 +248,7 @@ def test_create_message_ingress_error_has_request_id_without_terminal_header(
 
 def test_create_message_rejects_unportable_image_as_invalid_request() -> None:
     with patch(
-        "gravityroute.providers.openai_chat.client.AsyncOpenAI",
+        "orbitdeck.providers.openai_chat.client.AsyncOpenAI",
         return_value=MagicMock(),
     ):
         provider = OpenAIChatProvider(
@@ -267,7 +267,7 @@ def test_create_message_rejects_unportable_image_as_invalid_request() -> None:
         )
     test_app = create_test_app()
     with (
-        patch("gravityroute.api.routes.resolve_provider", return_value=provider),
+        patch("orbitdeck.api.routes.resolve_provider", return_value=provider),
         TestClient(test_app) as test_client,
     ):
         response = test_client.post(
@@ -321,8 +321,8 @@ def test_create_message_pre_start_provider_error_returns_terminal_json(
     }
 
     with (
-        patch("gravityroute.api.response_streams.trace_event") as trace,
-        patch("gravityroute.application.execution.trace_event") as execution_trace,
+        patch("orbitdeck.api.response_streams.trace_event") as trace,
+        patch("orbitdeck.application.execution.trace_event") as execution_trace,
     ):
         response = client.post("/v1/messages", json=payload)
 
@@ -333,18 +333,17 @@ def test_create_message_pre_start_provider_error_returns_terminal_json(
     route_trace = next(
         call.kwargs
         for call in execution_trace.call_args_list
-        if call.kwargs.get("event") == "gravityroute.api.route.resolved"
+        if call.kwargs.get("event") == "orbitdeck.api.route.resolved"
     )
     assert route_trace["request_id"] == request_id
     terminal_trace = next(
         call.kwargs
         for call in trace.call_args_list
-        if call.kwargs.get("event")
-        == "gravityroute.api.response.terminal_execution_error"
+        if call.kwargs.get("event") == "orbitdeck.api.response.terminal_execution_error"
     )
     assert terminal_trace == {
         "stage": "egress",
-        "event": "gravityroute.api.response.terminal_execution_error",
+        "event": "orbitdeck.api.response.terminal_execution_error",
         "source": "api",
         "wire_api": "messages",
         "request_id": request_id,
@@ -418,7 +417,7 @@ def test_system_role_rejection_names_the_claude_code_version(
     error = _invalid_request_error(response)
     assert error["message"] == (
         "Claude Code 2.1.288 sent a system message inside `messages`, which "
-        "GravityRoute can't accept. Run `claude update`, then restart "
+        "OrbitDeck can't accept. Run `claude update`, then restart "
         "Claude Code."
     )
     assert error["details"] == {"error_code": "mid_conversation_system_not_supported"}

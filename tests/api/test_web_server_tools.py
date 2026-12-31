@@ -10,70 +10,70 @@ import pytest
 from aiohttp.abc import AbstractResolver
 from fastapi.responses import JSONResponse, StreamingResponse
 
-import gravityroute.runtime.web_tools.constants as web_tool_constants
-from gravityroute.api.handlers import MessagesHandler
-from gravityroute.application.errors import InvalidRequestError
-from gravityroute.application.execution import ProviderExecutor
-from gravityroute.application.ports import ProviderCall
-from gravityroute.application.routing import (
+import orbitdeck.runtime.web_tools.constants as web_tool_constants
+from orbitdeck.api.handlers import MessagesHandler
+from orbitdeck.application.errors import InvalidRequestError
+from orbitdeck.application.execution import ProviderExecutor
+from orbitdeck.application.ports import ProviderCall
+from orbitdeck.application.routing import (
     ModelRouter,
     ProviderModelTarget,
     ResolvedModelRoute,
     RoutedMessagesRequest,
 )
-from gravityroute.application.web_tools.ports import (
+from orbitdeck.application.web_tools.ports import (
     WebFetchEgressPolicy,
     WebFetchEgressViolation,
 )
-from gravityroute.application.web_tools.request import (
+from orbitdeck.application.web_tools.request import (
     HIDDEN_WEB_SEARCH_NAME,
     forced_server_tool_name,
     plan_automatic_web_search,
     unsupported_server_tool_error,
 )
-from gravityroute.application.web_tools.service import WebToolService
-from gravityroute.config.provider_catalog import PROVIDER_CATALOG
-from gravityroute.config.reasoning import ReasoningPreference
-from gravityroute.config.settings import Settings
-from gravityroute.core.anthropic.conversion import AnthropicToOpenAIConverter
-from gravityroute.core.anthropic.models import (
+from orbitdeck.application.web_tools.service import WebToolService
+from orbitdeck.config.provider_catalog import PROVIDER_CATALOG
+from orbitdeck.config.reasoning import ReasoningPreference
+from orbitdeck.config.settings import Settings
+from orbitdeck.core.anthropic.conversion import AnthropicToOpenAIConverter
+from orbitdeck.core.anthropic.models import (
     ContentBlockServerToolUse,
     Message,
     MessagesRequest,
     Tool,
 )
-from gravityroute.core.anthropic.native import (
+from orbitdeck.core.anthropic.native import (
     NativeMessagesOptions,
     build_native_messages_request,
 )
-from gravityroute.core.anthropic.sse import parse_sse_text
-from gravityroute.core.anthropic.sse_aggregation import (
+from orbitdeck.core.anthropic.sse import parse_sse_text
+from orbitdeck.core.anthropic.sse_aggregation import (
     aggregate_anthropic_sse_to_message,
 )
-from gravityroute.core.anthropic.streaming import format_sse_event
-from gravityroute.core.failures import ExecutionFailure, FailureKind
-from gravityroute.core.gemini.native_request import messages_to_gemini
-from gravityroute.core.history_replay import ReplayOrigin, prepare_history
-from gravityroute.core.json_types import JsonObject, load_json_value
-from gravityroute.core.openai_responses import OpenAIResponsesRequest
-from gravityroute.core.openai_responses.errors import ResponsesConversionError
-from gravityroute.core.openai_responses.provider_input import (
+from orbitdeck.core.anthropic.streaming import format_sse_event
+from orbitdeck.core.failures import ExecutionFailure, FailureKind
+from orbitdeck.core.gemini.native_request import messages_to_gemini
+from orbitdeck.core.history_replay import ReplayOrigin, prepare_history
+from orbitdeck.core.json_types import JsonObject, load_json_value
+from orbitdeck.core.openai_responses import OpenAIResponsesRequest
+from orbitdeck.core.openai_responses.errors import ResponsesConversionError
+from orbitdeck.core.openai_responses.provider_input import (
     build_responses_provider_request,
 )
-from gravityroute.core.reasoning import ReasoningPolicy
-from gravityroute.core.stream_output import StreamOutput, call_references
-from gravityroute.core.version import package_version
-from gravityroute.core.web_tools import WebFetchResult, WebSearchResult
-from gravityroute.providers.gemini.stream import GeminiStream
-from gravityroute.providers.openai_chat.stream_output import (
+from orbitdeck.core.reasoning import ReasoningPolicy
+from orbitdeck.core.stream_output import StreamOutput, call_references
+from orbitdeck.core.version import package_version
+from orbitdeck.core.web_tools import WebFetchResult, WebSearchResult
+from orbitdeck.providers.gemini.stream import GeminiStream
+from orbitdeck.providers.openai_chat.stream_output import (
     AnthropicChatStreamOutput,
 )
-from gravityroute.runtime.web_tools import egress as web_egress
-from gravityroute.runtime.web_tools.client import (
+from orbitdeck.runtime.web_tools import egress as web_egress
+from orbitdeck.runtime.web_tools.client import (
     HTTPWebToolsClient,
     _read_response_body_capped,
 )
-from gravityroute.runtime.web_tools.egress import (
+from orbitdeck.runtime.web_tools.egress import (
     get_validated_stream_addrinfos_for_egress,
 )
 from tests.mock_calls import positional_arguments
@@ -95,7 +95,7 @@ _PROVIDER_IDS = tuple(PROVIDER_CATALOG)
 
 def test_web_tool_user_agent_reports_installed_package_version() -> None:
     assert {
-        "User-Agent": (f"Mozilla/5.0 compatible; gravityroute/{package_version()}")
+        "User-Agent": (f"Mozilla/5.0 compatible; orbitdeck/{package_version()}")
     } == web_tool_constants.WEB_TOOL_HTTP_HEADERS
 
 
@@ -687,7 +687,7 @@ def test_rejects_web_search_domain_wildcards_and_url_parts(domain: str) -> None:
 async def test_service_rejects_forced_server_tool_when_local_handler_is_disabled(
     provider_id: str,
 ) -> None:
-    """Every provider needs GravityRoute's local handler for forced server tools."""
+    """Every provider needs OrbitDeck's local handler for forced server tools."""
     settings = Settings.model_validate({"ENABLE_WEB_SERVER_TOOLS": False})
     assert settings.enable_web_server_tools is False
 
@@ -2072,11 +2072,11 @@ async def test_web_fetch_pins_validated_addresses_for_every_redirect(
 
     with (
         patch(
-            "gravityroute.runtime.web_tools.client.ClientSession",
+            "orbitdeck.runtime.web_tools.client.ClientSession",
             return_value=client_cm,
         ),
         patch(
-            "gravityroute.runtime.web_tools.client.TCPConnector",
+            "orbitdeck.runtime.web_tools.client.TCPConnector",
             side_effect=connector,
         ),
     ):
@@ -2103,7 +2103,7 @@ async def test_run_web_fetch_follows_redirect_when_each_hop_is_allowed() -> None
     res_ok = _aiohttp_response(200, url="http://8.8.8.8/final", body=b"hello world")
     client_cm, session = _aiohttp_client_session_patch(res_redirect, res_ok)
     with patch(
-        "gravityroute.runtime.web_tools.client.ClientSession",
+        "orbitdeck.runtime.web_tools.client.ClientSession",
         return_value=client_cm,
     ):
         out = await HTTPWebToolsClient().fetch(
@@ -2123,7 +2123,7 @@ async def test_run_web_fetch_truncates_large_body_to_byte_cap(
     client_cm, _ = _aiohttp_client_session_patch(res_ok)
     monkeypatch.setattr(web_tool_constants, "MAX_WEB_FETCH_RESPONSE_BYTES", 100)
     with patch(
-        "gravityroute.runtime.web_tools.client.ClientSession",
+        "orbitdeck.runtime.web_tools.client.ClientSession",
         return_value=client_cm,
     ):
         out = await HTTPWebToolsClient().fetch(
@@ -2145,7 +2145,7 @@ async def test_run_web_fetch_redirect_to_blocked_host_raises() -> None:
     client_cm, session = _aiohttp_client_session_patch(res_redirect)
     with (
         patch(
-            "gravityroute.runtime.web_tools.client.ClientSession",
+            "orbitdeck.runtime.web_tools.client.ClientSession",
             return_value=client_cm,
         ),
         pytest.raises(WebFetchEgressViolation),
@@ -2161,7 +2161,7 @@ async def test_run_web_fetch_redirect_without_location_raises() -> None:
     client_cm, _ = _aiohttp_client_session_patch(res_bad)
     with (
         patch(
-            "gravityroute.runtime.web_tools.client.ClientSession",
+            "orbitdeck.runtime.web_tools.client.ClientSession",
             return_value=client_cm,
         ),
         pytest.raises(WebFetchEgressViolation, match="missing Location"),
@@ -2175,9 +2175,9 @@ async def test_run_web_fetch_excess_redirects_raises() -> None:
     res2 = _aiohttp_response(302, url="http://8.8.8.8/b", location="/c", body=b"")
     client_cm, _ = _aiohttp_client_session_patch(res1, res2)
     with (
-        patch("gravityroute.runtime.web_tools.constants.MAX_WEB_FETCH_REDIRECTS", 1),
+        patch("orbitdeck.runtime.web_tools.constants.MAX_WEB_FETCH_REDIRECTS", 1),
         patch(
-            "gravityroute.runtime.web_tools.client.ClientSession",
+            "orbitdeck.runtime.web_tools.client.ClientSession",
             return_value=client_cm,
         ),
         pytest.raises(WebFetchEgressViolation, match="exceeded maximum redirects"),
@@ -2550,7 +2550,7 @@ async def test_streams_web_fetch_error_summary_generic_by_default(
         tool_choice={"type": "tool", "name": "web_fetch"},
     )
 
-    with patch("gravityroute.application.web_tools.service.logger.warning") as log_warn:
+    with patch("orbitdeck.application.web_tools.service.logger.warning") as log_warn:
         raw = "".join(
             [
                 event

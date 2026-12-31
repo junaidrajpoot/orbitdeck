@@ -7,11 +7,11 @@ from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
 
-from gravityroute.application.errors import InvalidRequestError
-from gravityroute.application.execution import ProviderExecutor
-from gravityroute.application.model_metadata import ProviderModelInfo
-from gravityroute.application.ports import ProviderCall
-from gravityroute.application.routing import (
+from orbitdeck.application.errors import InvalidRequestError
+from orbitdeck.application.execution import ProviderExecutor
+from orbitdeck.application.model_metadata import ProviderModelInfo
+from orbitdeck.application.ports import ProviderCall
+from orbitdeck.application.routing import (
     ProviderModelCandidate,
     ProviderModelTarget,
     ResolvedModelRoute,
@@ -20,17 +20,17 @@ from gravityroute.application.routing import (
     RoutedMessagesRequest,
     RoutedResponsesRequest,
 )
-from gravityroute.config.reasoning import ReasoningPreference
-from gravityroute.core.anthropic.models import Message, MessagesRequest
-from gravityroute.core.anthropic.passthrough import NativeMessagesRequest
-from gravityroute.core.async_iterators import AsyncCloseable
-from gravityroute.core.chat_completions.request import ChatRequest
-from gravityroute.core.failures import ExecutionFailure, FailureKind
-from gravityroute.core.gemini import GeminiRequest
-from gravityroute.core.openai_responses import OpenAIResponsesRequest
-from gravityroute.core.reasoning import ReasoningCapability, ReasoningPolicy
-from gravityroute.core.stream_delivery import current_stream_delivery
-from gravityroute.core.stream_output import StreamOutput
+from orbitdeck.config.reasoning import ReasoningPreference
+from orbitdeck.core.anthropic.models import Message, MessagesRequest
+from orbitdeck.core.anthropic.passthrough import NativeMessagesRequest
+from orbitdeck.core.async_iterators import AsyncCloseable
+from orbitdeck.core.chat_completions.request import ChatRequest
+from orbitdeck.core.failures import ExecutionFailure, FailureKind
+from orbitdeck.core.gemini import GeminiRequest
+from orbitdeck.core.openai_responses import OpenAIResponsesRequest
+from orbitdeck.core.reasoning import ReasoningCapability, ReasoningPolicy
+from orbitdeck.core.stream_delivery import current_stream_delivery
+from orbitdeck.core.stream_output import StreamOutput
 from tests.assertions import record_extra, require_exception_info
 from tests.provider_calls import provider_call
 
@@ -569,9 +569,7 @@ async def test_retryable_preframe_failure_selects_fallback_after_closing_primary
     )
     routed = _routed_request(_target("fallback", "fallback-model"))
 
-    with patch(
-        "gravityroute.application.model_fallback.traces.trace_event"
-    ) as trace_mock:
+    with patch("orbitdeck.application.model_fallback.traces.trace_event") as trace_mock:
         chunks = [
             chunk
             async for chunk in executor.stream_messages(
@@ -599,11 +597,11 @@ async def test_retryable_preframe_failure_selects_fallback_after_closing_primary
     started = next(
         event
         for event in events
-        if event.get("event") == "gravityroute.model_fallback.started"
+        if event.get("event") == "orbitdeck.model_fallback.started"
     )
     assert started == {
         "stage": "execution",
-        "event": "gravityroute.model_fallback.started",
+        "event": "orbitdeck.model_fallback.started",
         "source": "application",
         "request_id": "req_fallback",
         "wire_api": "messages",
@@ -623,7 +621,7 @@ async def test_retryable_preframe_failure_selects_fallback_after_closing_primary
     selected = next(
         event
         for event in events
-        if event.get("event") == "gravityroute.model_fallback.selected"
+        if event.get("event") == "orbitdeck.model_fallback.selected"
     )
     assert selected["selected_provider_model_ref"] == "fallback/fallback-model"
     assert selected["candidate_index"] == 2
@@ -783,9 +781,7 @@ async def test_nonretryable_provider_failure_selects_fallback_before_first_frame
         request_id="req_rejected",
     )
 
-    with patch(
-        "gravityroute.application.model_fallback.traces.trace_event"
-    ) as trace_mock:
+    with patch("orbitdeck.application.model_fallback.traces.trace_event") as trace_mock:
         chunks = [chunk async for chunk in stream]
 
     assert chunks == [StreamOutput(("fallback-frame",))]
@@ -793,7 +789,7 @@ async def test_nonretryable_provider_failure_selects_fallback_before_first_frame
     fallback_started = next(
         call.kwargs
         for call in trace_mock.call_args_list
-        if call.kwargs.get("event") == "gravityroute.model_fallback.started"
+        if call.kwargs.get("event") == "orbitdeck.model_fallback.started"
     )
     assert fallback_started["failure_kind"] == failure_kind.value
     assert fallback_started["provider_retryable"] is False

@@ -4,7 +4,7 @@ import time
 
 import pytest
 
-from gravityroute.core.rate_limit import StrictSlidingWindowLimiter
+from orbitdeck.core.rate_limit import StrictSlidingWindowLimiter
 
 
 @pytest.mark.asyncio

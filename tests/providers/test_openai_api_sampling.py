@@ -7,16 +7,16 @@ from typing import Any, Literal, overload
 import httpx2
 import pytest
 
-from gravityroute.application.response_collection import (
+from orbitdeck.application.response_collection import (
     collect_response,
 )
-from gravityroute.core.anthropic.models import MessagesRequest
-from gravityroute.core.anthropic.sse import parse_sse_text
-from gravityroute.core.failures import ExecutionFailure
-from gravityroute.core.json_types import JsonValue
-from gravityroute.core.openai_responses import OpenAIResponsesRequest
-from gravityroute.core.reasoning import ReasoningPolicy
-from gravityroute.providers.openai_api.provider import OpenAIAPIProvider
+from orbitdeck.core.anthropic.models import MessagesRequest
+from orbitdeck.core.anthropic.sse import parse_sse_text
+from orbitdeck.core.failures import ExecutionFailure
+from orbitdeck.core.json_types import JsonValue
+from orbitdeck.core.openai_responses import OpenAIResponsesRequest
+from orbitdeck.core.reasoning import ReasoningPolicy
+from orbitdeck.providers.openai_api.provider import OpenAIAPIProvider
 from tests.api.test_hidden_stream_retries import delivered
 from tests.provider_calls import provider_call
 from tests.providers.support import without_empty_reasoning

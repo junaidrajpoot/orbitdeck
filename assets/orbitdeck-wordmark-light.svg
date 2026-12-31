@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="674" height="160" viewBox="0 0 674 160" role="img" aria-labelledby="title">
+  <title id="title">OrbitDeck</title>
+  <path d="M101 45A44 44 0 1 0 112 80H68" fill="none" stroke="#0b1820" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="68" cy="80" r="19" fill="#d9621f"/>
+  <circle cx="101" cy="45" r="10" fill="#d9621f"/>
+  <text x="146" y="104" font-family="'Avenir Next','Segoe UI Variable Display',system-ui,sans-serif" font-size="70" font-weight="600" fill="#0b1820">OrbitDeck</text>
+</svg>

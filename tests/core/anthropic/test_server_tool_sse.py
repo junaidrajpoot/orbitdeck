@@ -2,7 +2,7 @@
 
 import pytest
 
-from gravityroute.core.anthropic.server_tool_sse import (
+from orbitdeck.core.anthropic.server_tool_sse import (
     ServerToolResponseContext,
     server_tool_completion_frames,
     server_tool_start_frames,
@@ -10,9 +10,9 @@ from gravityroute.core.anthropic.server_tool_sse import (
     web_search_result_block,
     web_tool_error_block,
 )
-from gravityroute.core.anthropic.sse import parse_sse_text
-from gravityroute.core.json_types import JsonObject
-from gravityroute.core.web_tools import WebFetchResult, WebSearchResult
+from orbitdeck.core.anthropic.sse import parse_sse_text
+from orbitdeck.core.json_types import JsonObject
+from orbitdeck.core.web_tools import WebFetchResult, WebSearchResult
 from tests.wire_payload import object_payload
 
 

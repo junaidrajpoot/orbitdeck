@@ -2,7 +2,7 @@
 
 import pytest
 
-from gravityroute.core.tool_call_buffer import (
+from orbitdeck.core.tool_call_buffer import (
     OrderedToolCallBuffer,
     RetentionBudget,
     ToolBufferLimitError,

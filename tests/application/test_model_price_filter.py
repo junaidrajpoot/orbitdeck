@@ -2,14 +2,14 @@
 
 import pytest
 
-from gravityroute.application.model_catalog import shown_by_filter
-from gravityroute.application.model_metadata import ProviderModelInfo
-from gravityroute.config.admin.manifest import FIELD_BY_KEY
-from gravityroute.config.free_models import GEMINI_FREE_MODELS
-from gravityroute.config.loader import settings_from_env
-from gravityroute.config.model_slots import DISPLAY_SLOTS
-from gravityroute.config.settings import Settings
-from gravityroute.providers.model_listing import (
+from orbitdeck.application.model_catalog import shown_by_filter
+from orbitdeck.application.model_metadata import ProviderModelInfo
+from orbitdeck.config.admin.manifest import FIELD_BY_KEY
+from orbitdeck.config.free_models import GEMINI_FREE_MODELS
+from orbitdeck.config.loader import settings_from_env
+from orbitdeck.config.model_slots import DISPLAY_SLOTS
+from orbitdeck.config.settings import Settings
+from orbitdeck.providers.model_listing import (
     extract_tool_capable_model_infos,
     model_is_free,
 )

@@ -11,19 +11,19 @@ from typing import Any
 import httpx
 import pytest
 
-from gravityroute.core.failures import ExecutionFailure, FailureKind
-from gravityroute.core.history_replay import (
+from orbitdeck.core.failures import ExecutionFailure, FailureKind
+from orbitdeck.core.history_replay import (
     ReplayOrigin,
     ReplayRecord,
     encode_replay,
 )
-from gravityroute.core.json_types import JsonObject
-from gravityroute.providers.history_negotiation import (
+from orbitdeck.core.json_types import JsonObject
+from orbitdeck.providers.history_negotiation import (
     HistoryModeCache,
     RequestHistory,
 )
-from gravityroute.providers.reasoning_compatibility import ReasoningCorrection
-from gravityroute.providers.request_correction import (
+from orbitdeck.providers.reasoning_compatibility import ReasoningCorrection
+from orbitdeck.providers.request_correction import (
     Correction,
     CorrectionStep,
     NextHistoryMode,

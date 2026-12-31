@@ -6,15 +6,15 @@ from dataclasses import replace
 
 import pytest
 
-from gravityroute.application.errors import InvalidRequestError
-from gravityroute.providers.github_copilot.broker import CopilotBroker
-from gravityroute.providers.github_copilot.types import (
+from orbitdeck.application.errors import InvalidRequestError
+from orbitdeck.providers.github_copilot.broker import CopilotBroker
+from orbitdeck.providers.github_copilot.types import (
     CopilotAuthenticationRequired,
     CopilotEgress,
     CopilotIdentity,
     CopilotUnavailable,
 )
-from gravityroute.providers.history_replay import replay_origin
+from orbitdeck.providers.history_replay import replay_origin
 from tests.providers.copilot_support import FakeRuntime, model
 
 

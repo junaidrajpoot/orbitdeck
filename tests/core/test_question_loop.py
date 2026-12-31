@@ -5,10 +5,10 @@ from typing import Any
 
 import pytest
 
-from gravityroute.core.anthropic.models import MessagesRequest
-from gravityroute.core.anthropic.question_loop import without_stuck_question_tool
-from gravityroute.core.json_types import JsonObject, load_json_value
-from gravityroute.core.tool_input_repair import repair_tool_input
+from orbitdeck.core.anthropic.models import MessagesRequest
+from orbitdeck.core.anthropic.question_loop import without_stuck_question_tool
+from orbitdeck.core.json_types import JsonObject, load_json_value
+from orbitdeck.core.tool_input_repair import repair_tool_input
 
 
 def turns(*steps: tuple[str, bool]) -> list[dict[str, Any]]:

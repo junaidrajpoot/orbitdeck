@@ -8,22 +8,22 @@ from collections.abc import AsyncIterator
 
 import pytest
 
-from gravityroute.application.errors import InvalidRequestError
-from gravityroute.application.model_fallback import stream_model_candidates
-from gravityroute.application.model_fallback.types import (
+from orbitdeck.application.errors import InvalidRequestError
+from orbitdeck.application.model_fallback import stream_model_candidates
+from orbitdeck.application.model_fallback.types import (
     CandidateStreamOpener,
 )
-from gravityroute.application.routing import (
+from orbitdeck.application.routing import (
     ProviderModelCandidate,
     ProviderModelTarget,
 )
-from gravityroute.core.stream_delivery import (
+from orbitdeck.core.stream_delivery import (
     StreamDeliveryState,
     bind_stream_delivery,
     current_stream_delivery,
 )
-from gravityroute.core.stream_output import StreamOutput
-from gravityroute.core.stream_recovery import ContinuationSeed
+from orbitdeck.core.stream_output import StreamOutput
+from orbitdeck.core.stream_recovery import ContinuationSeed
 
 CANDIDATES = (
     ProviderModelCandidate(ProviderModelTarget("gemini", "g", "gemini/g")),

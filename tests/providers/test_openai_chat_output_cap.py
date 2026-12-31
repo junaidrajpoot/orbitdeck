@@ -9,10 +9,10 @@ from unittest.mock import AsyncMock, patch
 
 import pytest
 
-from gravityroute.config.provider_catalog import GROQ_DEFAULT_BASE
-from gravityroute.core.failures import ExecutionFailure
-from gravityroute.providers.groq import GroqProvider
-from gravityroute.providers.openai_chat.output_cap import (
+from orbitdeck.config.provider_catalog import GROQ_DEFAULT_BASE
+from orbitdeck.core.failures import ExecutionFailure
+from orbitdeck.providers.groq import GroqProvider
+from orbitdeck.providers.openai_chat.output_cap import (
     clamp_output_tokens,
     parse_output_token_cap,
 )

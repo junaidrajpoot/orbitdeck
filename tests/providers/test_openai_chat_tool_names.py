@@ -1,11 +1,11 @@
 from copy import deepcopy
 from typing import Any
 
-from gravityroute.core.anthropic import ReasoningReplayMode
-from gravityroute.core.anthropic.models import MessagesRequest
-from gravityroute.core.json_types import JsonObject
-from gravityroute.core.reasoning import ReasoningPolicy
-from gravityroute.providers.openai_chat.request_policy import (
+from orbitdeck.core.anthropic import ReasoningReplayMode
+from orbitdeck.core.anthropic.models import MessagesRequest
+from orbitdeck.core.json_types import JsonObject
+from orbitdeck.core.reasoning import ReasoningPolicy
+from orbitdeck.providers.openai_chat.request_policy import (
     OpenAIChatPostprocessor,
     OpenAIChatRequestPolicy,
     build_openai_chat_request_body,

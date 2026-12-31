@@ -1,6 +1,6 @@
 import pytest
 
-from gravityroute.core.anthropic.image_sources import (
+from orbitdeck.core.anthropic.image_sources import (
     AnthropicImageSourceError,
     portable_anthropic_image_url,
 )

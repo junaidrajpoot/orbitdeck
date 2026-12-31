@@ -7,7 +7,7 @@ import pytest
 from fastapi.testclient import TestClient
 from httpx import Request
 
-from gravityroute.core.json_types import JsonObject
+from orbitdeck.core.json_types import JsonObject
 from tests.api.test_four_protocol_matrix import (
     ingress_request,
     matrix_app,

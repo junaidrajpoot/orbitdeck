@@ -4,18 +4,18 @@ from collections.abc import Mapping, Sequence
 
 import pytest
 
-from gravityroute.application.model_fallback import stream_model_candidates
-from gravityroute.application.response_collection import WireProtocol
-from gravityroute.application.routing import ProviderModelCandidate
-from gravityroute.core import fallback_scope
-from gravityroute.core.anthropic.sse import parse_sse_text
-from gravityroute.core.json_types import JsonObject, JsonValue
-from gravityroute.core.reasoning import ReasoningPolicy
-from gravityroute.core.stream_delivery import current_stream_delivery
-from gravityroute.core.stream_recovery import ContinuationSeed
-from gravityroute.providers.admission import ProviderAdmissionController
-from gravityroute.providers.endpoint_types import EndpointContext
-from gravityroute.providers.open_router import OpenRouterProvider
+from orbitdeck.application.model_fallback import stream_model_candidates
+from orbitdeck.application.response_collection import WireProtocol
+from orbitdeck.application.routing import ProviderModelCandidate
+from orbitdeck.core import fallback_scope
+from orbitdeck.core.anthropic.sse import parse_sse_text
+from orbitdeck.core.json_types import JsonObject, JsonValue
+from orbitdeck.core.reasoning import ReasoningPolicy
+from orbitdeck.core.stream_delivery import current_stream_delivery
+from orbitdeck.core.stream_recovery import ContinuationSeed
+from orbitdeck.providers.admission import ProviderAdmissionController
+from orbitdeck.providers.endpoint_types import EndpointContext
+from orbitdeck.providers.open_router import OpenRouterProvider
 from tests.api.test_delivered_stream_recovery import (
     after_text,
     assert_completed,

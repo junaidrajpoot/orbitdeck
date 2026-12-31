@@ -8,19 +8,19 @@ from unittest.mock import AsyncMock, MagicMock, patch
 import pytest
 from openai.types.chat import ChatCompletionChunk
 
-from gravityroute.application.errors import InvalidRequestError
-from gravityroute.application.model_metadata import ProviderModelInfo
-from gravityroute.application.response_collection import collect_response
-from gravityroute.config.provider_catalog import KILO_DEFAULT_BASE
-from gravityroute.core.anthropic.models import Message, MessagesRequest
-from gravityroute.core.anthropic.sse import parse_sse_text
-from gravityroute.core.json_types import JsonValue
-from gravityroute.core.model_capabilities import ModelInputModality
-from gravityroute.core.reasoning import ReasoningPolicy
-from gravityroute.providers.base import ProviderConfig
-from gravityroute.providers.kilo import KiloProvider
-from gravityroute.providers.model_listing import ModelListResponseError
-from gravityroute.providers.openai_chat import OpenAIChatProvider
+from orbitdeck.application.errors import InvalidRequestError
+from orbitdeck.application.model_metadata import ProviderModelInfo
+from orbitdeck.application.response_collection import collect_response
+from orbitdeck.config.provider_catalog import KILO_DEFAULT_BASE
+from orbitdeck.core.anthropic.models import Message, MessagesRequest
+from orbitdeck.core.anthropic.sse import parse_sse_text
+from orbitdeck.core.json_types import JsonValue
+from orbitdeck.core.model_capabilities import ModelInputModality
+from orbitdeck.core.reasoning import ReasoningPolicy
+from orbitdeck.providers.base import ProviderConfig
+from orbitdeck.providers.kilo import KiloProvider
+from orbitdeck.providers.model_listing import ModelListResponseError
+from orbitdeck.providers.openai_chat import OpenAIChatProvider
 from tests.provider_calls import provider_call
 from tests.providers.support import (
     SDKStreamDouble,
@@ -300,7 +300,7 @@ async def test_stream_uses_reasoning_field_without_duplicating_plain_details(
     events = parse_sse_text(event_text)
     assert thinking_content(events) == "plan "
     assert text_content(events) == "done"
-    from gravityroute.core.history_replay import decode_replay, is_replay
+    from orbitdeck.core.history_replay import decode_replay, is_replay
 
     records = []
     for event in events:

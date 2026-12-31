@@ -6,20 +6,20 @@ from unittest.mock import AsyncMock, MagicMock
 import httpx
 import pytest
 
-from gravityroute.api.app import create_app
-from gravityroute.api.ports import ApiServices
-from gravityroute.application.model_metadata import ProviderModelInfo
-from gravityroute.application.readiness import InitializationWait
-from gravityroute.config.loader import ManagedConfigStore, settings_from_env
-from gravityroute.config.paths import antigravity_connection_path
-from gravityroute.core.json_types import JsonObject
-from gravityroute.harnesses import antigravity_integration as antigravity
-from gravityroute.providers.base import BaseProvider
-from gravityroute.providers.runtime.runtime import ProviderRuntime
-from gravityroute.runtime.application import ApplicationRuntime
-from gravityroute.runtime.configuration import ConfigurationService
-from gravityroute.runtime.integration_service import AntigravityCatalogPublisher
-from gravityroute.runtime.provider_manager import ProviderRuntimeManager
+from orbitdeck.api.app import create_app
+from orbitdeck.api.ports import ApiServices
+from orbitdeck.application.model_metadata import ProviderModelInfo
+from orbitdeck.application.readiness import InitializationWait
+from orbitdeck.config.loader import ManagedConfigStore, settings_from_env
+from orbitdeck.config.paths import antigravity_connection_path
+from orbitdeck.core.json_types import JsonObject
+from orbitdeck.harnesses import antigravity_integration as antigravity
+from orbitdeck.providers.base import BaseProvider
+from orbitdeck.providers.runtime.runtime import ProviderRuntime
+from orbitdeck.runtime.application import ApplicationRuntime
+from orbitdeck.runtime.configuration import ConfigurationService
+from orbitdeck.runtime.integration_service import AntigravityCatalogPublisher
+from orbitdeck.runtime.provider_manager import ProviderRuntimeManager
 from tests.assertions import require_present
 from tests.web_tools_support import StubWebToolsClient
 from tests.wire_payload import (

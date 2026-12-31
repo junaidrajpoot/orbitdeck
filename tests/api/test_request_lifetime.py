@@ -9,25 +9,25 @@ from typing import cast
 import pytest
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
-from gravityroute.api.dependencies import app_services
-from gravityroute.api.request_lifetime import (
+from orbitdeck.api.dependencies import app_services
+from orbitdeck.api.request_lifetime import (
     ClientRequestLifetimeMiddleware,
 )
-from gravityroute.application.model_metadata import ProviderModelInfo
-from gravityroute.application.ports import (
+from orbitdeck.application.model_metadata import ProviderModelInfo
+from orbitdeck.application.ports import (
     ProviderCall,
     ProviderPort,
     RequestRuntimeLease,
     RequestRuntimePort,
 )
-from gravityroute.config.settings import Settings
-from gravityroute.core.anthropic import MessagesRequest
-from gravityroute.core.anthropic.streaming import format_sse_event
-from gravityroute.core.gemini import GeminiRequest
-from gravityroute.core.gemini.response import GeminiOutput
-from gravityroute.core.json_types import JsonObject
-from gravityroute.core.openai_responses import OpenAIResponsesRequest
-from gravityroute.core.stream_output import StreamOutput
+from orbitdeck.config.settings import Settings
+from orbitdeck.core.anthropic import MessagesRequest
+from orbitdeck.core.anthropic.streaming import format_sse_event
+from orbitdeck.core.gemini import GeminiRequest
+from orbitdeck.core.gemini.response import GeminiOutput
+from orbitdeck.core.json_types import JsonObject
+from orbitdeck.core.openai_responses import OpenAIResponsesRequest
+from orbitdeck.core.stream_output import StreamOutput
 from tests.api.support import create_test_app
 
 

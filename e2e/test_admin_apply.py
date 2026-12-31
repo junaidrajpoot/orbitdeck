@@ -4,8 +4,8 @@ import pytest
 from playwright.sync_api import Page, Route, expect
 
 from e2e.provider_support import api_key_input, close_provider, open_provider
-from gravityroute.core.json_types import JsonObject
-from gravityroute.providers.credential_validation import check_credentials
+from orbitdeck.core.json_types import JsonObject
+from orbitdeck.providers.credential_validation import check_credentials
 from tests.wire_payload import object_payload, response_object
 
 
@@ -26,7 +26,7 @@ def test_saved_unverified_notice_names_the_credential_owners(
     owners: str,
 ):
     monkeypatch.setattr(
-        "gravityroute.runtime.application.check_credentials", check_credentials
+        "orbitdeck.runtime.application.check_credentials", check_credentials
     )
     page.goto(f"{admin_base_url}/admin/providers")
     dialog = open_provider(page, provider_id)
@@ -332,7 +332,7 @@ def test_restart_timeout_can_reconnect_without_resubmitting_keys(
     expect(page.locator("#messageArea")).to_contain_text("Verification unavailable.")
     expect(page.locator("#view-providers")).to_have_attribute("inert", "")
     expect(
-        page.locator("#messageArea").get_by_role("link", name="Open GravityRoute")
+        page.locator("#messageArea").get_by_role("link", name="Open OrbitDeck")
     ).to_have_attribute("href", f"{admin_base_url}/admin")
     ready = True
     reconnect.click()

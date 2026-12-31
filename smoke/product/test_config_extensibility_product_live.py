@@ -3,12 +3,12 @@ from pathlib import Path
 
 import pytest
 
-from gravityroute.config.loader import settings_from_env
-from gravityroute.config.provider_catalog import PROVIDER_CATALOG
-from gravityroute.config.settings import settings_env_keys
-from gravityroute.providers.runtime import build_provider_config
+from orbitdeck.config.loader import settings_from_env
+from orbitdeck.config.provider_catalog import PROVIDER_CATALOG
+from orbitdeck.config.settings import settings_env_keys
+from orbitdeck.providers.runtime import build_provider_config
 from smoke.lib.child_process import (
-    cmd_gr_server,
+    cmd_od_server,
     cmd_python_c,
     run_captured_text,
 )
@@ -22,16 +22,16 @@ def _isolated_config_env(home: Path) -> dict[str, str]:
     env = os.environ.copy()
     for key in settings_env_keys():
         env.pop(key, None)
-    env.pop("GR_ENV_FILE", None)
+    env.pop("OD_ENV_FILE", None)
     env["HOME"] = str(home)
     env["USERPROFILE"] = str(home)
     return env
 
 
 def _write_managed_config(home: Path, text: str) -> None:
-    path = home / ".gravityroute" / ".env"
+    path = home / ".orbitdeck" / ".env"
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(f"GR_CONFIG_SCHEMA=1\n{text}", encoding="utf-8")
+    path.write_text(f"OD_CONFIG_SCHEMA=1\n{text}", encoding="utf-8")
 
 
 @pytest.mark.smoke_target("config")
@@ -45,7 +45,7 @@ def test_env_precedence_e2e(smoke_config: SmokeConfig, tmp_path: Path) -> None:
     env["MODEL"] = "nvidia_nim/process-model"
     env["ANTHROPIC_AUTH_TOKEN"] = "process-token"
     script = (
-        "from gravityroute.config.loader import get_settings; "
+        "from orbitdeck.config.loader import get_settings; "
         "s=get_settings(); "
         "print(s.model); print(s.proxy_auth_token)"
     )
@@ -68,8 +68,10 @@ def test_removed_env_migration_e2e(smoke_config: SmokeConfig, tmp_path: Path) ->
     original = 'MODEL="deepseek/imported-once"\n'
     env_file.write_text(original, encoding="utf-8")
     env = _isolated_config_env(home)
-    env["GR_ENV_FILE"] = str(env_file)
-    script = "from gravityroute.config.loader import get_settings; print(get_settings().model)"
+    env["OD_ENV_FILE"] = str(env_file)
+    script = (
+        "from orbitdeck.config.loader import get_settings; print(get_settings().model)"
+    )
     result = run_captured_text(
         cmd_python_c(script),
         cwd=smoke_config.root,
@@ -80,7 +82,7 @@ def test_removed_env_migration_e2e(smoke_config: SmokeConfig, tmp_path: Path) ->
     assert result.returncode == 0, result.stderr
     assert result.stdout.strip() == "deepseek/imported-once"
     assert env_file.read_text(encoding="utf-8") == original
-    managed = home / ".gravityroute" / ".env"
+    managed = home / ".orbitdeck" / ".env"
     first = managed.read_bytes()
 
     env_file.write_text('MODEL="groq/changed-later"\n', encoding="utf-8")
@@ -109,8 +111,8 @@ def test_route_reasoning_config_e2e(smoke_config: SmokeConfig, tmp_path: Path) -
     )
     env = _isolated_config_env(home)
     script = (
-        "from gravityroute.application.routing import ModelRouter; "
-        "from gravityroute.config.loader import get_settings; "
+        "from orbitdeck.application.routing import ModelRouter; "
+        "from orbitdeck.config.loader import get_settings; "
         "s=get_settings(); "
         "r=ModelRouter(s); "
         "print(r.resolve('claude-fable-5').reasoning_preference.value); "
@@ -150,9 +152,9 @@ def test_proxy_timeout_config_e2e(smoke_config: SmokeConfig, tmp_path: Path) -> 
     )
     env = _isolated_config_env(home)
     script = (
-        "from gravityroute.config.loader import get_settings; "
-        "from gravityroute.config.provider_catalog import PROVIDER_CATALOG; "
-        "from gravityroute.providers.runtime import build_provider_config; "
+        "from orbitdeck.config.loader import get_settings; "
+        "from orbitdeck.config.provider_catalog import PROVIDER_CATALOG; "
+        "from orbitdeck.providers.runtime import build_provider_config; "
         "s=get_settings(); c=build_provider_config(PROVIDER_CATALOG['open_router'], s); "
         "print(c.proxy); print(c.http_read_timeout); "
         "print(c.http_connect_timeout); print(c.http_write_timeout)"
@@ -202,7 +204,7 @@ def test_entrypoint_server_e2e(smoke_config: SmokeConfig) -> None:
     with SmokeServerDriver(
         smoke_config,
         name="product-entrypoint",
-        command=cmd_gr_server(),
+        command=cmd_od_server(),
         env_overrides={},
     ).run() as server:
         assert server.process.poll() is None

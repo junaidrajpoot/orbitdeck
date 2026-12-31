@@ -12,22 +12,22 @@ import openai
 import pytest
 from openai.types.chat import ChatCompletionChunk
 
-from gravityroute.api.response_streams import (
+from orbitdeck.api.response_streams import (
     ManagedStreamingResponse,
     _first_chunk_streaming_response,
 )
-from gravityroute.application.response_collection import collect_response
-from gravityroute.config.constants import PROVIDER_MAX_ATTEMPTS_DEFAULT
-from gravityroute.core.anthropic.models import MessagesRequest
-from gravityroute.core.anthropic.sse import parse_sse_text
-from gravityroute.core.failures import ExecutionFailure, FailureKind
-from gravityroute.core.json_types import JsonObject, JsonValue
-from gravityroute.core.openai_responses import OpenAIResponsesRequest
-from gravityroute.core.openai_tool_names import OpenAIToolNameCodec
-from gravityroute.core.reasoning import DEFAULT_REASONING_POLICY, ReasoningPolicy
-from gravityroute.providers.admission import ProviderOperationKind
-from gravityroute.providers.nvidia_nim import NvidiaNimProvider
-from gravityroute.providers.openai_chat.stream_output import (
+from orbitdeck.application.response_collection import collect_response
+from orbitdeck.config.constants import PROVIDER_MAX_ATTEMPTS_DEFAULT
+from orbitdeck.core.anthropic.models import MessagesRequest
+from orbitdeck.core.anthropic.sse import parse_sse_text
+from orbitdeck.core.failures import ExecutionFailure, FailureKind
+from orbitdeck.core.json_types import JsonObject, JsonValue
+from orbitdeck.core.openai_responses import OpenAIResponsesRequest
+from orbitdeck.core.openai_tool_names import OpenAIToolNameCodec
+from orbitdeck.core.reasoning import DEFAULT_REASONING_POLICY, ReasoningPolicy
+from orbitdeck.providers.admission import ProviderOperationKind
+from orbitdeck.providers.nvidia_nim import NvidiaNimProvider
+from orbitdeck.providers.openai_chat.stream_output import (
     AnthropicChatStreamOutput,
 )
 from tests.provider_calls import provider_call
@@ -249,7 +249,7 @@ async def _collect_stream(
     reasoning: ReasoningPolicy = DEFAULT_REASONING_POLICY,
 ):
     """Collect all SSE events from a stream."""
-    from gravityroute.application.response_collection import collect_response
+    from orbitdeck.application.response_collection import collect_response
 
     return list(
         await collect_response(
@@ -1050,7 +1050,7 @@ class TestStreamingExceptionHandling:
             "<think>Use the requested command.</think>"
             "I will invoke Bash now.\n"
             "<tool_call>\n<function=Bash>\n<parameter=command>\n"
-            "printf GR_STEP_TOOL\n</parameter>\n</function>\n</tool_call>"
+            "printf OD_STEP_TOOL\n</parameter>\n</function>\n</tool_call>"
         )
         stream_mock = AsyncStreamMock(
             [
@@ -1714,7 +1714,7 @@ class TestStreamingExceptionHandling:
                 new_callable=AsyncMock,
                 side_effect=[*primary_streams, continuation],
             ) as create,
-            patch("gravityroute.providers.admission.trace_event") as attempt_trace,
+            patch("orbitdeck.providers.admission.trace_event") as attempt_trace,
         ):
             events = await _collect_stream(provider, request)
 

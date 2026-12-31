@@ -2,7 +2,7 @@ import warnings
 
 from fastapi.testclient import TestClient
 
-from gravityroute.core.version import package_version
+from orbitdeck.core.version import package_version
 from tests.api.support import create_test_app
 
 

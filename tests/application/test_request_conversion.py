@@ -7,13 +7,13 @@ import httpx2
 import pytest
 from openai import AsyncOpenAI
 
-from gravityroute.application.execution import ProviderExecutor
-from gravityroute.application.routing import (
+from orbitdeck.application.execution import ProviderExecutor
+from orbitdeck.application.routing import (
     RoutedMessagesRequest,
     RoutedResponsesRequest,
 )
-from gravityroute.core.anthropic import ReasoningReplayMode
-from gravityroute.providers.openai_chat import (
+from orbitdeck.core.anthropic import ReasoningReplayMode
+from orbitdeck.providers.openai_chat import (
     NO_REASONING,
     OpenAIChatProfile,
     OpenAIChatProvider,

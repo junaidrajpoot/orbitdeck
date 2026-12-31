@@ -9,17 +9,17 @@ import httpx
 import pytest
 from openai.types.chat import ChatCompletionChunk
 
-from gravityroute.application.errors import ApplicationUnavailableError
-from gravityroute.application.model_metadata import ProviderModelInfo
-from gravityroute.config.provider_catalog import CLOUDFLARE_AI_REST_ROOT
-from gravityroute.core.anthropic.models import Message, MessagesRequest
-from gravityroute.core.anthropic.sse import parse_sse_text
-from gravityroute.core.chat_completions.request import ChatRequest
-from gravityroute.core.chat_completions.response import ChatResponseAccumulator
-from gravityroute.core.failures import ExecutionFailure
-from gravityroute.core.json_types import JsonObject, JsonValue, load_json_value
-from gravityroute.providers.base import ProviderConfig
-from gravityroute.providers.cloudflare import (
+from orbitdeck.application.errors import ApplicationUnavailableError
+from orbitdeck.application.model_metadata import ProviderModelInfo
+from orbitdeck.config.provider_catalog import CLOUDFLARE_AI_REST_ROOT
+from orbitdeck.core.anthropic.models import Message, MessagesRequest
+from orbitdeck.core.anthropic.sse import parse_sse_text
+from orbitdeck.core.chat_completions.request import ChatRequest
+from orbitdeck.core.chat_completions.response import ChatResponseAccumulator
+from orbitdeck.core.failures import ExecutionFailure
+from orbitdeck.core.json_types import JsonObject, JsonValue, load_json_value
+from orbitdeck.providers.base import ProviderConfig
+from orbitdeck.providers.cloudflare import (
     CloudflareProvider,
     cloudflare_ai_base_url,
 )
@@ -103,7 +103,7 @@ def test_init_composes_account_scoped_openai_chat_base_url(
     cloudflare_config: ProviderConfig,
 ) -> None:
     with (
-        patch("gravityroute.providers.openai_chat.client.AsyncOpenAI") as mock_openai,
+        patch("orbitdeck.providers.openai_chat.client.AsyncOpenAI") as mock_openai,
         patch("httpx.AsyncClient") as mock_httpx_client,
     ):
         provider = CloudflareProvider(
@@ -382,7 +382,7 @@ async def test_numeric_text_reaches_translated_and_native_consumers(
         sdk_chat_chunk(
             {"choices": [{"delta": {"content": value}, "finish_reason": None}]}
         )
-        for value in ["GR_", numeric, "_SMOKE"]
+        for value in ["AR_", numeric, "_SMOKE"]
     ]
     chunks.append(sdk_chat_chunk({"choices": [{"delta": {}, "finish_reason": "stop"}]}))
     closed = AsyncMock()
@@ -430,7 +430,7 @@ async def test_numeric_text_reaches_translated_and_native_consumers(
             for event in parsed
             for choice in array_payload(event.data.get("choices", []))
         )
-    assert text == f"GR_{numeric}_SMOKE"
+    assert text == f"OD_{numeric}_SMOKE"
     assert create.call_count == 1
     closed.assert_awaited_once()
 

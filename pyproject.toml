@@ -3,7 +3,7 @@ requires = ["hatchling", "hatch-vcs>=0.5.0"]
 build-backend = "hatchling.build"
 
 [project]
-name = "gravityroute"
+name = "orbitdeck"
 dynamic = ["version"]
 description = "Use Google Antigravity with models from OpenRouter, NVIDIA NIM, Gemini and 60+ providers: manage models in your browser, with automatic fallback"
 keywords = [
@@ -41,29 +41,29 @@ dependencies = [
 ]
 
 [project.urls]
-Homepage = "https://github.com/junaidrajpoot/gravityroute"
-Issues = "https://github.com/junaidrajpoot/gravityroute/issues"
+Homepage = "https://github.com/junaidrajpoot/orbitdeck"
+Issues = "https://github.com/junaidrajpoot/orbitdeck/issues"
 
 [project.scripts]
-gr-server = "gravityroute.cli.entrypoints:serve"
-gr-doctor = "gravityroute.cli.entrypoints:doctor"
-gr-agy = "gravityroute.cli.launchers.agy:launch"
+od-server = "orbitdeck.cli.entrypoints:serve"
+od-doctor = "orbitdeck.cli.entrypoints:doctor"
+od-agy = "orbitdeck.cli.launchers.agy:launch"
 
 [project.gui-scripts]
-gr-desktop = "gravityroute.cli.desktop_entrypoint:launch"
+od-desktop = "orbitdeck.cli.desktop_entrypoint:launch"
 
 [tool.hatch.version]
 source = "vcs"
 
 [tool.hatch.build]
-artifacts = ["src/gravityroute/assets/macos/gr-desktop-*"]
+artifacts = ["src/orbitdeck/assets/macos/od-desktop-*"]
 
 [tool.hatch.build.targets.wheel]
-packages = ["src/gravityroute"]
+packages = ["src/orbitdeck"]
 
 [tool.hatch.build.targets.wheel.shared-scripts]
-"scripts/update/gr-update" = "gr-update"
-"scripts/update/gr-update.cmd" = "gr-update.cmd"
+"scripts/update/od-update" = "od-update"
+"scripts/update/od-update.cmd" = "od-update.cmd"
 
 [tool.uv]
 required-version = ">=0.13.7"
@@ -113,7 +113,7 @@ ignore = [
 ]
 
 [tool.ruff.lint.isort]
-known-first-party = ["gravityroute", "smoke"]
+known-first-party = ["orbitdeck", "smoke"]
 
 [tool.ruff.format]
 quote-style = "double"
@@ -139,7 +139,7 @@ markers = [
     "cli: CLI integration checks",
     "clients: client compatibility checks",
     "contract: deterministic feature contract checks",
-    "smoke_target(name): route a smoke test behind GR_SMOKE_TARGETS",
+    "smoke_target(name): route a smoke test behind OD_SMOKE_TARGETS",
     "xdist_group(name): group smoke provider items under pytest-xdist --dist=loadgroup",
 ]
 

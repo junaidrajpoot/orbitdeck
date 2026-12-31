@@ -16,4 +16,4 @@ llama_cache
 .smoke-results
 /test-results/
 .vscode
-/src/gravityroute/assets/macos/gr-desktop-*
+/src/orbitdeck/assets/macos/od-desktop-*

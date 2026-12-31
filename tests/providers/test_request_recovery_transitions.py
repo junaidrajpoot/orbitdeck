@@ -14,37 +14,37 @@ import pytest
 from openai import AsyncOpenAI
 from starlette.responses import StreamingResponse
 
-from gravityroute.api.response_streams import (
+from orbitdeck.api.response_streams import (
     anthropic_sse_streaming_response,
     openai_responses_sse_streaming_response,
 )
-from gravityroute.application.response_collection import (
+from orbitdeck.application.response_collection import (
     WireProtocol,
     collect_response,
 )
-from gravityroute.core.anthropic import ReasoningReplayMode
-from gravityroute.core.anthropic.models import MessagesRequest
-from gravityroute.core.anthropic.sse import parse_sse_text
-from gravityroute.core.failures import ExecutionFailure
-from gravityroute.core.json_types import JsonObject, JsonValue
-from gravityroute.core.openai_responses import OpenAIResponsesRequest
-from gravityroute.core.reasoning import ReasoningPolicy
-from gravityroute.providers.admission import (
+from orbitdeck.core.anthropic import ReasoningReplayMode
+from orbitdeck.core.anthropic.models import MessagesRequest
+from orbitdeck.core.anthropic.sse import parse_sse_text
+from orbitdeck.core.failures import ExecutionFailure
+from orbitdeck.core.json_types import JsonObject, JsonValue
+from orbitdeck.core.openai_responses import OpenAIResponsesRequest
+from orbitdeck.core.reasoning import ReasoningPolicy
+from orbitdeck.providers.admission import (
     ProviderAdmissionController,
     ProviderOperationKind,
 )
-from gravityroute.providers.anthropic_messages.transport import (
+from orbitdeck.providers.anthropic_messages.transport import (
     AnthropicMessagesTransport,
 )
-from gravityroute.providers.endpoint_types import HttpEndpoint
-from gravityroute.providers.openai_chat import (
+from orbitdeck.providers.endpoint_types import HttpEndpoint
+from orbitdeck.providers.openai_chat import (
     NamedEffortReasoning,
     OpenAIChatProfile,
     OpenAIChatProvider,
     OpenAIChatRequestPolicy,
     OpenAIChatTransport,
 )
-from gravityroute.providers.openai_responses import OpenAIResponsesTransport
+from orbitdeck.providers.openai_responses import OpenAIResponsesTransport
 from tests.api.test_hidden_stream_retries import delivered
 from tests.api.test_response_streams import _json_error, _serve
 from tests.provider_calls import provider_call
@@ -417,7 +417,7 @@ async def test_mixed_recovery_keeps_one_budget_and_correction_history(
     request = _request(protocol)
     original = deepcopy(request.model_dump())
     async with _transport(protocol, respond) as (provider, endpoint, bodies, wires, _):
-        with patch("gravityroute.providers.admission.trace_event") as trace:
+        with patch("orbitdeck.providers.admission.trace_event") as trace:
             if exhausted:
                 with pytest.raises(ExecutionFailure):
                     _ = [event async for event in _stream(provider, endpoint, request)]

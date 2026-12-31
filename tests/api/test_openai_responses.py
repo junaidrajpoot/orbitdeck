@@ -7,23 +7,23 @@ import httpx
 import pytest
 from fastapi.testclient import TestClient
 
-from gravityroute.application.errors import InvalidRequestError
-from gravityroute.application.model_metadata import ProviderModelInfo
-from gravityroute.application.ports import ProviderCall
-from gravityroute.config.constants import DEFAULT_MODEL
-from gravityroute.config.settings import Settings
-from gravityroute.core.anthropic import ReasoningReplayMode
-from gravityroute.core.anthropic.sse import parse_sse_text
-from gravityroute.core.failures import ExecutionFailure, FailureKind
-from gravityroute.core.json_types import JsonObject
-from gravityroute.core.openai_responses import OpenAIResponsesRequest
-from gravityroute.core.reasoning import (
+from orbitdeck.application.errors import InvalidRequestError
+from orbitdeck.application.model_metadata import ProviderModelInfo
+from orbitdeck.application.ports import ProviderCall
+from orbitdeck.config.constants import DEFAULT_MODEL
+from orbitdeck.config.settings import Settings
+from orbitdeck.core.anthropic import ReasoningReplayMode
+from orbitdeck.core.anthropic.sse import parse_sse_text
+from orbitdeck.core.failures import ExecutionFailure, FailureKind
+from orbitdeck.core.json_types import JsonObject
+from orbitdeck.core.openai_responses import OpenAIResponsesRequest
+from orbitdeck.core.reasoning import (
     ReasoningControl,
     ReasoningEffort,
     ReasoningPolicy,
 )
-from gravityroute.core.stream_output import StreamOutput
-from gravityroute.providers.openai_chat import (
+from orbitdeck.core.stream_output import StreamOutput
+from orbitdeck.providers.openai_chat import (
     NO_REASONING,
     OpenAIChatProfile,
     OpenAIChatProvider,
@@ -126,7 +126,7 @@ def responses_client():
     provider = FakeProvider(_responses_text_stream("Hello from provider"))
     app = create_test_app(Settings())
     with (
-        patch("gravityroute.api.routes.resolve_provider", return_value=provider),
+        patch("orbitdeck.api.routes.resolve_provider", return_value=provider),
         TestClient(app) as client,
     ):
         yield client, provider
@@ -141,7 +141,7 @@ def test_responses_probe_endpoints_return_204(
     assert client.options("/v1/responses").status_code == 204
 
 
-@pytest.mark.parametrize("prefix", ["", "anthropic/", "claude-3-gr-no-thinking/"])
+@pytest.mark.parametrize("prefix", ["", "anthropic/", "claude-3-od-no-thinking/"])
 @pytest.mark.parametrize(
     "ref,upstream",
     [
@@ -165,7 +165,7 @@ def test_retired_response_id_uses_replacement(
     assert "response.completed" in response.text
     assert provider.requests[0].model == upstream
     assert provider.stream_calls[0].response_model == original
-    if prefix == "claude-3-gr-no-thinking/":
+    if prefix == "claude-3-od-no-thinking/":
         assert provider.stream_calls[0].reasoning == ReasoningPolicy.off()
 
 
@@ -209,7 +209,7 @@ def test_create_response_stream_preserves_output_limit_as_incomplete() -> None:
     provider = FakeProvider(_responses_text_stream("partial output", incomplete=True))
     app = create_test_app()
     with (
-        patch("gravityroute.api.routes.resolve_provider", return_value=provider),
+        patch("orbitdeck.api.routes.resolve_provider", return_value=provider),
         TestClient(app) as client,
     ):
         response = client.post(
@@ -247,7 +247,7 @@ def test_create_response_startup_rejection_stays_an_ordinary_http_error() -> Non
     app = create_test_app()
 
     with (
-        patch("gravityroute.api.routes.resolve_provider", return_value=provider),
+        patch("orbitdeck.api.routes.resolve_provider", return_value=provider),
         TestClient(app) as client,
     ):
         response = client.post(
@@ -268,7 +268,7 @@ def test_create_response_startup_rejection_stays_an_ordinary_http_error() -> Non
 
 def test_create_response_rejects_unportable_image_as_invalid_request() -> None:
     with patch(
-        "gravityroute.providers.openai_chat.client.AsyncOpenAI",
+        "orbitdeck.providers.openai_chat.client.AsyncOpenAI",
         return_value=MagicMock(),
     ):
         provider = OpenAIChatProvider(
@@ -287,7 +287,7 @@ def test_create_response_rejects_unportable_image_as_invalid_request() -> None:
         )
     app = create_test_app()
     with (
-        patch("gravityroute.api.routes.resolve_provider", return_value=provider),
+        patch("orbitdeck.api.routes.resolve_provider", return_value=provider),
         TestClient(app) as client,
     ):
         response = client.post(
@@ -325,8 +325,8 @@ def test_create_response_pre_start_provider_error_returns_openai_error() -> None
     provider = PreStartFailingProvider()
     app = create_test_app()
     with (
-        patch("gravityroute.api.routes.resolve_provider", return_value=provider),
-        patch("gravityroute.api.response_streams.trace_event") as trace,
+        patch("orbitdeck.api.routes.resolve_provider", return_value=provider),
+        patch("orbitdeck.api.response_streams.trace_event") as trace,
         TestClient(app) as client,
     ):
         response = client.post(
@@ -345,8 +345,7 @@ def test_create_response_pre_start_provider_error_returns_openai_error() -> None
     terminal_trace = next(
         call.kwargs
         for call in trace.call_args_list
-        if call.kwargs.get("event")
-        == "gravityroute.api.response.terminal_execution_error"
+        if call.kwargs.get("event") == "orbitdeck.api.response.terminal_execution_error"
     )
     assert terminal_trace["wire_api"] == "responses"
     assert terminal_trace["request_id"] == request_id
@@ -374,7 +373,7 @@ def test_create_response_relays_provider_owned_post_start_failure() -> None:
     )
     app = create_test_app()
     with (
-        patch("gravityroute.api.routes.resolve_provider", return_value=provider),
+        patch("orbitdeck.api.routes.resolve_provider", return_value=provider),
         TestClient(app) as client,
     ):
         response = client.post(
@@ -400,7 +399,7 @@ def test_create_response_stream_forwards_quota_prompt() -> None:
     provider = FakeProvider(_responses_text_stream("Provider response"))
     app = create_test_app()
     with (
-        patch("gravityroute.api.routes.resolve_provider", return_value=provider),
+        patch("orbitdeck.api.routes.resolve_provider", return_value=provider),
         TestClient(app) as client,
     ):
         response = client.post(
@@ -454,7 +453,7 @@ def test_create_response_relays_interleaved_reasoning_order() -> None:
             "status": "completed",
             "call_id": "call_1",
             "name": "echo",
-            "arguments": '{"value":"GravityRoute"}',
+            "arguments": '{"value":"OrbitDeck"}',
         },
         {
             "id": "rs_2",
@@ -484,7 +483,7 @@ def test_create_response_relays_interleaved_reasoning_order() -> None:
     )
     app = create_test_app()
     with (
-        patch("gravityroute.api.routes.resolve_provider", return_value=provider),
+        patch("orbitdeck.api.routes.resolve_provider", return_value=provider),
         TestClient(app) as client,
     ):
         response = client.post(
@@ -515,14 +514,14 @@ def test_create_response_relays_function_call() -> None:
         "status": "completed",
         "call_id": "toolu_1",
         "name": "echo",
-        "arguments": '{"value":"GravityRoute"}',
+        "arguments": '{"value":"OrbitDeck"}',
     }
     provider = FakeProvider(
         [_created_event(), _terminal_event("completed", output=[call])]
     )
     app = create_test_app()
     with (
-        patch("gravityroute.api.routes.resolve_provider", return_value=provider),
+        patch("orbitdeck.api.routes.resolve_provider", return_value=provider),
         TestClient(app) as client,
     ):
         response = client.post(
@@ -569,7 +568,7 @@ def test_create_response_preserves_namespace_and_passive_tools() -> None:
     provider = FakeProvider(_responses_text_stream("done"))
     app = create_test_app()
     with (
-        patch("gravityroute.api.routes.resolve_provider", return_value=provider),
+        patch("orbitdeck.api.routes.resolve_provider", return_value=provider),
         TestClient(app) as client,
     ):
         response = client.post(
@@ -616,7 +615,7 @@ def test_create_response_preserves_muse_code_request_shape() -> None:
     provider = FakeProvider(_responses_text_stream("done"))
     app = create_test_app()
     with (
-        patch("gravityroute.api.routes.resolve_provider", return_value=provider),
+        patch("orbitdeck.api.routes.resolve_provider", return_value=provider),
         TestClient(app) as client,
     ):
         response = client.post("/v1/responses", json=request)
@@ -646,7 +645,7 @@ def test_create_response_preserves_custom_tool_request() -> None:
     provider = FakeProvider(_responses_text_stream("done"))
     app = create_test_app()
     with (
-        patch("gravityroute.api.routes.resolve_provider", return_value=provider),
+        patch("orbitdeck.api.routes.resolve_provider", return_value=provider),
         TestClient(app) as client,
     ):
         response = client.post(
@@ -674,7 +673,7 @@ def test_create_response_relays_provider_error_lifecycle() -> None:
     provider = FakeProvider([_created_event(), _terminal_event("failed", error=error)])
     app = create_test_app()
     with (
-        patch("gravityroute.api.routes.resolve_provider", return_value=provider),
+        patch("orbitdeck.api.routes.resolve_provider", return_value=provider),
         TestClient(app) as client,
     ):
         response = client.post(
@@ -717,7 +716,7 @@ def test_create_response_preserves_prior_reasoning_and_tool_history() -> None:
     provider = FakeProvider(_responses_text_stream("done"))
     app = create_test_app()
     with (
-        patch("gravityroute.api.routes.resolve_provider", return_value=provider),
+        patch("orbitdeck.api.routes.resolve_provider", return_value=provider),
         TestClient(app) as client,
     ):
         response = client.post(
@@ -747,7 +746,7 @@ def test_create_response_preserves_malformed_prior_function_call() -> None:
     provider = FakeProvider(_responses_text_stream("done"))
     app = create_test_app()
     with (
-        patch("gravityroute.api.routes.resolve_provider", return_value=provider),
+        patch("orbitdeck.api.routes.resolve_provider", return_value=provider),
         TestClient(app) as client,
     ):
         response = client.post(
@@ -779,7 +778,7 @@ def test_create_response_preserves_and_resolves_reasoning_effort(
     provider = FakeProvider(_responses_text_stream("done"))
     app = create_test_app()
     with (
-        patch("gravityroute.api.routes.resolve_provider", return_value=provider),
+        patch("orbitdeck.api.routes.resolve_provider", return_value=provider),
         TestClient(app) as client,
     ):
         response = client.post(
@@ -810,7 +809,7 @@ def test_create_response_relays_encrypted_reasoning() -> None:
     )
     app = create_test_app()
     with (
-        patch("gravityroute.api.routes.resolve_provider", return_value=provider),
+        patch("orbitdeck.api.routes.resolve_provider", return_value=provider),
         TestClient(app) as client,
     ):
         response = client.post(

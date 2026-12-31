@@ -4,12 +4,12 @@ from collections.abc import Callable, Coroutine
 import httpx
 import pytest
 
-from gravityroute.config.provider_catalog import PROVIDER_CATALOG
-from gravityroute.core.anthropic.passthrough import NativeMessagesRequest
-from gravityroute.core.failures import ExecutionFailure
-from gravityroute.core.json_types import JsonObject, load_json_value
-from gravityroute.core.stream_delivery import current_stream_delivery
-from gravityroute.providers.anthropic import AnthropicProvider
+from orbitdeck.config.provider_catalog import PROVIDER_CATALOG
+from orbitdeck.core.anthropic.passthrough import NativeMessagesRequest
+from orbitdeck.core.failures import ExecutionFailure
+from orbitdeck.core.json_types import JsonObject, load_json_value
+from orbitdeck.core.stream_delivery import current_stream_delivery
+from orbitdeck.providers.anthropic import AnthropicProvider
 from tests.provider_calls import provider_call
 from tests.providers.support import (
     immediate_admission,

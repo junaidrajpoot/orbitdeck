@@ -7,17 +7,17 @@ from unittest.mock import patch
 
 from fastapi.testclient import TestClient
 
-from gravityroute.application.errors import InvalidRequestError
-from gravityroute.application.ports import ProviderCall
-from gravityroute.config.model_refs import ModelFallback
-from gravityroute.config.settings import Settings
-from gravityroute.core.anthropic import MessagesRequest
-from gravityroute.core.anthropic.streaming import format_sse_event
-from gravityroute.core.failures import ExecutionFailure, FailureKind
-from gravityroute.core.json_types import JsonObject
-from gravityroute.core.openai_responses import OpenAIResponsesRequest
-from gravityroute.core.reasoning import ReasoningPolicy
-from gravityroute.core.stream_output import StreamOutput
+from orbitdeck.application.errors import InvalidRequestError
+from orbitdeck.application.ports import ProviderCall
+from orbitdeck.config.model_refs import ModelFallback
+from orbitdeck.config.settings import Settings
+from orbitdeck.core.anthropic import MessagesRequest
+from orbitdeck.core.anthropic.streaming import format_sse_event
+from orbitdeck.core.failures import ExecutionFailure, FailureKind
+from orbitdeck.core.json_types import JsonObject
+from orbitdeck.core.openai_responses import OpenAIResponsesRequest
+from orbitdeck.core.reasoning import ReasoningPolicy
+from orbitdeck.core.stream_output import StreamOutput
 from tests.api.support import create_test_app
 
 
@@ -284,7 +284,7 @@ def fallback_client(
 
     with (
         patch(
-            "gravityroute.api.routes.resolve_provider",
+            "orbitdeck.api.routes.resolve_provider",
             side_effect=resolve,
         ),
         TestClient(app) as client,

@@ -3,14 +3,14 @@
 import httpx
 import pytest
 
-from gravityroute.config.loader import settings_from_env
-from gravityroute.config.provider_catalog import PROVIDER_CATALOG
-from gravityroute.config.settings import Settings
-from gravityroute.providers.admission_registry import ProviderAdmissionRegistry
-from gravityroute.providers.anthropic import AnthropicProvider
-from gravityroute.providers.runtime import ProviderRuntime
-from gravityroute.providers.runtime.config import build_provider_config
-from gravityroute.runtime.provider_manager import ProviderRuntimeManager
+from orbitdeck.config.loader import settings_from_env
+from orbitdeck.config.provider_catalog import PROVIDER_CATALOG
+from orbitdeck.config.settings import Settings
+from orbitdeck.providers.admission_registry import ProviderAdmissionRegistry
+from orbitdeck.providers.anthropic import AnthropicProvider
+from orbitdeck.providers.runtime import ProviderRuntime
+from orbitdeck.providers.runtime.config import build_provider_config
+from orbitdeck.runtime.provider_manager import ProviderRuntimeManager
 from tests.providers.support import immediate_admission
 from tests.providers.test_anthropic_discovery import metadata
 

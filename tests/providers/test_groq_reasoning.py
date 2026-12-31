@@ -8,19 +8,19 @@ import httpx2
 import openai
 import pytest
 
-from gravityroute.application.model_metadata import ProviderModelInfo
-from gravityroute.config.provider_catalog import GROQ_DEFAULT_BASE
-from gravityroute.core.anthropic.models import MessagesRequest
-from gravityroute.core.anthropic.sse import parse_sse_text
-from gravityroute.core.failures import ExecutionFailure
-from gravityroute.core.json_types import JsonObject
-from gravityroute.core.reasoning import (
+from orbitdeck.application.model_metadata import ProviderModelInfo
+from orbitdeck.config.provider_catalog import GROQ_DEFAULT_BASE
+from orbitdeck.core.anthropic.models import MessagesRequest
+from orbitdeck.core.anthropic.sse import parse_sse_text
+from orbitdeck.core.failures import ExecutionFailure
+from orbitdeck.core.json_types import JsonObject
+from orbitdeck.core.reasoning import (
     ReasoningCapability,
     ReasoningEffort,
     ReasoningPolicy,
 )
-from gravityroute.providers.groq import GroqProvider
-from gravityroute.providers.groq.client import (
+from orbitdeck.providers.groq import GroqProvider
+from orbitdeck.providers.groq.client import (
     GroqChatBehavior,
     _parse_reasoning_vocabulary,
     _rewrite_reasoning_effort,

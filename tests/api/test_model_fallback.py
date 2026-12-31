@@ -2,11 +2,11 @@
 
 import pytest
 
-from gravityroute.application.errors import InvalidRequestError
-from gravityroute.core.anthropic.sse import parse_sse_text
-from gravityroute.core.anthropic.streaming import format_sse_event
-from gravityroute.core.failures import ExecutionFailure, FailureKind
-from gravityroute.core.json_types import JsonObject
+from orbitdeck.application.errors import InvalidRequestError
+from orbitdeck.core.anthropic.sse import parse_sse_text
+from orbitdeck.core.anthropic.streaming import format_sse_event
+from orbitdeck.core.failures import ExecutionFailure, FailureKind
+from orbitdeck.core.json_types import JsonObject
 from tests.api.model_fallback_support import (
     ControlledFallbackProvider,
     execution_failure,

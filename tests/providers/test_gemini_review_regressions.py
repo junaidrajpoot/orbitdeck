@@ -8,17 +8,17 @@ import httpx2
 import pytest
 from openai import AsyncOpenAI
 
-from gravityroute.core.failures import ExecutionFailure, FailureKind
-from gravityroute.core.gemini.replay import (
+from orbitdeck.core.failures import ExecutionFailure, FailureKind
+from orbitdeck.core.gemini.replay import (
     ReplayBundle,
     encode_bundle,
 )
-from gravityroute.core.history_replay import ReplayOrigin, ReplayRecord
-from gravityroute.providers.deepseek.client import _PROFILE, DeepSeekChatBehavior
-from gravityroute.providers.google_openai.provider import GoogleChatBehavior
-from gravityroute.providers.openai_chat import OpenAIChatTransport
-from gravityroute.providers.openai_chat.client import OpenAIAsyncCredentialProvider
-from gravityroute.providers.vertex.client import _PROFILE as GOOGLE_PROFILE
+from orbitdeck.core.history_replay import ReplayOrigin, ReplayRecord
+from orbitdeck.providers.deepseek.client import _PROFILE, DeepSeekChatBehavior
+from orbitdeck.providers.google_openai.provider import GoogleChatBehavior
+from orbitdeck.providers.openai_chat import OpenAIChatTransport
+from orbitdeck.providers.openai_chat.client import OpenAIAsyncCredentialProvider
+from orbitdeck.providers.vertex.client import _PROFILE as GOOGLE_PROFILE
 from tests.provider_calls import provider_call
 from tests.providers.support import immediate_admission
 from tests.providers.test_gemini_transport import chat_response, collect, gemini_request

@@ -12,11 +12,11 @@ import pytest
 from fastapi.testclient import TestClient
 from typing_extensions import TypedDict
 
-from gravityroute.config.constants import PROVIDER_MAX_ATTEMPTS_DEFAULT
-from gravityroute.config.loader import settings_from_env
-from gravityroute.core.json_types import JsonObject
-from gravityroute.providers.admission import ProviderAdmissionController
-from gravityroute.providers.admission_capacity import ProviderCapacityLimiter
+from orbitdeck.config.constants import PROVIDER_MAX_ATTEMPTS_DEFAULT
+from orbitdeck.config.loader import settings_from_env
+from orbitdeck.core.json_types import JsonObject
+from orbitdeck.providers.admission import ProviderAdmissionController
+from orbitdeck.providers.admission_capacity import ProviderCapacityLimiter
 from tests.api.support import create_test_app
 from tests.api.test_delivered_stream_recovery import text_events
 from tests.fixture_parameters import fixture_parameter
@@ -195,7 +195,7 @@ def test_fallback_sequence_uses_each_rows_selected_key(
             "ANTHROPIC_API_KEY": KEYS,
             "PROVIDER_RATE_LIMIT": 1000,
             "PROVIDER_RATE_WINDOW": 1,
-            "GR_CUSTOM_PROVIDERS": custom,
+            "OD_CUSTOM_PROVIDERS": custom,
             "MODEL_FALLBACKS": [
                 {"model": model, "reasoning": "off", "api_key_number": 2},
                 {"model": model, "reasoning": "off", "api_key_number": 3},

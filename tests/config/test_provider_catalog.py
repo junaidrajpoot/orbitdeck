@@ -2,7 +2,7 @@ from dataclasses import FrozenInstanceError
 
 import pytest
 
-from gravityroute.config.provider_catalog import (
+from orbitdeck.config.provider_catalog import (
     PROVIDER_CATALOG,
     ProviderAuthKind,
     ProviderDescriptor,

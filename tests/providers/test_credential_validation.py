@@ -6,12 +6,12 @@ from collections.abc import Callable, Coroutine
 import httpx
 import pytest
 
-from gravityroute.config.admin.credentials import CredentialSubmission
-from gravityroute.config.loader import settings_from_env
-from gravityroute.config.provider_catalog import PROVIDER_CATALOG
-from gravityroute.config.settings import Settings, env_api_keys
-from gravityroute.core.json_types import JsonObject, JsonValue
-from gravityroute.providers import credential_validation as validation
+from orbitdeck.config.admin.credentials import CredentialSubmission
+from orbitdeck.config.loader import settings_from_env
+from orbitdeck.config.provider_catalog import PROVIDER_CATALOG
+from orbitdeck.config.settings import Settings, env_api_keys
+from orbitdeck.core.json_types import JsonObject, JsonValue
+from orbitdeck.providers import credential_validation as validation
 
 # Minimal published response shapes, independent of the implementation registry.
 CASES: list[tuple[str, str, JsonValue, int | None]] = [

@@ -11,15 +11,15 @@ import httpx2
 import openai
 import pytest
 
-from gravityroute.application.errors import ApplicationUnavailableError
-from gravityroute.core.failures import ExecutionFailure, FailureKind
-from gravityroute.providers.admission import (
+from orbitdeck.application.errors import ApplicationUnavailableError
+from orbitdeck.core.failures import ExecutionFailure, FailureKind
+from orbitdeck.providers.admission import (
     ProviderAdmissionController,
     ProviderOperationKind,
 )
-from gravityroute.providers.model_listing import ModelListResponseError
-from gravityroute.providers.recovery_errors import ProviderRecoveryExhausted
-from gravityroute.providers.runtime.discovery import provider_query_failure_reason
+from orbitdeck.providers.model_listing import ModelListResponseError
+from orbitdeck.providers.recovery_errors import ProviderRecoveryExhausted
+from orbitdeck.providers.runtime.discovery import provider_query_failure_reason
 
 
 @pytest.mark.parametrize(

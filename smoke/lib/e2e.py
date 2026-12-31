@@ -11,9 +11,9 @@ from typing import Any
 import httpx
 import pytest
 
-from gravityroute.config.provider_catalog import SUPPORTED_PROVIDER_IDS
-from gravityroute.core.anthropic.sse import SSEEvent, parse_sse_lines
-from gravityroute.core.json_types import JsonObject, JsonValue, load_json_value
+from orbitdeck.config.provider_catalog import SUPPORTED_PROVIDER_IDS
+from orbitdeck.core.anthropic.sse import SSEEvent, parse_sse_lines
+from orbitdeck.core.json_types import JsonObject, JsonValue, load_json_value
 from smoke.lib.config import ProviderModel, SmokeConfig
 from smoke.lib.http import conversation_headers
 from smoke.lib.server import RunningServer, start_server
@@ -84,7 +84,7 @@ class ConversationDriver:
         self,
         text: str,
         *,
-        model: str = "gr-smoke-default",
+        model: str = "od-smoke-default",
         max_tokens: int = 256,
         extra: dict[str, Any] | None = None,
         headers: dict[str, str] | None = None,
@@ -174,9 +174,9 @@ class ProviderMatrixDriver:
             )
 
         models = self.config.provider_smoke_models()
-        if not models and os.getenv("GR_ALLOW_NO_PROVIDER_SMOKE") != "1":
+        if not models and os.getenv("OD_ALLOW_NO_PROVIDER_SMOKE") != "1":
             fail_missing_env(
-                "no configured provider smoke models; set GR_ALLOW_NO_PROVIDER_SMOKE=1 "
+                "no configured provider smoke models; set OD_ALLOW_NO_PROVIDER_SMOKE=1 "
                 "only for no-provider smoke collection"
             )
         return models

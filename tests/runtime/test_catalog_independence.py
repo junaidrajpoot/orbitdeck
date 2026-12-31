@@ -8,19 +8,19 @@ import httpx
 import pytest
 import pytest_asyncio
 
-from gravityroute.api.app import create_app
-from gravityroute.api.ports import ApiServices
-from gravityroute.application.errors import ApplicationUnavailableError
-from gravityroute.application.model_metadata import ProviderModelInfo
-from gravityroute.application.ports import ModelCatalogPort
-from gravityroute.application.readiness import InitializationWait
-from gravityroute.config.loader import ManagedConfigStore, settings_from_env
-from gravityroute.core.gateway_model_ids import no_thinking_gateway_model_id
-from gravityroute.providers.base import BaseProvider
-from gravityroute.providers.runtime.runtime import ProviderRuntime
-from gravityroute.runtime.application import ApplicationRuntime
-from gravityroute.runtime.configuration import ConfigurationService
-from gravityroute.runtime.provider_manager import ProviderRuntimeManager
+from orbitdeck.api.app import create_app
+from orbitdeck.api.ports import ApiServices
+from orbitdeck.application.errors import ApplicationUnavailableError
+from orbitdeck.application.model_metadata import ProviderModelInfo
+from orbitdeck.application.ports import ModelCatalogPort
+from orbitdeck.application.readiness import InitializationWait
+from orbitdeck.config.loader import ManagedConfigStore, settings_from_env
+from orbitdeck.core.gateway_model_ids import no_thinking_gateway_model_id
+from orbitdeck.providers.base import BaseProvider
+from orbitdeck.providers.runtime.runtime import ProviderRuntime
+from orbitdeck.runtime.application import ApplicationRuntime
+from orbitdeck.runtime.configuration import ConfigurationService
+from orbitdeck.runtime.provider_manager import ProviderRuntimeManager
 from tests.runtime.catalog_support import finish_publication
 from tests.web_tools_support import StubWebToolsClient
 from tests.wire_payload import array_payload, object_payload, response_object
@@ -265,7 +265,7 @@ async def test_file_waiter_exit_preserves_owned_publication(
             with pytest.raises(asyncio.CancelledError):
                 await waiting
         else:
-            from gravityroute.application.errors import ApplicationUnavailableError
+            from orbitdeck.application.errors import ApplicationUnavailableError
 
             with pytest.raises(ApplicationUnavailableError, match="still starting"):
                 await waiting

@@ -6,8 +6,8 @@ from typing import Any, Literal, cast
 
 import pytest
 
-from gravityroute.application.response_collection import WireProtocol
-from gravityroute.core.history_replay import (
+from orbitdeck.application.response_collection import WireProtocol
+from orbitdeck.core.history_replay import (
     AssociatedReplayRecord,
     HistoryMode,
     HistoryProtocol,
@@ -19,7 +19,7 @@ from gravityroute.core.history_replay import (
     prepare_history,
     resolve_messages_replay,
 )
-from gravityroute.core.json_types import JsonObject
+from orbitdeck.core.json_types import JsonObject
 from tests.wire_payload import decode_object, object_array
 
 

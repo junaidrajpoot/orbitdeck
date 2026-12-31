@@ -3,7 +3,7 @@
 import pytest
 from pydantic import ValidationError
 
-from gravityroute.core.openai_responses import OpenAIResponsesRequest
+from orbitdeck.core.openai_responses import OpenAIResponsesRequest
 
 
 def test_responses_request_preserves_defaults_and_unknown_extensions() -> None:

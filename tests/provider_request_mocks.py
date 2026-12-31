@@ -2,7 +2,7 @@
 
 from unittest.mock import MagicMock
 
-from gravityroute.core.anthropic.models import Message
+from orbitdeck.core.anthropic.models import Message
 
 
 def make_openai_compat_stream_request(

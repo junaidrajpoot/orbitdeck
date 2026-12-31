@@ -9,10 +9,10 @@ import pytest
 from fastapi.testclient import TestClient
 from openai import AsyncOpenAI
 
-from gravityroute.config.model_refs import ModelFallback
-from gravityroute.config.settings import Settings
-from gravityroute.providers.gemini import GeminiProvider
-from gravityroute.providers.open_router import OpenRouterProvider
+from orbitdeck.config.model_refs import ModelFallback
+from orbitdeck.config.settings import Settings
+from orbitdeck.providers.gemini import GeminiProvider
+from orbitdeck.providers.open_router import OpenRouterProvider
 from tests.api.support import create_test_app
 from tests.api.test_delivered_stream_recovery import text_events
 from tests.api.test_four_protocol_matrix import response_value
@@ -55,9 +55,7 @@ def test_fallback_into_gemini_and_followup(
         http_client=httpx2.AsyncClient(transport=httpx2.MockTransport(chat_reply)),
         max_retries=0,
     )
-    with patch(
-        "gravityroute.providers.openai_chat.client.AsyncOpenAI", return_value=sdk
-    ):
+    with patch("orbitdeck.providers.openai_chat.client.AsyncOpenAI", return_value=sdk):
         chat = OpenRouterProvider(
             make_provider_config(api_key="test", base_url="https://chat.invalid/v1"),
             admission=immediate_admission(max_attempts=1),

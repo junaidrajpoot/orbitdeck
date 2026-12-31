@@ -1,6 +1,6 @@
-from gravityroute.core.json_types import JsonObject
-from gravityroute.core.reasoning import ReasoningEffort, ReasoningPolicy
-from gravityroute.providers.openai_chat.reasoning import (
+from orbitdeck.core.json_types import JsonObject
+from orbitdeck.core.reasoning import ReasoningEffort, ReasoningPolicy
+from orbitdeck.providers.openai_chat.reasoning import (
     ChatTemplateReasoning,
     LlamaCppReasoning,
     NamedEffortReasoning,

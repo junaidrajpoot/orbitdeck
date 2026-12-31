@@ -5,12 +5,12 @@ from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
 
-from gravityroute.config.provider_catalog import (
+from orbitdeck.config.provider_catalog import (
     OLLAMA_CLOUD_DEFAULT_BASE,
     OLLAMA_DEFAULT_BASE,
 )
-from gravityroute.core.anthropic.sse import parse_sse_text
-from gravityroute.providers.openai_chat import OpenAIChatProvider
+from orbitdeck.core.anthropic.sse import parse_sse_text
+from orbitdeck.providers.openai_chat import OpenAIChatProvider
 from tests.provider_calls import provider_call
 from tests.providers.request_factory import make_messages_request
 from tests.providers.support import (
@@ -57,9 +57,7 @@ def _cloud_provider() -> OpenAIChatProvider:
     ],
 )
 def test_init_normalizes_openai_base_url(configured: str, expected: str) -> None:
-    with patch(
-        "gravityroute.providers.openai_chat.client.AsyncOpenAI"
-    ) as openai_client:
+    with patch("orbitdeck.providers.openai_chat.client.AsyncOpenAI") as openai_client:
         provider = _provider(configured)
 
     assert provider._provider_name == "OLLAMA"
@@ -69,9 +67,7 @@ def test_init_normalizes_openai_base_url(configured: str, expected: str) -> None
 
 
 def test_cloud_init_uses_fixed_openai_endpoint_and_api_key() -> None:
-    with patch(
-        "gravityroute.providers.openai_chat.client.AsyncOpenAI"
-    ) as openai_client:
+    with patch("orbitdeck.providers.openai_chat.client.AsyncOpenAI") as openai_client:
         provider = _cloud_provider()
 
     assert provider._provider_name == "OLLAMA_CLOUD"

@@ -4,7 +4,7 @@ import logging
 
 import pytest
 
-from gravityroute.runtime.lifecycle import best_effort
+from orbitdeck.runtime.lifecycle import best_effort
 
 
 @pytest.mark.asyncio

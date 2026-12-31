@@ -1,16 +1,16 @@
 import pytest
 
-from gravityroute.application.reasoning import (
+from orbitdeck.application.reasoning import (
     client_reasoning_policy,
     client_responses_reasoning_policy,
     resolve_reasoning_policy,
     resolve_responses_reasoning_policy,
 )
-from gravityroute.config.reasoning import ReasoningPreference
-from gravityroute.core.anthropic.models import MessagesRequest
-from gravityroute.core.json_types import JsonObject, JsonValue
-from gravityroute.core.openai_responses import OpenAIResponsesRequest
-from gravityroute.core.reasoning import (
+from orbitdeck.config.reasoning import ReasoningPreference
+from orbitdeck.core.anthropic.models import MessagesRequest
+from orbitdeck.core.json_types import JsonObject, JsonValue
+from orbitdeck.core.openai_responses import OpenAIResponsesRequest
+from orbitdeck.core.reasoning import (
     ReasoningControl,
     ReasoningEffort,
     ReasoningPolicy,
@@ -185,7 +185,7 @@ def test_reasoning_budget_requires_explicit_on_control() -> None:
         (ReasoningEffort.MAX, 8_192),
     ),
 )
-def test_reasoning_effort_has_one_gr_numeric_budget(
+def test_reasoning_effort_has_one_od_numeric_budget(
     effort: ReasoningEffort, expected: int
 ) -> None:
     assert ReasoningPolicy.on(effort=effort).numeric_budget_tokens == expected

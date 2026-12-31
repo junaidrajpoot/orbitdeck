@@ -10,16 +10,16 @@ import httpx
 import httpx2
 import pytest
 
-from gravityroute.config.provider_catalog import GEMINI_DEFAULT_BASE
-from gravityroute.core.anthropic.models import MessagesRequest
-from gravityroute.core.failures import ExecutionFailure
-from gravityroute.core.stream_delivery import (
+from orbitdeck.config.provider_catalog import GEMINI_DEFAULT_BASE
+from orbitdeck.core.anthropic.models import MessagesRequest
+from orbitdeck.core.failures import ExecutionFailure
+from orbitdeck.core.stream_delivery import (
     StreamDeliveryState,
     bind_stream_delivery,
 )
-from gravityroute.providers.anthropic.provider import AnthropicProvider
-from gravityroute.providers.custom import CustomProvider
-from gravityroute.providers.gemini import GeminiProvider
+from orbitdeck.providers.anthropic.provider import AnthropicProvider
+from orbitdeck.providers.custom import CustomProvider
+from orbitdeck.providers.gemini import GeminiProvider
 from tests.provider_calls import provider_call
 from tests.providers import test_anthropic_provider, test_custom_provider
 from tests.providers.support import (

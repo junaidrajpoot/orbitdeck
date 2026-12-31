@@ -3,11 +3,11 @@
 from typing import override
 from unittest.mock import MagicMock
 
-from gravityroute.core.anthropic import ReasoningReplayMode
-from gravityroute.core.anthropic.models import Message, MessagesRequest
-from gravityroute.core.json_types import JsonObject
-from gravityroute.core.reasoning import DEFAULT_REASONING_POLICY, ReasoningPolicy
-from gravityroute.providers.openai_chat import (
+from orbitdeck.core.anthropic import ReasoningReplayMode
+from orbitdeck.core.anthropic.models import Message, MessagesRequest
+from orbitdeck.core.json_types import JsonObject
+from orbitdeck.core.reasoning import DEFAULT_REASONING_POLICY, ReasoningPolicy
+from orbitdeck.providers.openai_chat import (
     NO_REASONING,
     OpenAIChatBehavior,
     OpenAIChatProfile,

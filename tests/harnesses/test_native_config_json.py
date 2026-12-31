@@ -4,8 +4,8 @@ from pathlib import Path
 
 import pytest
 
-from gravityroute.core.json_types import JsonObject
-from gravityroute.harnesses import antigravity_integration
+from orbitdeck.core.json_types import JsonObject
+from orbitdeck.harnesses import antigravity_integration
 
 
 @pytest.fixture

@@ -4,19 +4,19 @@ from unittest.mock import AsyncMock, Mock
 
 import pytest
 
-from gravityroute.application.model_fallback import stream_model_candidates
-from gravityroute.application.routing import (
+from orbitdeck.application.model_fallback import stream_model_candidates
+from orbitdeck.application.routing import (
     ProviderModelCandidate,
     ProviderModelTarget,
 )
-from gravityroute.core.failures import ExecutionFailure, FailureKind
-from gravityroute.core.stream_delivery import (
+from orbitdeck.core.failures import ExecutionFailure, FailureKind
+from orbitdeck.core.stream_delivery import (
     StreamDeliveryState,
     bind_stream_delivery,
     current_stream_delivery,
 )
-from gravityroute.core.stream_output import StreamOutput
-from gravityroute.core.stream_recovery import (
+from orbitdeck.core.stream_output import StreamOutput
+from orbitdeck.core.stream_recovery import (
     CompletedCall,
     ContinuationSeed,
     DeliveredPrefix,

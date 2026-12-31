@@ -5,8 +5,8 @@ from collections.abc import Mapping
 
 import pytest
 
-from gravityroute.core.json_types import JsonObject, JsonValue
-from gravityroute.providers.stream_read import read_stream_event
+from orbitdeck.core.json_types import JsonObject, JsonValue
+from orbitdeck.providers.stream_read import read_stream_event
 
 pytestmark = pytest.mark.asyncio
 

@@ -4,12 +4,12 @@ from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
 
-from gravityroute.application.model_metadata import ProviderModelInfo
-from gravityroute.config.provider_catalog import CODESTRAL_DEFAULT_BASE
-from gravityroute.core.json_types import JsonObject
-from gravityroute.core.model_capabilities import ModelInputModality
-from gravityroute.providers.base import ProviderConfig
-from gravityroute.providers.openai_chat import OpenAIChatProvider
+from orbitdeck.application.model_metadata import ProviderModelInfo
+from orbitdeck.config.provider_catalog import CODESTRAL_DEFAULT_BASE
+from orbitdeck.core.json_types import JsonObject
+from orbitdeck.core.model_capabilities import ModelInputModality
+from orbitdeck.providers.base import ProviderConfig
+from orbitdeck.providers.openai_chat import OpenAIChatProvider
 from tests.provider_calls import provider_call
 from tests.providers.request_factory import make_messages_request
 from tests.providers.support import (
@@ -43,7 +43,7 @@ def codestral_provider(codestral_config: ProviderConfig):
 
 def test_init(codestral_config: ProviderConfig) -> None:
     """Test provider initialization."""
-    with patch("gravityroute.providers.openai_chat.client.AsyncOpenAI") as mock_openai:
+    with patch("orbitdeck.providers.openai_chat.client.AsyncOpenAI") as mock_openai:
         provider = profiled_provider(
             "mistral_codestral",
             codestral_config,

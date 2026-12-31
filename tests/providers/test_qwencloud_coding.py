@@ -6,11 +6,11 @@ import httpx2
 import pytest
 from openai import AsyncOpenAI
 
-from gravityroute.application.model_metadata import ProviderModelInfo
-from gravityroute.config.provider_catalog import QWENCLOUD_CODING_DEFAULT_BASE
-from gravityroute.core.anthropic.models import MessagesRequest
-from gravityroute.core.reasoning import ReasoningEffort, ReasoningPolicy
-from gravityroute.providers.openai_chat import OpenAIChatProvider
+from orbitdeck.application.model_metadata import ProviderModelInfo
+from orbitdeck.config.provider_catalog import QWENCLOUD_CODING_DEFAULT_BASE
+from orbitdeck.core.anthropic.models import MessagesRequest
+from orbitdeck.core.reasoning import ReasoningEffort, ReasoningPolicy
+from orbitdeck.providers.openai_chat import OpenAIChatProvider
 from tests.providers.support import (
     REASONING_OFF,
     REASONING_ON,

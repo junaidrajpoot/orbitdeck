@@ -8,22 +8,22 @@ from typing import Any, cast
 import httpx
 import pytest
 
-from gravityroute.core.anthropic.models import MessagesRequest
-from gravityroute.core.failures import ExecutionFailure
-from gravityroute.core.history_replay import (
+from orbitdeck.core.anthropic.models import MessagesRequest
+from orbitdeck.core.failures import ExecutionFailure
+from orbitdeck.core.history_replay import (
     HistoryMode,
     ReplayOrigin,
     ReplayRecord,
     encode_replay,
 )
-from gravityroute.core.json_types import JsonObject
-from gravityroute.core.reasoning import ReasoningPolicy
-from gravityroute.providers.anthropic_messages.transport import (
+from orbitdeck.core.json_types import JsonObject
+from orbitdeck.core.reasoning import ReasoningPolicy
+from orbitdeck.providers.anthropic_messages.transport import (
     AnthropicMessagesTransport,
 )
-from gravityroute.providers.deepseek import DeepSeekProvider
-from gravityroute.providers.endpoint_types import HttpEndpoint
-from gravityroute.providers.history_negotiation import (
+from orbitdeck.providers.deepseek import DeepSeekProvider
+from orbitdeck.providers.endpoint_types import HttpEndpoint
+from orbitdeck.providers.history_negotiation import (
     HistoryModeCache,
     HistoryNegotiation,
     RequestHistory,
@@ -585,8 +585,8 @@ async def test_native_messages_negotiates_stream_and_json_and_reuses_cache(
 
 
 def test_precise_native_repair_keeps_other_records_in_same_carrier() -> None:
-    from gravityroute.core.history_replay import ReplayRecord, encode_replay
-    from gravityroute.providers.request_correction import (
+    from orbitdeck.core.history_replay import ReplayRecord, encode_replay
+    from orbitdeck.providers.request_correction import (
         Correction,
         Rejection,
         RequestCorrector,

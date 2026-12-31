@@ -2,11 +2,11 @@
 
 import pytest
 
-from gravityroute.api.detection import (
+from orbitdeck.api.detection import (
     detect_safety_classifier_stop_sequence,
 )
-from gravityroute.core.anthropic.models import Message, MessagesRequest
-from gravityroute.core.json_types import JsonObject
+from orbitdeck.core.anthropic.models import Message, MessagesRequest
+from orbitdeck.core.json_types import JsonObject
 
 
 def _make_request(

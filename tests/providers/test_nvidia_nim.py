@@ -11,31 +11,31 @@ import pytest
 from httpx2 import Request, Response, Timeout
 from openai.types.chat import ChatCompletionChunk
 
-from gravityroute.config.constants import (
+from orbitdeck.config.constants import (
     ANTHROPIC_DEFAULT_MAX_OUTPUT_TOKENS,
     PROVIDER_MAX_ATTEMPTS_DEFAULT,
 )
-from gravityroute.config.provider_catalog import NVIDIA_NIM_DEFAULT_BASE
-from gravityroute.core.anthropic.models import MessagesRequest
-from gravityroute.core.anthropic.sse import parse_sse_text
-from gravityroute.core.failures import ExecutionFailure
-from gravityroute.core.history_replay import (
+from orbitdeck.config.provider_catalog import NVIDIA_NIM_DEFAULT_BASE
+from orbitdeck.core.anthropic.models import MessagesRequest
+from orbitdeck.core.anthropic.sse import parse_sse_text
+from orbitdeck.core.failures import ExecutionFailure
+from orbitdeck.core.history_replay import (
     ReplayOrigin,
     ReplayRecord,
     encode_replay,
 )
-from gravityroute.core.json_types import (
+from orbitdeck.core.json_types import (
     JsonObject,
     JsonValue,
     json_text,
     load_json_value,
 )
-from gravityroute.core.openai_responses.models import OpenAIResponsesRequest
-from gravityroute.core.reasoning import ReasoningPolicy
-from gravityroute.providers.base import ProviderConfig
-from gravityroute.providers.nvidia_nim import NvidiaNimProvider
-from gravityroute.providers.nvidia_nim.client import _PROFILE as NIM_PROFILE
-from gravityroute.providers.nvidia_nim.tool_schema import (
+from orbitdeck.core.openai_responses.models import OpenAIResponsesRequest
+from orbitdeck.core.reasoning import ReasoningPolicy
+from orbitdeck.providers.base import ProviderConfig
+from orbitdeck.providers.nvidia_nim import NvidiaNimProvider
+from orbitdeck.providers.nvidia_nim.client import _PROFILE as NIM_PROFILE
+from orbitdeck.providers.nvidia_nim.tool_schema import (
     NIM_TOOL_ARGUMENT_ALIASES_KEY,
 )
 from tests.provider_calls import provider_call
@@ -185,7 +185,7 @@ def _alias_events():
                     "type": "function",
                     "function": {
                         "name": "Grep",
-                        "arguments": '{"pattern":"needle","_gr_arg_',
+                        "arguments": '{"pattern":"needle","_od_arg_',
                     },
                 },
                 None,
@@ -266,7 +266,7 @@ async def test_argument_aliases_survive_shared_history_correction(
     # Test adapter exercises the shared history path; native NIM disables details.
     def provider_factory():
         with patch(
-            "gravityroute.providers.nvidia_nim.client._PROFILE",
+            "orbitdeck.providers.nvidia_nim.client._PROFILE",
             replace(NIM_PROFILE, structured_reasoning_details=True),
         ):
             return _alias_provider()
@@ -399,7 +399,7 @@ def _make_internal_server_error(message: str) -> openai.InternalServerError:
 @pytest.mark.asyncio
 async def test_init(provider_config: ProviderConfig) -> None:
     """Test provider initialization."""
-    with patch("gravityroute.providers.openai_chat.client.AsyncOpenAI") as mock_openai:
+    with patch("orbitdeck.providers.openai_chat.client.AsyncOpenAI") as mock_openai:
         provider = NvidiaNimProvider(
             provider_config,
             admission=immediate_admission(),
@@ -420,7 +420,7 @@ async def test_init_uses_configurable_timeouts() -> None:
         http_write_timeout=15.0,
         http_connect_timeout=5.0,
     )
-    with patch("gravityroute.providers.openai_chat.client.AsyncOpenAI") as mock_openai:
+    with patch("orbitdeck.providers.openai_chat.client.AsyncOpenAI") as mock_openai:
         NvidiaNimProvider(config, admission=immediate_admission())
         call_kwargs = mock_openai.call_args.kwargs
         timeout: object = call_kwargs["timeout"]
@@ -497,11 +497,11 @@ def test_responses_request_uses_nim_chat_policy(
     assert body["top_p"] == 1.0
     assert body["parallel_tool_calls"] is False
     assert body[NIM_TOOL_ARGUMENT_ALIASES_KEY] == {
-        original_name: {"_gr_arg_type": "type"}
+        original_name: {"_od_arg_type": "type"}
     }
     parameters = function["parameters"]
     assert isinstance(parameters, dict)
-    assert parameters["properties"] == {"_gr_arg_type": {"type": "string"}}
+    assert parameters["properties"] == {"_od_arg_type": {"type": "string"}}
     assert "extra_body" not in body
     assert body["reasoning_effort"] == "high"
 
@@ -1237,7 +1237,7 @@ async def test_stream_messages_restores_aliased_tool_arguments(
     )
     mock_chunk = _tool_call_chunk(
         name="Grep",
-        arguments=json.dumps({"pattern": "needle", "-A": 2, "_gr_arg_type": "py"}),
+        arguments=json.dumps({"pattern": "needle", "-A": 2, "_od_arg_type": "py"}),
     )
 
     async def mock_stream():
@@ -1265,13 +1265,13 @@ async def test_stream_messages_restores_aliased_tool_arguments(
     properties = object_payload(object_payload(function["parameters"])["properties"])
     assert "-A" in properties
     assert "type" not in properties
-    assert "_gr_arg_A" not in properties
-    assert "_gr_arg_type" in properties
+    assert "_od_arg_A" not in properties
+    assert "_od_arg_type" in properties
 
     deltas = _input_json_deltas(events)
     assert len(deltas) == 1
     assert load_json_value(deltas[0]) == {"pattern": "needle", "-A": 2, "type": "py"}
-    assert "_gr_arg_type" not in deltas[0]
+    assert "_od_arg_type" not in deltas[0]
 
 
 @pytest.mark.asyncio
@@ -1302,7 +1302,7 @@ async def test_stream_messages_buffers_chunked_aliased_tool_arguments(
     )
     second_chunk = _tool_call_chunk(
         name=None,
-        arguments='"_gr_arg_type": "py"}',
+        arguments='"_od_arg_type": "py"}',
         tool_id="call_chunked",
     )
 
@@ -1356,7 +1356,7 @@ async def test_stream_messages_restores_nested_aliased_tool_arguments(
     )
     mock_chunk = _tool_call_chunk(
         name="NotionLike",
-        arguments=json.dumps({"parent": {"_gr_arg_type": "page_id", "id": "page_123"}}),
+        arguments=json.dumps({"parent": {"_od_arg_type": "page_id", "id": "page_123"}}),
     )
 
     async def mock_stream():
@@ -1451,7 +1451,7 @@ async def test_stream_messages_retries_without_reasoning_content(
                         type="tool_use",
                         id="toolu_reasoning",
                         name="echo_smoke",
-                        input={"value": "GR_TOOL"},
+                        input={"value": "OD_TOOL"},
                     ),
                 ],
             ),

@@ -10,7 +10,7 @@ from pathlib import Path
 
 import pytest
 
-from gravityroute.core.json_types import JsonObject
+from orbitdeck.core.json_types import JsonObject
 from tests.wire_payload import object_payload, string_payload
 
 PROJECT: JsonObject = tomllib.loads(
@@ -25,15 +25,15 @@ UV_NEWER = ".".join(
     [*UV_MINIMUM.split(".")[:2], str(int(UV_MINIMUM.split(".")[2]) + 1)]
 )
 RELEASE_VERSION = "2.0.0"
-METADATA_URL = f"https://raw.githubusercontent.com/junaidrajpoot/gravityroute/v{RELEASE_VERSION}/pyproject.toml"
+METADATA_URL = f"https://raw.githubusercontent.com/junaidrajpoot/orbitdeck/v{RELEASE_VERSION}/pyproject.toml"
 
-GR_COMMANDS = (
-    "gr-desktop",
-    "gr-server",
-    "gr-agy",
-    "gr-doctor",
-    "gr-update",
-    "gravityroute",
+OD_COMMANDS = (
+    "od-desktop",
+    "od-server",
+    "od-agy",
+    "od-doctor",
+    "od-update",
+    "orbitdeck",
 )
 
 
@@ -100,13 +100,13 @@ def test_invalid_toolchain_stops_before_installer_changes(
     result = release_harness.run()
     assert result.returncode != 0
     assert release_harness.calls() == [f"download:{METADATA_URL}"]
-    assert not (release_harness.root / "home/.gravityroute/logs").exists()
+    assert not (release_harness.root / "home/.orbitdeck/logs").exists()
 
 
 def test_missing_release_pin_rejects_handoff_before_download(
     release_harness: InstallerHarness,
 ):
-    release_harness.env.pop("GR_INSTALL_VERSION")
+    release_harness.env.pop("OD_INSTALL_VERSION")
     result = release_harness.run()
     assert result.returncode != 0
     assert "handoff" in result.stdout + result.stderr
@@ -119,72 +119,72 @@ def test_toolchain_download_failure_stops_before_changes(
     result = release_harness.run(fail_step="toolchain-download")
     assert result.returncode != 0
     assert release_harness.calls() == [f"download:{METADATA_URL}"]
-    assert not (release_harness.root / "home/.gravityroute/logs").exists()
+    assert not (release_harness.root / "home/.orbitdeck/logs").exists()
 
 
-def test_install_sh_pins_selected_gr_release(posix_harness: PosixHarness):
-    posix_harness.env["GR_INSTALL_VERSION"] = "2.0.0"
+def test_install_sh_pins_selected_od_release(posix_harness: PosixHarness):
+    posix_harness.env["OD_INSTALL_VERSION"] = "2.0.0"
     posix_harness.add_uv(UV_MINIMUM)
     result = posix_harness.run_functions(
-        "validate_args\ninstall_gravityroute\ninstaller_path=''\nprint_installer_retry"
+        "validate_args\ninstall_orbitdeck\ninstaller_path=''\nprint_installer_retry"
     )
     assert result.returncode == 0, result.stdout + result.stderr
-    spec = "/v2.0.0/gravityroute-2.0.0-py3-none-any.whl"
+    spec = "/v2.0.0/orbitdeck-2.0.0-py3-none-any.whl"
     assert any(call.endswith(spec) for call in posix_harness.calls())
     assert "/v2.0.0/scripts/install.sh" in result.stdout
-    assert "GR_INSTALL_VERSION=" in result.stdout
+    assert "OD_INSTALL_VERSION=" in result.stdout
 
 
-def test_install_ps1_pins_selected_gr_release(powershell_harness: PowerShellHarness):
-    powershell_harness.env["GR_INSTALL_VERSION"] = "2.0.0"
+def test_install_ps1_pins_selected_od_release(powershell_harness: PowerShellHarness):
+    powershell_harness.env["OD_INSTALL_VERSION"] = "2.0.0"
     powershell_harness.add_uv(UV_MINIMUM)
     result = powershell_harness.run_functions(
-        "Install-GravityRoute\n$script:InstallerPath = ''\nWrite-Output (Get-InstallerRetryCommand)"
+        "Install-OrbitDeck\n$script:InstallerPath = ''\nWrite-Output (Get-InstallerRetryCommand)"
     )
     assert result.returncode == 0, result.stdout + result.stderr
-    spec = "/v2.0.0/gravityroute-2.0.0-py3-none-any.whl"
+    spec = "/v2.0.0/orbitdeck-2.0.0-py3-none-any.whl"
     assert any(call.endswith(spec) for call in powershell_harness.calls())
     assert "/v2.0.0/scripts/install.ps1" in result.stdout
-    assert "$env:GR_INSTALL_VERSION = '2.0.0'" in result.stdout
+    assert "$env:OD_INSTALL_VERSION = '2.0.0'" in result.stdout
 
 
-GR_UPDATE_DECISIONS = [
+OD_UPDATE_DECISIONS = [
     pytest.param(None, True, "", id="not-installed"),
     pytest.param(
-        "1.2.2", True, "GravityRoute update available: 1.2.2 -> 1.2.3.", id="older"
+        "1.2.2", True, "OrbitDeck update available: 1.2.2 -> 1.2.3.", id="older"
     ),
     pytest.param(
         "1.2.3.dev4+gabc",
         True,
-        "GravityRoute update available: 1.2.3.dev4+gabc -> 1.2.3.",
+        "OrbitDeck update available: 1.2.3.dev4+gabc -> 1.2.3.",
         id="dev-build",
     ),
     pytest.param(
         "1.2.3rc1",
         True,
-        "GravityRoute update available: 1.2.3rc1 -> 1.2.3.",
+        "OrbitDeck update available: 1.2.3rc1 -> 1.2.3.",
         id="pre-release",
     ),
     pytest.param("not-a-version", True, "", id="unparseable"),
     pytest.param(
-        "1.2.3", False, "GravityRoute 1.2.3 is already up to date.", id="current"
+        "1.2.3", False, "OrbitDeck 1.2.3 is already up to date.", id="current"
     ),
     pytest.param(
         "1.10.0",
         False,
-        "GravityRoute 1.10.0 is newer than the published version 1.2.3. No update needed.",
+        "OrbitDeck 1.10.0 is newer than the published version 1.2.3. No update needed.",
         id="newer",
     ),
     pytest.param(
         "1.2.3+local",
         False,
-        "GravityRoute 1.2.3+local is newer than the published version 1.2.3. No update needed.",
+        "OrbitDeck 1.2.3+local is newer than the published version 1.2.3. No update needed.",
         id="local-build",
     ),
     pytest.param(
         "1.2.3.post1",
         False,
-        "GravityRoute 1.2.3.post1 is newer than the published version 1.2.3. No update needed.",
+        "OrbitDeck 1.2.3.post1 is newer than the published version 1.2.3. No update needed.",
         id="post-release",
     ),
 ]
@@ -199,12 +199,12 @@ def _assert_update_decision(
     if message:
         assert message in result.stdout, output
     else:
-        assert "GravityRoute " not in result.stdout, output
+        assert "OrbitDeck " not in result.stdout, output
     assert "path-changed" not in result.stdout, output
 
 
-@pytest.mark.parametrize(("installed", "needed", "message"), GR_UPDATE_DECISIONS)
-def test_install_sh_update_compares_installed_gr_with_selected_release(
+@pytest.mark.parametrize(("installed", "needed", "message"), OD_UPDATE_DECISIONS)
+def test_install_sh_update_compares_installed_od_with_selected_release(
     posix_harness: PosixHarness, installed: str | None, needed: bool, message: str
 ):
     if installed is not None:
@@ -215,19 +215,19 @@ def test_install_sh_update_compares_installed_gr_with_selected_release(
             uv_bin / "uv",
             f"""#!/bin/sh
 [ "$*" = "tool list" ] || exit 35
-printf 'other-tool v9.9.9\\n- other\\ngravityroute v{installed}\\n- gr-server\\n'
+printf 'other-tool v9.9.9\\n- other\\norbitdeck v{installed}\\n- od-server\\n'
 """,
         )
     result = posix_harness.run_functions(
-        "gr_install_version=1.2.3\nbefore=$PATH\n"
-        "if gr_update_is_needed; then echo decision:install; else echo decision:skip; fi\n"
+        "od_install_version=1.2.3\nbefore=$PATH\n"
+        "if od_update_is_needed; then echo decision:install; else echo decision:skip; fi\n"
         '[ "$PATH" = "$before" ] || echo path-changed'
     )
     _assert_update_decision(result, needed, message)
 
 
-@pytest.mark.parametrize(("installed", "needed", "message"), GR_UPDATE_DECISIONS)
-def test_install_ps1_update_compares_installed_gr_with_selected_release(
+@pytest.mark.parametrize(("installed", "needed", "message"), OD_UPDATE_DECISIONS)
+def test_install_ps1_update_compares_installed_od_with_selected_release(
     powershell_harness: PowerShellHarness,
     installed: str | None,
     needed: bool,
@@ -242,7 +242,7 @@ def test_install_ps1_update_compares_installed_gr_with_selected_release(
             f"""@echo off
 if not "%~1 %~2"=="tool list" exit /b 35
 echo other-tool v9.9.9
-echo gravityroute v{installed}
+echo orbitdeck v{installed}
 exit /b 0
 """,
         )
@@ -267,15 +267,15 @@ exit /b 0
         "2.0.0/../main",
     ],
 )
-def test_install_sh_rejects_invalid_gr_release_before_changes(
+def test_install_sh_rejects_invalid_od_release_before_changes(
     posix_harness: PosixHarness, version: str
 ):
-    posix_harness.env["GR_INSTALL_VERSION"] = version
+    posix_harness.env["OD_INSTALL_VERSION"] = version
     result = posix_harness.run("--dry-run")
     assert result.returncode != 0
-    assert "GR_INSTALL_VERSION" in result.stderr
+    assert "OD_INSTALL_VERSION" in result.stderr
     assert posix_harness.calls() == []
-    assert not (Path(posix_harness.env["HOME"]) / ".gravityroute/logs").exists()
+    assert not (Path(posix_harness.env["HOME"]) / ".orbitdeck/logs").exists()
 
 
 @pytest.mark.parametrize(
@@ -290,16 +290,16 @@ def test_install_sh_rejects_invalid_gr_release_before_changes(
         "2.0.0/../main",
     ],
 )
-def test_install_ps1_rejects_invalid_gr_release_before_changes(
+def test_install_ps1_rejects_invalid_od_release_before_changes(
     powershell_harness: PowerShellHarness, version: str
 ):
-    powershell_harness.env["GR_INSTALL_VERSION"] = version
+    powershell_harness.env["OD_INSTALL_VERSION"] = version
     result = powershell_harness.run("-DryRun")
     assert result.returncode != 0
-    assert "GR_INSTALL_VERSION" in result.stderr
+    assert "OD_INSTALL_VERSION" in result.stderr
     assert powershell_harness.calls() == []
     assert not (
-        Path(powershell_harness.env["USERPROFILE"]) / ".gravityroute/logs"
+        Path(powershell_harness.env["USERPROFILE"]) / ".orbitdeck/logs"
     ).exists()
 
 
@@ -307,9 +307,9 @@ def _repo_root() -> Path:
     return Path(__file__).resolve().parents[2]
 
 
-def _assert_uv_ready_without_gr_install(calls: list[str]) -> None:
+def _assert_uv_ready_without_od_install(calls: list[str]) -> None:
     assert "uv:--version" in calls
-    assert not any("--refresh-package gravityroute" in call for call in calls)
+    assert not any("--refresh-package orbitdeck" in call for call in calls)
 
 
 def _write_executable(path: Path, text: str) -> None:
@@ -351,8 +351,8 @@ def _posix_uv_command(version: str) -> str:
 echo "uv:$*" >> "$CALL_LOG"
 tool_bin=${{UV_TOOL_BIN_DIR:-$FAKE_TOOL_BIN}}
 if [ "${{1:-}}" = "--version" ]; then
-    if [ "${{GR_RUNNING_PHASE:-}}" = "late" ]; then
-        : > "$GR_PROCESS_MARKER"
+    if [ "${{OD_RUNNING_PHASE:-}}" = "late" ]; then
+        : > "$OD_PROCESS_MARKER"
     fi
     if [ "$FAIL_STEP" = "uv-verify" ]; then
         exit 32
@@ -369,18 +369,18 @@ if [ "${{1:-}}" = "python" ] && [ "${{2:-}}" = "install" ]; then
     exit 0
 fi
 if [ "${{1:-}}" = "tool" ] && [ "${{2:-}}" = "install" ]; then
-    if [ "$FAIL_STEP" = "gr-install" ]; then
+    if [ "$FAIL_STEP" = "od-install" ]; then
         exit 33
     fi
     mkdir -p "$tool_bin"
-    cp "$FAKE_FIXTURES/gr-command.sh" "$tool_bin/gr-server"
-    cp "$FAKE_FIXTURES/gr-command.sh" "$tool_bin/gr-desktop"
-    cp "$FAKE_FIXTURES/gr-command.sh" "$tool_bin/gr-doctor"
-    cp "$FAKE_FIXTURES/gr-command.sh" "$tool_bin/gr-update"
-    if [ "$FAIL_STEP" != "gr-missing" ]; then
-        cp "$FAKE_FIXTURES/gr-command.sh" "$tool_bin/gr-agy"
+    cp "$FAKE_FIXTURES/od-command.sh" "$tool_bin/od-server"
+    cp "$FAKE_FIXTURES/od-command.sh" "$tool_bin/od-desktop"
+    cp "$FAKE_FIXTURES/od-command.sh" "$tool_bin/od-doctor"
+    cp "$FAKE_FIXTURES/od-command.sh" "$tool_bin/od-update"
+    if [ "$FAIL_STEP" != "od-missing" ]; then
+        cp "$FAKE_FIXTURES/od-command.sh" "$tool_bin/od-agy"
     fi
-    chmod +x "$tool_bin"/gr-*
+    chmod +x "$tool_bin"/od-*
     exit 0
 fi
 if [ "${{1:-}}" = "tool" ] && [ "${{2:-}}" = "update-shell" ]; then
@@ -418,7 +418,7 @@ class PosixHarness:
         _write_executable(
             fallback_bin / "ps",
             """#!/bin/sh
-printf '%s\n' "$GR_PS_OUTPUT"
+printf '%s\n' "$OD_PS_OUTPUT"
 """,
         )
         awk = shutil.which("awk", path=self.env["PATH"])
@@ -426,7 +426,7 @@ printf '%s\n' "$GR_PS_OUTPUT"
             pytest.skip("awk is required for the POSIX process fallback scenario")
         # macOS kills copied system binaries whose code signature path changed.
         (fallback_bin / "awk").symlink_to(awk)
-        self.env["GR_PS_OUTPUT"] = process_line
+        self.env["OD_PS_OUTPUT"] = process_line
         self.env["PATH"] = str(fallback_bin)
 
     def run(self, *args: str, fail_step: str = "") -> subprocess.CompletedProcess[str]:
@@ -458,13 +458,13 @@ printf '%s\n' "$GR_PS_OUTPUT"
         installer.write_text(source, encoding="utf-8")
         env = self.env | {
             "FAIL_STEP": fail_step,
-            "GR_INSTALLER": str(installer),
+            "OD_INSTALLER": str(installer),
         }
         command = [
             "/bin/sh",
             "-c",
-            'cat "$GR_INSTALLER" | /bin/sh -s -- "$@"',
-            "gr-installer",
+            'cat "$OD_INSTALLER" | /bin/sh -s -- "$@"',
+            "od-installer",
             *args,
         ]
         return subprocess.run(
@@ -530,12 +530,12 @@ def posix_harness(tmp_path: Path) -> PosixHarness:
     _write_executable(
         bin_dir / "pgrep",
         """#!/bin/sh
-[ -n "${GR_RUNNING_COMMAND:-}" ] || exit 1
-if [ "${GR_RUNNING_PHASE:-early}" != "early" ] && [ ! -e "$GR_PROCESS_MARKER" ]; then
+[ -n "${OD_RUNNING_COMMAND:-}" ] || exit 1
+if [ "${OD_RUNNING_PHASE:-early}" != "early" ] && [ ! -e "$OD_PROCESS_MARKER" ]; then
     exit 1
 fi
 case "$*" in
-    "-x $GR_RUNNING_COMMAND"|"-f (^|/)$GR_RUNNING_COMMAND([[:space:]]|$)") printf '4242\n'; exit 0 ;;
+    "-x $OD_RUNNING_COMMAND"|"-f (^|/)$OD_RUNNING_COMMAND([[:space:]]|$)") printf '4242\n'; exit 0 ;;
     *) exit 1 ;;
 esac
 """,
@@ -544,7 +544,7 @@ esac
         bin_dir / "getent",
         """#!/bin/sh
 [ "${1:-}" = "passwd" ] || exit 61
-printf 'gr-test:x:1000:1000::%s:/bin/sh\n' "$FAKE_INFERRED_HOME"
+printf 'od-test:x:1000:1000::%s:/bin/sh\n' "$FAKE_INFERRED_HOME"
 """,
     )
     _write_executable(
@@ -565,7 +565,7 @@ while [ "$#" -gt 0 ]; do
     shift
 done
 echo "download:$url" >> "$CALL_LOG"
-if [ "$url" = "https://raw.githubusercontent.com/junaidrajpoot/gravityroute/v${GR_INSTALL_VERSION}/pyproject.toml" ]; then
+if [ "$url" = "https://raw.githubusercontent.com/junaidrajpoot/orbitdeck/v${OD_INSTALL_VERSION}/pyproject.toml" ]; then
     [ "$FAIL_STEP" != "toolchain-download" ] || exit 41
     cat "$FAKE_FIXTURES/pyproject.toml"
     exit 0
@@ -620,18 +620,18 @@ chmod +x "$uv_bin/uv"
     )
     _write_executable(fixtures / "uv-command.sh", _posix_uv_command(UV_MINIMUM))
     _write_executable(
-        fixtures / "gr-command.sh",
+        fixtures / "od-command.sh",
         """#!/bin/sh
 name=${0##*/}
 echo "$name:$*" >> "$CALL_LOG"
-if [ "$FAIL_STEP" = "gr-verify" ]; then
+if [ "$FAIL_STEP" = "od-verify" ]; then
     exit 36
 fi
-if [ "$name" = "gr-desktop" ] && [ "${1:-}" = "--install-macos-app" ]; then
+if [ "$name" = "od-desktop" ] && [ "${1:-}" = "--install-macos-app" ]; then
     [ "$FAIL_STEP" = "macos-app-setup" ] && exit 37
 fi
-if [ "$name" = "gr-server" ] && [ "${1:-}" = "--version" ]; then
-    echo "gravityroute 3.5.18"
+if [ "$name" = "od-server" ] && [ "${1:-}" = "--version" ]; then
+    echo "orbitdeck 3.5.18"
 fi
 """,
     )
@@ -651,15 +651,15 @@ esac
             "HOME": str(home),
             "CALL_LOG": str(log),
             "FAKE_FIXTURES": str(fixtures),
-            "GR_INSTALL_VERSION": RELEASE_VERSION,
-            "_GR_INSTALLER_RELEASE": RELEASE_VERSION,
+            "OD_INSTALL_VERSION": RELEASE_VERSION,
+            "_OD_INSTALLER_RELEASE": RELEASE_VERSION,
             "FAKE_TOOL_BIN": str(tool_bin),
             "FAKE_INFERRED_HOME": str(home),
-            "GR_PROCESS_MARKER": str(tmp_path / "gr-process-ready"),
-            "GR_RUNNING_COMMAND": "",
-            "GR_RUNNING_PHASE": "early",
+            "OD_PROCESS_MARKER": str(tmp_path / "od-process-ready"),
+            "OD_RUNNING_COMMAND": "",
+            "OD_RUNNING_PHASE": "early",
             "FAKE_UNAME": "Linux",
-            "USER": "gr-test",
+            "USER": "od-test",
             "FAIL_STEP": "",
         }
     )
@@ -687,14 +687,14 @@ def test_install_sh_fresh_install_is_verified(posix_harness: PosixHarness) -> No
     result = posix_harness.run()
 
     assert result.returncode == 0, result.stderr
-    assert "GravityRoute is installed and verified." in result.stdout
+    assert "OrbitDeck is installed and verified." in result.stdout
     assert "press Connect on the Antigravity page" in result.stdout
     calls = posix_harness.calls()
     assert calls.index("uv-install") < calls.index("uv:--version")
     assert any(
         call.startswith(
-            "uv:tool install --refresh-package gravityroute "
-            f"--python {PYTHON_VERSION} gravityroute @ "
+            "uv:tool install --refresh-package orbitdeck "
+            f"--python {PYTHON_VERSION} orbitdeck @ "
         )
         for call in calls
     )
@@ -702,7 +702,7 @@ def test_install_sh_fresh_install_is_verified(posix_harness: PosixHarness) -> No
     assert calls[-3:] == [
         "uv:tool update-shell",
         "uv:tool dir --bin",
-        "gr-server:--version",
+        "od-server:--version",
     ]
 
 
@@ -714,11 +714,11 @@ def test_install_sh_delegates_macos_bundle_to_installed_helper(
     result = posix_harness.run()
     assert result.returncode == 0, result.stderr
     calls = posix_harness.calls()
-    assert calls.count("gr-desktop:--install-macos-app") == 1
-    assert calls.index("gr-server:--version") < calls.index(
-        "gr-desktop:--install-macos-app"
+    assert calls.count("od-desktop:--install-macos-app") == 1
+    assert calls.index("od-server:--version") < calls.index(
+        "od-desktop:--install-macos-app"
     )
-    install = next(call for call in calls if "--refresh-package gravityroute" in call)
+    install = next(call for call in calls if "--refresh-package orbitdeck" in call)
     assert "--managed-python" in install and "+gil" in install
 
 
@@ -743,10 +743,10 @@ def test_install_sh_macos_python_selection_overrides_only_its_preference(
             1,
         ),
     )
-    result = posix_harness.run_functions("install_gravityroute")
+    result = posix_harness.run_functions("install_orbitdeck")
     assert result.returncode == 0, result.stderr
     calls = posix_harness.calls()
-    install = next(call for call in calls if "--refresh-package gravityroute" in call)
+    install = next(call for call in calls if "--refresh-package orbitdeck" in call)
     expected = []
     if system == "Darwin":
         expected.append(
@@ -760,12 +760,12 @@ def test_install_sh_macos_python_selection_overrides_only_its_preference(
     assert ("+gil" in install) == (system == "Darwin")
 
 
-def test_install_sh_stops_before_gr_when_macos_python_install_fails(
+def test_install_sh_stops_before_od_when_macos_python_install_fails(
     posix_harness: PosixHarness,
 ):
     posix_harness.env.update(FAKE_UNAME="Darwin", FAIL_STEP="python-install")
     posix_harness.add_uv(UV_MINIMUM)
-    result = posix_harness.run_functions("install_gravityroute")
+    result = posix_harness.run_functions("install_orbitdeck")
     assert result.returncode != 0
     assert not any(call.startswith("uv:tool install") for call in posix_harness.calls())
 
@@ -779,7 +779,7 @@ def test_install_sh_macos_helper_dry_run_and_platform_scope(
         f"dry_run={int(dry_run)}\ninstall_macos_desktop_app"
     )
     assert result.returncode == 0, result.stderr
-    assert not any(call.startswith("gr-desktop:") for call in posix_harness.calls())
+    assert not any(call.startswith("od-desktop:") for call in posix_harness.calls())
     assert ("--install-macos-app" in result.stdout) == dry_run
     assert not (posix_harness.root / "home/Applications").exists()
 
@@ -793,10 +793,10 @@ def test_install_sh_stops_if_macos_bundle_setup_fails(
 
     assert result.returncode != 0
     assert "Command failed with exit code 37" in result.stderr
-    assert "GravityRoute is installed and verified." in result.stdout
-    assert "Start the proxy with: gr-server" in result.stdout
+    assert "OrbitDeck is installed and verified." in result.stdout
+    assert "Start the proxy with: od-server" in result.stdout
     assert "press Cmd+Space" not in result.stdout
-    assert not (posix_harness.root / "home" / "Desktop" / "GravityRoute.app").exists()
+    assert not (posix_harness.root / "home" / "Desktop" / "OrbitDeck.app").exists()
 
 
 @pytest.mark.parametrize("uv_version", (UV_MINIMUM, f"{UV_MINIMUM}+build.1", UV_NEWER))
@@ -938,10 +938,10 @@ def test_install_sh_replaces_prerelease_uv(
         "uv-download",
         "uv-install",
         "uv-verify",
-        "gr-install",
+        "od-install",
         "path-update",
-        "gr-missing",
-        "gr-verify",
+        "od-missing",
+        "od-verify",
     ],
 )
 def test_install_sh_stops_without_success_on_each_failure(
@@ -951,7 +951,7 @@ def test_install_sh_stops_without_success_on_each_failure(
     result = posix_harness.run(fail_step=failure)
 
     assert result.returncode != 0
-    assert "GravityRoute is installed and verified." not in result.stdout
+    assert "OrbitDeck is installed and verified." not in result.stdout
     calls = posix_harness.calls()
     if failure == "path-update":
         failure_index = calls.index("uv:tool update-shell")
@@ -961,8 +961,8 @@ def test_install_sh_stops_without_success_on_each_failure(
         "uv-download": "uv-install",
         "uv-install": "uv:--version",
         "uv-verify": "uv:tool install",
-        "gr-install": "uv:tool update-shell",
-        "gr-missing": "gr-server:--version",
+        "od-install": "uv:tool update-shell",
+        "od-missing": "od-server:--version",
     }.get(failure)
     if forbidden is not None:
         assert not any(forbidden in call for call in calls)
@@ -976,7 +976,7 @@ def test_install_sh_dry_run_never_executes_commands(
     assert result.returncode == 0, result.stderr
     assert posix_harness.calls() == []
     assert "Dry run complete. No changes were made." in result.stdout
-    assert "GravityRoute is installed and verified." not in result.stdout
+    assert "OrbitDeck is installed and verified." not in result.stdout
 
 
 def test_install_sh_rejects_unparseable_existing_uv(
@@ -999,12 +999,12 @@ def test_install_sh_rejects_invalid_options_before_mutation(
     assert posix_harness.calls() == []
 
 
-@pytest.mark.parametrize("command_name", GR_COMMANDS)
-def test_install_sh_rejects_running_gr_before_mutation(
+@pytest.mark.parametrize("command_name", OD_COMMANDS)
+def test_install_sh_rejects_running_od_before_mutation(
     posix_harness: PosixHarness,
     command_name: str,
 ) -> None:
-    posix_harness.env["GR_RUNNING_COMMAND"] = command_name
+    posix_harness.env["OD_RUNNING_COMMAND"] = command_name
 
     result = posix_harness.run()
 
@@ -1013,26 +1013,26 @@ def test_install_sh_rejects_running_gr_before_mutation(
     assert f"{command_name} (PID 4242)" in result.stderr
 
 
-def test_install_sh_rechecks_for_gr_process_before_tool_replacement(
+def test_install_sh_rechecks_for_od_process_before_tool_replacement(
     posix_harness: PosixHarness,
 ) -> None:
     posix_harness.add_uv(UV_MINIMUM)
-    posix_harness.env["GR_RUNNING_COMMAND"] = "gr-server"
-    posix_harness.env["GR_RUNNING_PHASE"] = "late"
+    posix_harness.env["OD_RUNNING_COMMAND"] = "od-server"
+    posix_harness.env["OD_RUNNING_PHASE"] = "late"
 
     result = posix_harness.run()
 
     assert result.returncode != 0
-    assert "gr-server (PID 4242)" in result.stderr
+    assert "od-server (PID 4242)" in result.stderr
     assert not any(
-        "--refresh-package gravityroute" in call for call in posix_harness.calls()
+        "--refresh-package orbitdeck" in call for call in posix_harness.calls()
     )
 
 
 def test_install_sh_ignores_similarly_named_process(
     posix_harness: PosixHarness,
 ) -> None:
-    posix_harness.env["GR_RUNNING_COMMAND"] = "gr-server-helper"
+    posix_harness.env["OD_RUNNING_COMMAND"] = "od-server-helper"
 
     result = posix_harness.run()
 
@@ -1042,8 +1042,8 @@ def test_install_sh_ignores_similarly_named_process(
 @pytest.mark.parametrize(
     ("command_name", "process_args"),
     (
-        ("gravityroute", "/home/user/.local/bin/gravityroute"),
-        ("gr-server", "/usr/bin/python3 /home/user/.local/bin/gr-server"),
+        ("orbitdeck", "/home/user/.local/bin/orbitdeck"),
+        ("od-server", "/usr/bin/python3 /home/user/.local/bin/od-server"),
     ),
 )
 def test_install_sh_process_fallback_reads_full_command_line(
@@ -1053,7 +1053,7 @@ def test_install_sh_process_fallback_reads_full_command_line(
 ) -> None:
     posix_harness.use_process_list_fallback(f"4242 {process_args}")
 
-    result = posix_harness.run_functions("assert_no_gr_processes_running")
+    result = posix_harness.run_functions("assert_no_od_processes_running")
 
     assert result.returncode != 0
     assert posix_harness.calls() == []
@@ -1069,25 +1069,22 @@ def test_install_ps1_gui_icon_export_completes_before_returning(
     powershell_harness: PowerShellHarness,
 ) -> None:
     desktop_command = powershell_harness.root / "icon-exporter.exe"
-    shutil.copy2(Path(sys.executable).with_name("gr-desktop.exe"), desktop_command)
+    shutil.copy2(Path(sys.executable).with_name("od-desktop.exe"), desktop_command)
     destination = (
-        powershell_harness.root
-        / "profile with spaces"
-        / ".gravityroute"
-        / "app-icon.ico"
+        powershell_harness.root / "profile with spaces" / ".orbitdeck" / "app-icon.ico"
     )
     powershell_harness.env.update(
-        GR_TEST_DESKTOP_COMMAND=str(desktop_command),
-        GR_TEST_ICON_PATH=str(destination),
+        OD_TEST_DESKTOP_COMMAND=str(desktop_command),
+        OD_TEST_ICON_PATH=str(destination),
     )
     completed = powershell_harness.run_functions(
-        "Export-ArDesktopIcon -DesktopCommand $env:GR_TEST_DESKTOP_COMMAND "
-        "-IconPath $env:GR_TEST_ICON_PATH"
+        "Export-ArDesktopIcon -DesktopCommand $env:OD_TEST_DESKTOP_COMMAND "
+        "-IconPath $env:OD_TEST_ICON_PATH"
     )
     assert completed.returncode == 0, completed.stderr
     assert (
         destination.read_bytes()
-        == (_repo_root() / "src/gravityroute/assets/app-icon.ico").read_bytes()
+        == (_repo_root() / "src/orbitdeck/assets/app-icon.ico").read_bytes()
     )
 
 
@@ -1098,8 +1095,8 @@ def _create_windows_shortcut(
 ) -> None:
     shortcut_path.parent.mkdir(parents=True, exist_ok=True)
     env = os.environ | {
-        "GR_TEST_SHORTCUT": str(shortcut_path),
-        "GR_TEST_TARGET": str(target_path),
+        "OD_TEST_SHORTCUT": str(shortcut_path),
+        "OD_TEST_TARGET": str(target_path),
     }
     subprocess.run(
         [
@@ -1108,8 +1105,8 @@ def _create_windows_shortcut(
             "-Command",
             (
                 "$shell = New-Object -ComObject WScript.Shell; "
-                "$shortcut = $shell.CreateShortcut($env:GR_TEST_SHORTCUT); "
-                "$shortcut.TargetPath = $env:GR_TEST_TARGET; "
+                "$shortcut = $shell.CreateShortcut($env:OD_TEST_SHORTCUT); "
+                "$shortcut.TargetPath = $env:OD_TEST_TARGET; "
                 "$shortcut.Save()"
             ),
         ],
@@ -1125,7 +1122,7 @@ def _windows_shortcut_icon(
     shortcut_path: Path,
     env: dict[str, str],
 ) -> str:
-    process_env = env | {"GR_TEST_SHORTCUT": str(shortcut_path)}
+    process_env = env | {"OD_TEST_SHORTCUT": str(shortcut_path)}
     completed = subprocess.run(
         [
             powershell,
@@ -1133,7 +1130,7 @@ def _windows_shortcut_icon(
             "-Command",
             (
                 "$shell = New-Object -ComObject WScript.Shell; "
-                "$shortcut = $shell.CreateShortcut($env:GR_TEST_SHORTCUT); "
+                "$shortcut = $shell.CreateShortcut($env:OD_TEST_SHORTCUT); "
                 "[Console]::Out.Write($shortcut.IconLocation)"
             ),
         ],
@@ -1167,18 +1164,18 @@ if "%1"=="tool" if "%2"=="update-shell" goto update_shell
 if "%1"=="tool" if "%2"=="dir" if "%3"=="--bin" goto tool_bin
 exit /b 59
 :version
-if "%GR_RUNNING_PHASE%"=="late" type nul > "%GR_PROCESS_MARKER%"
+if "%OD_RUNNING_PHASE%"=="late" type nul > "%OD_PROCESS_MARKER%"
 if "%FAIL_STEP%"=="uv-verify" exit /b 52
 echo uv {version}
 exit /b 0
 :install
-if "%FAIL_STEP%"=="gr-install" exit /b 53
+if "%FAIL_STEP%"=="od-install" exit /b 53
 if not exist "%UV_BIN_DIR%" mkdir "%UV_BIN_DIR%"
-copy /y "%FAKE_FIXTURES%\gr-command.cmd" "%UV_BIN_DIR%\gr-server.cmd" >nul
-copy /y "%FAKE_FIXTURES%\gr-command.cmd" "%UV_BIN_DIR%\gr-desktop.cmd" >nul
-copy /y "%FAKE_FIXTURES%\gr-command.cmd" "%UV_BIN_DIR%\gr-doctor.cmd" >nul
-copy /y "%FAKE_FIXTURES%\gr-command.cmd" "%UV_BIN_DIR%\gr-update.cmd" >nul
-if not "%FAIL_STEP%"=="gr-missing" copy /y "%FAKE_FIXTURES%\gr-command.cmd" "%UV_BIN_DIR%\gr-agy.cmd" >nul
+copy /y "%FAKE_FIXTURES%\od-command.cmd" "%UV_BIN_DIR%\od-server.cmd" >nul
+copy /y "%FAKE_FIXTURES%\od-command.cmd" "%UV_BIN_DIR%\od-desktop.cmd" >nul
+copy /y "%FAKE_FIXTURES%\od-command.cmd" "%UV_BIN_DIR%\od-doctor.cmd" >nul
+copy /y "%FAKE_FIXTURES%\od-command.cmd" "%UV_BIN_DIR%\od-update.cmd" >nul
+if not "%FAIL_STEP%"=="od-missing" copy /y "%FAKE_FIXTURES%\od-command.cmd" "%UV_BIN_DIR%\od-agy.cmd" >nul
 exit /b 0
 :update_shell
 if "%FAIL_STEP%"=="path-update" exit /b 54
@@ -1236,16 +1233,16 @@ class PowerShellHarness:
             + '\nWrite-Output "Installer scenario completed."\n',
             encoding="utf-8",
         )
-        self.env["GR_INSTALLER_SCENARIO"] = str(scenario)
+        self.env["OD_INSTALLER_SCENARIO"] = str(scenario)
         try:
             return self.run(*args, fail_step=fail_step)
         finally:
-            self.env["GR_INSTALLER_SCENARIO"] = ""
+            self.env["OD_INSTALLER_SCENARIO"] = ""
 
     def run_interactive(
         self, answers: list[str], *args: str, fail_step: str = ""
     ) -> subprocess.CompletedProcess[str]:
-        self.env["GR_INSTALLER_ANSWERS"] = json.dumps({"answers": answers})
+        self.env["OD_INSTALLER_ANSWERS"] = json.dumps({"answers": answers})
         return self.run(*args, fail_step=fail_step)
 
     def calls(self) -> list[str]:
@@ -1287,17 +1284,17 @@ def powershell_harness(
     )
 
     (fixtures / "uv-command.cmd").write_text(_batch_uv(UV_MINIMUM), encoding="utf-8")
-    (fixtures / "gr-command.cmd").write_text(
+    (fixtures / "od-command.cmd").write_text(
         """@echo off
-for %%I in ("%~f0") do set "GR_NAME=%%~nI"
-echo %GR_NAME%:%*>>"%CALL_LOG%"
-if "%FAIL_STEP%"=="gr-verify" exit /b 55
-if "%GR_NAME%"=="gr-desktop" if "%1"=="--export-icon" if "%FAIL_STEP%"=="desktop-icon-export" exit /b 56
-if "%GR_NAME%"=="gr-desktop" if "%1"=="--export-icon" (
+for %%I in ("%~f0") do set "OD_NAME=%%~nI"
+echo %OD_NAME%:%*>>"%CALL_LOG%"
+if "%FAIL_STEP%"=="od-verify" exit /b 55
+if "%OD_NAME%"=="od-desktop" if "%1"=="--export-icon" if "%FAIL_STEP%"=="desktop-icon-export" exit /b 56
+if "%OD_NAME%"=="od-desktop" if "%1"=="--export-icon" (
     if not exist "%~dp2" mkdir "%~dp2"
     echo fake icon>"%~2"
 )
-if "%GR_NAME%"=="gr-server" if "%1"=="--version" echo gravityroute 3.5.18
+if "%OD_NAME%"=="od-server" if "%1"=="--version" echo orbitdeck 3.5.18
 exit /b 0
 """,
         encoding="utf-8",
@@ -1330,7 +1327,7 @@ elseif ($env:XDG_DATA_HOME) {
 else {
     Join-Path $env:USERPROFILE ".local\bin"
 }
-if ($env:GR_FAKE_LOG_LAUNCH) {
+if ($env:OD_FAKE_LOG_LAUNCH) {
     Add-Content -LiteralPath $env:CALL_LOG -Value "launched:$([Environment]::CommandLine)"
 }
 New-Item -ItemType Directory -Force -Path $bin | Out-Null
@@ -1371,7 +1368,7 @@ function Invoke-RestMethod {
     [CmdletBinding()]
     param([string] $Uri, [string] $OutFile, [int] $TimeoutSec, [int] $MaximumRedirection)
     Add-Content -LiteralPath $env:CALL_LOG -Value "download:$Uri"
-    if ($Uri -eq "https://raw.githubusercontent.com/junaidrajpoot/gravityroute/v$env:GR_INSTALL_VERSION/pyproject.toml") {
+    if ($Uri -eq "https://raw.githubusercontent.com/junaidrajpoot/orbitdeck/v$env:OD_INSTALL_VERSION/pyproject.toml") {
         if ($env:FAIL_STEP -eq "toolchain-download") { throw "simulated metadata failure" }
         return [IO.File]::ReadAllText((Join-Path $env:FAKE_FIXTURES "pyproject.toml"))
     }
@@ -1381,24 +1378,24 @@ function Get-Process {
     [CmdletBinding()]
     param([string[]] $Name)
 
-    if ([string]::IsNullOrWhiteSpace($env:GR_RUNNING_COMMAND)) {
+    if ([string]::IsNullOrWhiteSpace($env:OD_RUNNING_COMMAND)) {
         return
     }
     if (
-        $env:GR_RUNNING_PHASE -ne "early" -and
-        -not (Test-Path -LiteralPath $env:GR_PROCESS_MARKER)
+        $env:OD_RUNNING_PHASE -ne "early" -and
+        -not (Test-Path -LiteralPath $env:OD_PROCESS_MARKER)
     ) {
         return
     }
     foreach ($requestedName in $Name) {
-        if ($requestedName -eq $env:GR_RUNNING_COMMAND) {
+        if ($requestedName -eq $env:OD_RUNNING_COMMAND) {
             [pscustomobject] @{ Id = 4242; ProcessName = $requestedName }
         }
     }
 }
-$installerSource = [IO.File]::ReadAllText($env:GR_INSTALLER)
-if ($env:GR_INSTALLER_ANSWERS) {
-    $script:InstallerAnswers = (ConvertFrom-Json $env:GR_INSTALLER_ANSWERS).answers
+$installerSource = [IO.File]::ReadAllText($env:OD_INSTALLER)
+if ($env:OD_INSTALLER_ANSWERS) {
+    $script:InstallerAnswers = (ConvertFrom-Json $env:OD_INSTALLER_ANSWERS).answers
     $script:InstallerAnswerIndex = 0
     function Read-Host {
         param([string] $Prompt)
@@ -1428,7 +1425,7 @@ if ($env:GR_INSTALLER_ANSWERS) {
 '@
     )
 }
-if ($env:GR_INSTALLER_SCENARIO) {
+if ($env:OD_INSTALLER_SCENARIO) {
     $tokens = $null
     $parseErrors = $null
     $ast = [System.Management.Automation.Language.Parser]::ParseInput(
@@ -1440,7 +1437,7 @@ if ($env:GR_INSTALLER_SCENARIO) {
     })
     if (-not $definitions.Count) { throw "Installer function definitions missing" }
     $installerSource = $installerSource.Substring(0, $definitions[-1].Extent.EndOffset) +
-        [Environment]::NewLine + [IO.File]::ReadAllText($env:GR_INSTALLER_SCENARIO)
+        [Environment]::NewLine + [IO.File]::ReadAllText($env:OD_INSTALLER_SCENARIO)
 }
 # The child calls a command only the fake defines: if the fake fails to load, nothing is downloaded.
 $vendorDownload = 'irm $(Format-Argument $Url)'
@@ -1474,18 +1471,18 @@ $installer = [scriptblock]::Create($installerSource)
             "APPDATA": str(app_data),
             "CALL_LOG": str(log),
             "FAKE_FIXTURES": str(fixtures),
-            "GR_INSTALL_VERSION": RELEASE_VERSION,
-            "_GR_INSTALLER_RELEASE": RELEASE_VERSION,
+            "OD_INSTALL_VERSION": RELEASE_VERSION,
+            "_OD_INSTALLER_RELEASE": RELEASE_VERSION,
             "FAKE_TOOL_BIN": str(tool_bin),
-            "GR_INSTALLER": str(_repo_root() / "scripts" / "install.ps1"),
-            "GR_PROCESS_MARKER": str(tmp_path / "gr-process-ready"),
-            "GR_RUNNING_COMMAND": "",
-            "GR_RUNNING_PHASE": "early",
+            "OD_INSTALLER": str(_repo_root() / "scripts" / "install.ps1"),
+            "OD_PROCESS_MARKER": str(tmp_path / "od-process-ready"),
+            "OD_RUNNING_COMMAND": "",
+            "OD_RUNNING_PHASE": "early",
             "PROCESSOR_ARCHITECTURE": "AMD64",
             "PROCESSOR_ARCHITEW6432": "",
             "FAIL_STEP": "",
-            "GR_INSTALLER_ANSWERS": "",
-            "GR_INSTALLER_SCENARIO": "",
+            "OD_INSTALLER_ANSWERS": "",
+            "OD_INSTALLER_SCENARIO": "",
         }
     )
     env.pop("XDG_BIN_HOME", None)
@@ -1538,7 +1535,7 @@ if ($LASTEXITCODE -ne 0) { throw 'Child command lookup failed' }
 def test_install_ps1_vendor_installers_load_windows_powershell_modules_under_pwsh(
     powershell_harness: PowerShellHarness,
 ) -> None:
-    # gr-update.cmd starts Windows PowerShell, which inherits pwsh's module path
+    # od-update.cmd starts Windows PowerShell, which inherits pwsh's module path
     # when run from a PowerShell 7 terminal.
     if Path(powershell_harness.powershell).stem.lower() != "powershell":
         pytest.skip("Only Windows PowerShell inherits pwsh module paths")
@@ -1571,20 +1568,20 @@ def test_install_ps1_vendor_installers_load_windows_powershell_modules_under_pws
     assert "uv-install:modules" in powershell_harness.calls()
 
 
-def test_install_ps1_verifies_new_gr_after_custom_tool_discovery(
+def test_install_ps1_verifies_new_od_after_custom_tool_discovery(
     powershell_harness: PowerShellHarness,
 ) -> None:
     powershell_harness.add_uv(UV_MINIMUM)
     powershell_harness.env["UV_TOOL_BIN_DIR"] = str(powershell_harness.tool_bin)
     _write_executable(
-        powershell_harness.bin_dir / "gr-server.cmd", _batch_client("stale-ar")
+        powershell_harness.bin_dir / "od-server.cmd", _batch_client("stale-ar")
     )
 
     result = powershell_harness.run_interactive(["n", "n"])
 
     assert result.returncode == 0, result.stdout + result.stderr
     calls = powershell_harness.calls()
-    assert "gr-server:--version" in calls
+    assert "od-server:--version" in calls
     assert not any(call.startswith("stale-ar:") for call in calls)
 
 
@@ -1605,15 +1602,15 @@ def test_install_ps1_fresh_install_is_verified(
     result = powershell_harness.run()
 
     assert result.returncode == 0, result.stderr
-    assert "GravityRoute is installed and verified." in result.stdout
+    assert "OrbitDeck is installed and verified." in result.stdout
     assert "press Connect on the Antigravity page" in result.stdout
     calls = powershell_harness.calls()
     assert calls.index("uv-install") < calls.index("uv:--version")
     assert any(
         call.startswith(
-            "uv:tool install --refresh-package gravityroute "
+            "uv:tool install --refresh-package orbitdeck "
             f"--python cpython-{PYTHON_VERSION}-windows-x86_64-none "
-            "gravityroute"
+            "orbitdeck"
         )
         for call in calls
     )
@@ -1621,14 +1618,14 @@ def test_install_ps1_fresh_install_is_verified(
     assert calls[-4:-1] == [
         "uv:tool update-shell",
         "uv:tool dir --bin",
-        "gr-server:--version",
+        "od-server:--version",
     ]
     home = Path(powershell_harness.env["USERPROFILE"])
     app_data = Path(powershell_harness.env["APPDATA"])
-    icon = home / ".gravityroute" / "app-icon.ico"
+    icon = home / ".orbitdeck" / "app-icon.ico"
     assert icon.read_text(encoding="utf-8").strip() == "fake icon"
-    assert calls[-1] == f'gr-desktop:--export-icon "{icon}"'
-    desktop_shortcut = home / "Desktop" / "GravityRoute.lnk"
+    assert calls[-1] == f'od-desktop:--export-icon "{icon}"'
+    desktop_shortcut = home / "Desktop" / "OrbitDeck.lnk"
     assert desktop_shortcut.is_file()
     assert (
         _windows_shortcut_icon(
@@ -1639,12 +1636,7 @@ def test_install_ps1_fresh_install_is_verified(
         == f"{icon},0"
     )
     assert (
-        app_data
-        / "Microsoft"
-        / "Windows"
-        / "Start Menu"
-        / "Programs"
-        / "GravityRoute.lnk"
+        app_data / "Microsoft" / "Windows" / "Start Menu" / "Programs" / "OrbitDeck.lnk"
     ).is_file()
 
 
@@ -1656,11 +1648,11 @@ def test_install_ps1_stops_if_windows_icon_export_fails(
 
     assert result.returncode != 0
     assert "Command failed with exit code 56" in result.stderr
-    assert "GravityRoute is installed and verified." in result.stdout
-    assert "start the proxy with: gr-server" in result.stdout
-    assert "Open the GravityRoute desktop shortcut" not in result.stdout
+    assert "OrbitDeck is installed and verified." in result.stdout
+    assert "start the proxy with: od-server" in result.stdout
+    assert "Open the OrbitDeck desktop shortcut" not in result.stdout
     home = Path(powershell_harness.env["USERPROFILE"])
-    assert not (home / "Desktop" / "GravityRoute.lnk").exists()
+    assert not (home / "Desktop" / "OrbitDeck.lnk").exists()
 
 
 def test_install_ps1_preserves_unowned_desktop_shortcut(
@@ -1668,7 +1660,7 @@ def test_install_ps1_preserves_unowned_desktop_shortcut(
 ) -> None:
     powershell_harness.add_uv(UV_MINIMUM)
     desktop_shortcut = (
-        Path(powershell_harness.env["USERPROFILE"]) / "Desktop" / "GravityRoute.lnk"
+        Path(powershell_harness.env["USERPROFILE"]) / "Desktop" / "OrbitDeck.lnk"
     )
     unrelated_target = powershell_harness.root / "unrelated.cmd"
     unrelated_target.write_text("@echo off\n", encoding="utf-8")
@@ -1680,14 +1672,14 @@ def test_install_ps1_preserves_unowned_desktop_shortcut(
     original_shortcut = desktop_shortcut.read_bytes()
 
     result = powershell_harness.run_functions(
-        "Add-KnownBinDirectories\nEnsure-Uv\nInstall-GravityRoute\nConfigure-AndConfirmGravityRoute\nShow-InstallerNextSteps"
+        "Add-KnownBinDirectories\nEnsure-Uv\nInstall-OrbitDeck\nConfigure-AndConfirmOrbitDeck\nShow-InstallerNextSteps"
     )
 
     assert result.returncode == 0, result.stderr
-    assert "not managed by GravityRoute" in result.stdout
+    assert "not managed by OrbitDeck" in result.stdout
     assert desktop_shortcut.read_bytes() == original_shortcut
-    assert "Open the GravityRoute desktop shortcut" not in result.stdout
-    assert "start the proxy with: gr-server" in result.stdout
+    assert "Open the OrbitDeck desktop shortcut" not in result.stdout
+    assert "start the proxy with: od-server" in result.stdout
 
 
 @pytest.mark.parametrize("uv_version", (UV_MINIMUM, f"{UV_MINIMUM}+build.1", UV_NEWER))
@@ -1734,7 +1726,7 @@ def test_install_ps1_runs_uv_installer_with_policy_bypass(
 ) -> None:
     # Astral's installer refuses to run under a Restricted execution policy; only
     # this vendor gets a Bypass so a default Windows client can still upgrade uv.
-    powershell_harness.env["GR_FAKE_LOG_LAUNCH"] = "1"
+    powershell_harness.env["OD_FAKE_LOG_LAUNCH"] = "1"
     powershell_harness.add_uv("0.12.12")
 
     result = powershell_harness.run_functions("Add-KnownBinDirectories\nEnsure-Uv")
@@ -1831,25 +1823,25 @@ def test_install_ps1_replaces_prerelease_uv(
         "uv-download",
         "uv-install",
         "uv-verify",
-        "gr-install",
+        "od-install",
         "path-update",
-        "gr-missing",
-        "gr-verify",
+        "od-missing",
+        "od-verify",
     ],
 )
 def test_install_ps1_stops_without_success_on_each_failure(
     powershell_harness: PowerShellHarness,
     failure: str,
 ) -> None:
-    if failure in {"gr-install", "path-update", "gr-missing", "gr-verify"}:
+    if failure in {"od-install", "path-update", "od-missing", "od-verify"}:
         powershell_harness.add_uv(UV_MINIMUM)
     # Full workflows cover each phase's abort; component cases cover its details.
     if failure in {
         "uv-install",
-        "gr-install",
+        "od-install",
         "path-update",
-        "gr-missing",
-        "gr-verify",
+        "od-missing",
+        "od-verify",
     }:
         result = powershell_harness.run(fail_step=failure)
     else:
@@ -1864,7 +1856,7 @@ def test_install_ps1_stops_without_success_on_each_failure(
         assert "Installer scenario completed." not in result.stdout
 
     assert result.returncode != 0
-    assert "GravityRoute is installed and verified." not in result.stdout
+    assert "OrbitDeck is installed and verified." not in result.stdout
     calls = powershell_harness.calls()
     if failure == "path-update":
         failure_index = calls.index("uv:tool update-shell")
@@ -1874,8 +1866,8 @@ def test_install_ps1_stops_without_success_on_each_failure(
         "uv-download": "uv-install",
         "uv-install": "uv:--version",
         "uv-verify": "uv:tool install",
-        "gr-install": "uv:tool update-shell",
-        "gr-missing": "gr-server:--version",
+        "od-install": "uv:tool update-shell",
+        "od-missing": "od-server:--version",
     }.get(failure)
     if forbidden is not None:
         assert not any(forbidden in call for call in calls)
@@ -1889,7 +1881,7 @@ def test_install_ps1_dry_run_never_executes_commands(
     assert result.returncode == 0, result.stderr
     assert powershell_harness.calls() == []
     assert "Dry run complete. No changes were made." in result.stdout
-    assert "GravityRoute is installed and verified." not in result.stdout
+    assert "OrbitDeck is installed and verified." not in result.stdout
 
 
 def test_install_ps1_rejects_unparseable_existing_uv(
@@ -1903,48 +1895,48 @@ def test_install_ps1_rejects_unparseable_existing_uv(
     assert not any("astral.sh" in call for call in powershell_harness.calls())
 
 
-@pytest.mark.parametrize("command_name", GR_COMMANDS)
-def test_install_ps1_rejects_running_gr_before_mutation(
+@pytest.mark.parametrize("command_name", OD_COMMANDS)
+def test_install_ps1_rejects_running_od_before_mutation(
     powershell_harness: PowerShellHarness,
     command_name: str,
 ) -> None:
-    powershell_harness.env["GR_RUNNING_COMMAND"] = command_name
+    powershell_harness.env["OD_RUNNING_COMMAND"] = command_name
 
     # One full workflow checks placement before mutation; the other names test
     # the same guard's exact process matching without repeating startup.
     result = (
         powershell_harness.run()
-        if command_name == "gr-server"
+        if command_name == "od-server"
         else powershell_harness.run_functions("Assert-NoArProcessesRunning")
     )
 
     assert result.returncode != 0
     assert powershell_harness.calls() == (
-        [f"download:{METADATA_URL}"] if command_name == "gr-server" else []
+        [f"download:{METADATA_URL}"] if command_name == "od-server" else []
     )
     assert f"{command_name} (PID 4242)" in result.stderr
 
 
-def test_install_ps1_rechecks_for_gr_process_before_tool_replacement(
+def test_install_ps1_rechecks_for_od_process_before_tool_replacement(
     powershell_harness: PowerShellHarness,
 ) -> None:
     powershell_harness.add_uv(UV_MINIMUM)
-    powershell_harness.env["GR_RUNNING_COMMAND"] = "gr-server"
-    powershell_harness.env["GR_RUNNING_PHASE"] = "late"
+    powershell_harness.env["OD_RUNNING_COMMAND"] = "od-server"
+    powershell_harness.env["OD_RUNNING_PHASE"] = "late"
 
     result = powershell_harness.run()
 
     assert result.returncode != 0
-    assert "gr-server (PID 4242)" in result.stderr
+    assert "od-server (PID 4242)" in result.stderr
     assert not any(
-        "--refresh-package gravityroute" in call for call in powershell_harness.calls()
+        "--refresh-package orbitdeck" in call for call in powershell_harness.calls()
     )
 
 
 def test_install_ps1_ignores_similarly_named_process(
     powershell_harness: PowerShellHarness,
 ) -> None:
-    powershell_harness.env["GR_RUNNING_COMMAND"] = "gr-server-helper"
+    powershell_harness.env["OD_RUNNING_COMMAND"] = "od-server-helper"
 
     result = powershell_harness.run_functions("Assert-NoArProcessesRunning")
 
@@ -1956,12 +1948,12 @@ def test_installers_use_native_clients_and_single_python_selection() -> None:
     powershell = (_repo_root() / "scripts" / "install.ps1").read_text(encoding="utf-8")
 
     for text in (shell, powershell):
-        for command_name in GR_COMMANDS:
+        for command_name in OD_COMMANDS:
             assert command_name in text
         assert "git+" not in text
         assert "git --version" not in text
         assert (
-            "https://github.com/junaidrajpoot/gravityroute/archive/refs/heads/main.zip"
+            "https://github.com/junaidrajpoot/orbitdeck/archive/refs/heads/main.zip"
             not in text
         )
         assert "--refresh-package" in text
@@ -2091,28 +2083,28 @@ def _assert_installer_recovers_after_verification_failure(
     harness.add_uv(UV_MINIMUM)
     home = Path(harness.env["USERPROFILE" if windows else "HOME"])
 
-    failed = harness.run(fail_step="gr-verify")
+    failed = harness.run(fail_step="od-verify")
 
     assert failed.returncode != 0
-    assert not (home / "Desktop" / "GravityRoute.lnk").exists()
-    assert "GravityRoute is installed and verified." not in failed.stdout
-    assert re.search(r"completed.*GravityRoute package", failed.stdout, re.IGNORECASE)
-    assert re.search(r"failed.*GravityRoute verification", failed.stdout, re.IGNORECASE)
+    assert not (home / "Desktop" / "OrbitDeck.lnk").exists()
+    assert "OrbitDeck is installed and verified." not in failed.stdout
+    assert re.search(r"completed.*OrbitDeck package", failed.stdout, re.IGNORECASE)
+    assert re.search(r"failed.*OrbitDeck verification", failed.stdout, re.IGNORECASE)
     assert "Retry:" in failed.stdout
-    logs = list((home / ".gravityroute" / "logs").glob("install-*.log"))
+    logs = list((home / ".orbitdeck" / "logs").glob("install-*.log"))
     assert len(logs) == 1
     first_log = logs[0].read_text(encoding="utf-8-sig")
-    assert "gr-server" in first_log
-    assert re.search(r"failed.*GravityRoute verification", first_log, re.IGNORECASE)
+    assert "od-server" in first_log
+    assert re.search(r"failed.*OrbitDeck verification", first_log, re.IGNORECASE)
     calls_before_retry = len(harness.calls())
 
     recovered = harness.run()
 
     assert recovered.returncode == 0, recovered.stderr
-    assert "GravityRoute is installed and verified." in recovered.stdout
+    assert "OrbitDeck is installed and verified." in recovered.stdout
     retry_calls = harness.calls()[calls_before_retry:]
-    assert "gr-server:--version" in retry_calls
-    assert len(list((home / ".gravityroute" / "logs").glob("install-*.log"))) == 2
+    assert "od-server:--version" in retry_calls
+    assert len(list((home / ".orbitdeck" / "logs").glob("install-*.log"))) == 2
     assert logs[0].read_text(encoding="utf-8-sig") == first_log
 
 
@@ -2132,11 +2124,11 @@ def test_install_ps1_explains_child_policy_failure_without_doctor(
     powershell_harness: PowerShellHarness,
 ) -> None:
     powershell_harness.add_uv(UV_MINIMUM)
-    fixture = powershell_harness.fixtures / "gr-command.cmd"
+    fixture = powershell_harness.fixtures / "od-command.cmd"
     fixture.write_text(
         "@echo off\n"
         'echo %~n0:%*>>"%CALL_LOG%"\n'
-        'if "%~n0"=="gr-server" (\n'
+        'if "%~n0"=="od-server" (\n'
         "    echo error: uv trampoline failed to spawn Python child process 1>&2\n"
         "    echo Caused by: uncategorized error ^(os error 4551^) 1>&2\n"
         "    exit /b 1\n"
@@ -2152,9 +2144,9 @@ def test_install_ps1_explains_child_policy_failure_without_doctor(
     assert "Get-WinEvent" in output
     assert "CodeIntegrity/Operational" in output
     assert "3077" in output
-    assert not any(call.startswith("gr-doctor:") for call in powershell_harness.calls())
+    assert not any(call.startswith("od-doctor:") for call in powershell_harness.calls())
     home = Path(powershell_harness.env["USERPROFILE"])
-    logs = list((home / ".gravityroute" / "logs").glob("install-*.log"))
+    logs = list((home / ".orbitdeck" / "logs").glob("install-*.log"))
     assert len(logs) == 1
     assert "os error 4551" in logs[0].read_text(encoding="utf-8-sig")
 
@@ -2164,16 +2156,16 @@ def test_install_ps1_log_failure_preserves_installation_failure(
 ) -> None:
     powershell_harness.add_uv(UV_MINIMUM)
     home = Path(powershell_harness.env["USERPROFILE"])
-    (home / ".gravityroute").mkdir()
-    (home / ".gravityroute" / "logs").write_text("not a directory", encoding="utf-8")
+    (home / ".orbitdeck").mkdir()
+    (home / ".orbitdeck" / "logs").write_text("not a directory", encoding="utf-8")
 
-    result = powershell_harness.run(fail_step="gr-install")
+    result = powershell_harness.run(fail_step="od-install")
 
     assert result.returncode != 0
     output = result.stdout + result.stderr
     assert "53" in output
-    assert re.search(r"failed.*GravityRoute package", output, re.IGNORECASE)
-    assert (home / ".gravityroute" / "logs").read_text(
+    assert re.search(r"failed.*OrbitDeck package", output, re.IGNORECASE)
+    assert (home / ".orbitdeck" / "logs").read_text(
         encoding="utf-8"
     ) == "not a directory"
 
@@ -2202,15 +2194,13 @@ def test_install_sh_log_failure_preserves_installation_failure(
 ) -> None:
     posix_harness.add_uv(UV_MINIMUM)
     home = Path(posix_harness.env["HOME"])
-    (home / ".gravityroute").mkdir()
-    (home / ".gravityroute/logs").write_text("not a directory", encoding="utf-8")
-    result = posix_harness.run(fail_step="gr-install")
+    (home / ".orbitdeck").mkdir()
+    (home / ".orbitdeck/logs").write_text("not a directory", encoding="utf-8")
+    result = posix_harness.run(fail_step="od-install")
     assert result.returncode != 0
     assert "33" in result.stdout + result.stderr
-    assert re.search(r"failed.*GravityRoute package", result.stdout, re.IGNORECASE)
-    assert (home / ".gravityroute/logs").read_text(
-        encoding="utf-8"
-    ) == "not a directory"
+    assert re.search(r"failed.*OrbitDeck package", result.stdout, re.IGNORECASE)
+    assert (home / ".orbitdeck/logs").read_text(encoding="utf-8") == "not a directory"
 
 
 def test_install_ps1_retry_command_preserves_literal_path(
@@ -2261,15 +2251,15 @@ def test_install_ps1_preview_creates_no_log_or_probe(
     powershell_harness: PowerShellHarness,
     option: str,
 ) -> None:
-    powershell_harness.env.pop("GR_INSTALL_VERSION")
+    powershell_harness.env.pop("OD_INSTALL_VERSION")
     result = powershell_harness.run(option)
     assert result.returncode == 0, result.stderr
     assert powershell_harness.calls() == []
     assert not (
-        Path(powershell_harness.env["USERPROFILE"]) / ".gravityroute/logs"
+        Path(powershell_harness.env["USERPROFILE"]) / ".orbitdeck/logs"
     ).exists()
     if option == "-DryRun":
-        assert "releases/download/v<selected-release>/gravityroute-" in result.stdout
+        assert "releases/download/v<selected-release>/orbitdeck-" in result.stdout
 
 
 @pytest.mark.parametrize("option", ["--help", "--dry-run"])
@@ -2277,29 +2267,29 @@ def test_install_sh_preview_creates_no_log_or_probe(
     posix_harness: PosixHarness,
     option: str,
 ) -> None:
-    posix_harness.env.pop("GR_INSTALL_VERSION")
+    posix_harness.env.pop("OD_INSTALL_VERSION")
     result = posix_harness.run(option)
     assert result.returncode == 0, result.stderr
     assert posix_harness.calls() == []
-    assert not (Path(posix_harness.env["HOME"]) / ".gravityroute/logs").exists()
+    assert not (Path(posix_harness.env["HOME"]) / ".orbitdeck/logs").exists()
     if option == "--dry-run":
-        assert "releases/download/v<selected-release>/gravityroute-" in result.stdout
+        assert "releases/download/v<selected-release>/orbitdeck-" in result.stdout
 
 
 def test_install_sh_piped_failure_retries_downloaded_installer(
     posix_harness: PosixHarness,
 ) -> None:
     posix_harness.add_uv(UV_MINIMUM)
-    result = posix_harness.run_interactive("n\n", fail_step="gr-install")
+    result = posix_harness.run_interactive("n\n", fail_step="od-install")
     assert result.returncode != 0
     retry = next(
         line for line in result.stdout.splitlines() if line.startswith("Retry:")
     )
     assert (
-        f"https://raw.githubusercontent.com/junaidrajpoot/gravityroute/v{RELEASE_VERSION}/scripts/install.sh"
+        f"https://raw.githubusercontent.com/junaidrajpoot/orbitdeck/v{RELEASE_VERSION}/scripts/install.sh"
         in retry
     )
-    assert f"| GR_INSTALL_VERSION='{RELEASE_VERSION}' sh -s --" in retry
+    assert f"| OD_INSTALL_VERSION='{RELEASE_VERSION}' sh -s --" in retry
 
 
 def _assert_installer_shows_selected_plan_and_next_steps(
@@ -2316,7 +2306,7 @@ def _assert_installer_shows_selected_plan_and_next_steps(
     assert result.returncode == 0, result.stdout + result.stderr
     assert "Installation plan:" in result.stdout
     plan = result.stdout.split("Installation plan:", 1)[1].split("Press Ctrl+C", 1)[0]
-    assert "Install or update GravityRoute." in plan
+    assert "Install or update OrbitDeck." in plan
     assert "Claude" not in plan
     stages = [
         match.groups() for match in re.finditer(r"\[(\d+)/(\d+)\]", result.stdout)

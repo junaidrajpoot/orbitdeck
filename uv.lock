@@ -1430,7 +1430,7 @@ wheels = [
 ]
 
 [[package]]
-name = "gravityroute"
+name = "orbitdeck"
 source = { editable = "." }
 dependencies = [
     { name = "aiohttp" },

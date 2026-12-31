@@ -3,8 +3,8 @@ from collections.abc import Mapping, Sequence
 
 import pytest
 
-import gravityroute.core.openai_responses.tokens as responses_tokens
-from gravityroute.core.openai_responses import (
+import orbitdeck.core.openai_responses.tokens as responses_tokens
+from orbitdeck.core.openai_responses import (
     OpenAIResponsesRequest,
     estimate_responses_input_tokens,
 )

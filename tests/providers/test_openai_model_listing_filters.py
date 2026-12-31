@@ -2,9 +2,9 @@
 
 import pytest
 
-from gravityroute.application.model_metadata import ProviderModelInfo
-from gravityroute.core.model_capabilities import ModelInputModality
-from gravityroute.providers.model_listing import (
+from orbitdeck.application.model_metadata import ProviderModelInfo
+from orbitdeck.core.model_capabilities import ModelInputModality
+from orbitdeck.providers.model_listing import (
     ModelListResponseError,
     RequiredPathValues,
     extract_openai_model_infos,

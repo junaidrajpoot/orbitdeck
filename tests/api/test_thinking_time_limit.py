@@ -8,14 +8,14 @@ import asyncio
 from collections.abc import AsyncIterator
 from typing import override
 
-from gravityroute.application.ports import ProviderCall
-from gravityroute.config.model_refs import ModelFallback
-from gravityroute.config.settings import Settings
-from gravityroute.core.anthropic import MessagesRequest
-from gravityroute.core.anthropic.sse import parse_sse_text
-from gravityroute.core.anthropic.streaming import format_sse_event
-from gravityroute.core.stream_output import StreamOutput
-from gravityroute.core.stream_recovery import ContinuationSeed
+from orbitdeck.application.ports import ProviderCall
+from orbitdeck.config.model_refs import ModelFallback
+from orbitdeck.config.settings import Settings
+from orbitdeck.core.anthropic import MessagesRequest
+from orbitdeck.core.anthropic.sse import parse_sse_text
+from orbitdeck.core.anthropic.streaming import format_sse_event
+from orbitdeck.core.stream_output import StreamOutput
+from orbitdeck.core.stream_recovery import ContinuationSeed
 from tests.api.model_fallback_support import (
     ControlledFallbackProvider,
     fallback_client,

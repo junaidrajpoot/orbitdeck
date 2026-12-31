@@ -4,7 +4,7 @@ import json
 
 import pytest
 
-from gravityroute.config.provider_catalog import PROVIDER_CATALOG
+from orbitdeck.config.provider_catalog import PROVIDER_CATALOG
 from smoke.lib.config import redacted
 
 

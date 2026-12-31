@@ -1,6 +1,6 @@
 import pytest
 
-from gravityroute.config.loader import compose_settings_snapshot
+from orbitdeck.config.loader import compose_settings_snapshot
 
 
 @pytest.mark.parametrize(

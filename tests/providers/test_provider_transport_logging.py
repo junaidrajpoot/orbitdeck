@@ -7,8 +7,8 @@ import httpx2
 import openai
 import pytest
 
-from gravityroute.core.failures import ExecutionFailure
-from gravityroute.providers.nvidia_nim import NvidiaNimProvider
+from orbitdeck.core.failures import ExecutionFailure
+from orbitdeck.providers.nvidia_nim import NvidiaNimProvider
 from tests.provider_calls import provider_call
 from tests.providers.request_factory import make_messages_request
 from tests.providers.support import (

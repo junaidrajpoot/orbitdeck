@@ -9,16 +9,16 @@ param(
 Set-StrictMode -Version Latest
 $ErrorActionPreference = "Stop"
 
-$PackageName = "gravityroute"
-$ArHomeDirname = ".gravityroute"
+$PackageName = "orbitdeck"
+$ArHomeDirname = ".orbitdeck"
 $ArCommands = @(
     # Every entry point, so installations are fully stopped and removed.
-    "gr-desktop",
-    "gr-server",
-    "gr-agy",
-    "gr-doctor",
-    "gr-update",
-    "gravityroute"
+    "od-desktop",
+    "od-server",
+    "od-agy",
+    "od-doctor",
+    "od-update",
+    "orbitdeck"
 )
 $script:UvPath = ""
 $script:UvToolBin = ""
@@ -27,7 +27,7 @@ function Show-Usage {
     @"
 Usage: uninstall.ps1 [options]
 
-Removes the GravityRoute uv tool and deletes ~/.gravityroute/ after removal is verified.
+Removes the OrbitDeck uv tool and deletes ~/.orbitdeck/ after removal is verified.
 Does not remove uv, Antigravity, the uv-managed Python runtime, or shared PATH entries.
 
 Options:
@@ -131,7 +131,7 @@ function Assert-NoArProcessesRunning {
         }
     }
     if ($running.Count -gt 0) {
-        throw "GravityRoute is still running ($($running -join ', ')). Stop those processes, then rerun uninstall."
+        throw "OrbitDeck is still running ($($running -join ', ')). Stop those processes, then rerun uninstall."
     }
 }
 
@@ -145,7 +145,7 @@ function Initialize-UvContext {
 
     $uvCommand = Get-ApplicationCommand "uv"
     if (-not $uvCommand) {
-        throw "uv is required to remove the GravityRoute tool. Install uv, then rerun this uninstaller; ~/.gravityroute was not deleted."
+        throw "uv is required to remove the OrbitDeck tool. Install uv, then rerun this uninstaller; ~/.orbitdeck was not deleted."
     }
     $script:UvPath = $uvCommand.Source
 
@@ -156,15 +156,15 @@ function Initialize-UvContext {
         if (-not [string]::IsNullOrWhiteSpace($result.Output)) {
             [Console]::Error.WriteLine($result.Output)
         }
-        throw "Could not determine the uv tool bin directory (exit code $($result.ExitCode)); ~/.gravityroute was not deleted."
+        throw "Could not determine the uv tool bin directory (exit code $($result.ExitCode)); ~/.orbitdeck was not deleted."
     }
     $script:UvToolBin = $result.Output.Trim()
     if ([string]::IsNullOrWhiteSpace($script:UvToolBin)) {
-        throw "uv returned an empty tool bin directory; ~/.gravityroute was not deleted."
+        throw "uv returned an empty tool bin directory; ~/.orbitdeck was not deleted."
     }
 }
 
-function Uninstall-GravityRoute {
+function Uninstall-OrbitDeck {
     Write-Host "+ uv tool uninstall $PackageName"
     if ($DryRun) {
         return
@@ -182,13 +182,13 @@ function Uninstall-GravityRoute {
         return
     }
     if (Test-MissingUvToolError -Output $result.Output) {
-        Write-Host "GravityRoute uv tool is already absent; verifying its entry points."
+        Write-Host "OrbitDeck uv tool is already absent; verifying its entry points."
         return
     }
     if (-not [string]::IsNullOrWhiteSpace($result.Output)) {
         [Console]::Error.WriteLine($result.Output)
     }
-    throw "uv tool uninstall $PackageName failed with exit code $($result.ExitCode); ~/.gravityroute was not deleted."
+    throw "uv tool uninstall $PackageName failed with exit code $($result.ExitCode); ~/.orbitdeck was not deleted."
 }
 
 function Disconnect-ArIntegrations {
@@ -196,19 +196,19 @@ function Disconnect-ArIntegrations {
         return
     }
     if ($DryRun) {
-        Write-Host "+ gr-doctor --disconnect-integrations"
+        Write-Host "+ od-doctor --disconnect-integrations"
         return
     }
     $doctorPath = $null
     foreach ($extension in @(".exe", ".cmd", ".bat", "")) {
-        $candidate = Join-Path $script:UvToolBin "gr-doctor$extension"
+        $candidate = Join-Path $script:UvToolBin "od-doctor$extension"
         if (Test-Path -LiteralPath $candidate -PathType Leaf) {
             $doctorPath = $candidate
             break
         }
     }
     if (-not $doctorPath) {
-        throw "GravityRoute's integration cleanup command is unavailable. Update GravityRoute first, or disconnect editor/app integrations manually and rerun with -KeepIntegrations. GravityRoute data was not deleted."
+        throw "OrbitDeck's integration cleanup command is unavailable. Update OrbitDeck first, or disconnect editor/app integrations manually and rerun with -KeepIntegrations. OrbitDeck data was not deleted."
     }
     Write-Host "+ $(Format-Command -FilePath $doctorPath -Arguments @('--disconnect-integrations'))"
     $result = Invoke-NativeResult -FilePath $doctorPath -Arguments @("--disconnect-integrations")
@@ -216,13 +216,13 @@ function Disconnect-ArIntegrations {
         Write-Host $result.Output
     }
     if ($result.ExitCode -ne 0) {
-        throw "Editor/app integration cleanup failed. Correct the reported problem and retry. For older GravityRoute versions, update first or disconnect manually and rerun with -KeepIntegrations. GravityRoute and its data were not deleted."
+        throw "Editor/app integration cleanup failed. Correct the reported problem and retry. For older OrbitDeck versions, update first or disconnect manually and rerun with -KeepIntegrations. OrbitDeck and its data were not deleted."
     }
 }
 
 function Confirm-ArCommandsRemoved {
     if ($DryRun) {
-        Write-Host "+ verify all GravityRoute entry points are absent from the uv tool bin directory"
+        Write-Host "+ verify all OrbitDeck entry points are absent from the uv tool bin directory"
         return
     }
 
@@ -237,7 +237,7 @@ function Confirm-ArCommandsRemoved {
         }
     }
     if ($remaining.Count -gt 0) {
-        throw "GravityRoute entry points remain after uv uninstall: $($remaining -join ', '); ~/.gravityroute was not deleted."
+        throw "OrbitDeck entry points remain after uv uninstall: $($remaining -join ', '); ~/.orbitdeck was not deleted."
     }
 }
 
@@ -266,7 +266,7 @@ function Test-ArDesktopShortcutTarget {
     param([string] $TargetPath)
 
     foreach ($extension in @("", ".exe", ".cmd", ".bat", ".ps1")) {
-        $expectedTarget = Join-Path $script:UvToolBin "gr-desktop$extension"
+        $expectedTarget = Join-Path $script:UvToolBin "od-desktop$extension"
         if (Test-EquivalentPath -Left $TargetPath -Right $expectedTarget) {
             return $true
         }
@@ -276,8 +276,8 @@ function Test-ArDesktopShortcutTarget {
 
 function Remove-ArDesktopShortcuts {
     $shortcutPaths = @(
-        (Join-Path $env:USERPROFILE "Desktop\GravityRoute.lnk"),
-        (Join-Path $env:APPDATA "Microsoft\Windows\Start Menu\Programs\GravityRoute.lnk")
+        (Join-Path $env:USERPROFILE "Desktop\OrbitDeck.lnk"),
+        (Join-Path $env:APPDATA "Microsoft\Windows\Start Menu\Programs\OrbitDeck.lnk")
     )
     $shell = New-Object -ComObject WScript.Shell
     foreach ($shortcutPath in $shortcutPaths) {
@@ -292,7 +292,7 @@ function Remove-ArDesktopShortcuts {
             $isArShortcut = $false
         }
         if (-not $isArShortcut) {
-            Write-Host "A shortcut not managed by GravityRoute exists at $shortcutPath; leaving it unchanged."
+            Write-Host "A shortcut not managed by OrbitDeck exists at $shortcutPath; leaving it unchanged."
             continue
         }
         Write-Host "+ Remove-Item -LiteralPath $(Format-Argument $shortcutPath) -Force"
@@ -305,7 +305,7 @@ function Remove-ArDesktopShortcuts {
 function Purge-ArHome {
     $arHome = Join-Path $env:USERPROFILE $ArHomeDirname
     if (-not (Test-Path -LiteralPath $arHome)) {
-        Write-Host "No GravityRoute config directory at $arHome; skipping purge."
+        Write-Host "No OrbitDeck config directory at $arHome; skipping purge."
         return
     }
 
@@ -323,7 +323,7 @@ function Purge-ArHome {
 
     Remove-Item -LiteralPath $arHome -Recurse -Force
     if (Test-Path -LiteralPath $arHome) {
-        throw "GravityRoute config directory still exists after deletion: $arHome"
+        throw "OrbitDeck config directory still exists after deletion: $arHome"
     }
 }
 
@@ -336,28 +336,28 @@ if ($RemainingArgs.Count -gt 0) {
     throw "Unknown option: $($RemainingArgs -join ' ')"
 }
 if ([string]::IsNullOrWhiteSpace($env:USERPROFILE)) {
-    throw "USERPROFILE is not set; cannot locate GravityRoute data."
+    throw "USERPROFILE is not set; cannot locate OrbitDeck data."
 }
 
-Write-Step "Checking for running GravityRoute processes"
+Write-Step "Checking for running OrbitDeck processes"
 Assert-NoArProcessesRunning
 
-Write-Step "Locating the uv-managed GravityRoute installation"
+Write-Step "Locating the uv-managed OrbitDeck installation"
 Initialize-UvContext
 
-Write-Step "Disconnecting GravityRoute editor/app integrations"
+Write-Step "Disconnecting OrbitDeck editor/app integrations"
 Disconnect-ArIntegrations
 
-Write-Step "Removing the GravityRoute uv tool"
-Uninstall-GravityRoute
+Write-Step "Removing the OrbitDeck uv tool"
+Uninstall-OrbitDeck
 
-Write-Step "Verifying GravityRoute entry points were removed"
+Write-Step "Verifying OrbitDeck entry points were removed"
 Confirm-ArCommandsRemoved
 
-Write-Step "Removing GravityRoute desktop shortcuts"
+Write-Step "Removing OrbitDeck desktop shortcuts"
 Remove-ArDesktopShortcuts
 
-Write-Step "Purging GravityRoute config and data from ~/.gravityroute"
+Write-Step "Purging OrbitDeck config and data from ~/.orbitdeck"
 Purge-ArHome
 
 Write-Host ""
@@ -365,6 +365,6 @@ if ($DryRun) {
     Write-Host "Dry run complete. No changes were made."
 }
 else {
-    Write-Host "GravityRoute has been removed and verified."
+    Write-Host "OrbitDeck has been removed and verified."
     Write-Host "uv, Antigravity, the uv-managed Python runtime, and shared PATH entries were left installed."
 }

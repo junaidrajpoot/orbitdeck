@@ -4,14 +4,14 @@ from typing import Literal
 
 import pytest
 
-from gravityroute.core.anthropic.models import ThinkingConfig
-from gravityroute.core.anthropic.native import NativeMessagesError
-from gravityroute.core.reasoning import (
+from orbitdeck.core.anthropic.models import ThinkingConfig
+from orbitdeck.core.anthropic.native import NativeMessagesError
+from orbitdeck.core.reasoning import (
     ReasoningControl,
     ReasoningEffort,
     ReasoningPolicy,
 )
-from gravityroute.providers.anthropic_messages.request_policy import (
+from orbitdeck.providers.anthropic_messages.request_policy import (
     MessagesModelCapabilities,
     resolve_messages_options,
 )

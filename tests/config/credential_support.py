@@ -1,6 +1,6 @@
 """Build masked credential edits for existing configuration test fixtures."""
 
-from gravityroute.core.json_types import JsonObject, JsonValue
+from orbitdeck.core.json_types import JsonObject, JsonValue
 from tests.wire_payload import object_array, object_payload
 
 

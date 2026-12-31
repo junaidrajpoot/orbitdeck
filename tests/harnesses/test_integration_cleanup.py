@@ -4,9 +4,9 @@ import json
 
 import pytest
 
-from gravityroute.config.paths import antigravity_connection_path
-from gravityroute.harnesses import antigravity_integration as antigravity
-from gravityroute.harnesses.integration_cleanup import (
+from orbitdeck.config.paths import antigravity_connection_path
+from orbitdeck.harnesses import antigravity_integration as antigravity
+from orbitdeck.harnesses.integration_cleanup import (
     IntegrationCleanupError,
     disconnect_integrations,
 )

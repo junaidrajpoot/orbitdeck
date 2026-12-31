@@ -10,7 +10,7 @@ from pathlib import Path
 
 import pytest
 
-from gravityroute.harnesses import antigravity_app
+from orbitdeck.harnesses import antigravity_app
 
 # The shared fixtures hide open apps from every other test.
 _REAL_RUNNING_APPS = antigravity_app.running_apps

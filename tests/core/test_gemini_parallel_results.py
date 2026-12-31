@@ -5,17 +5,17 @@ from typing import Any, cast
 
 import pytest
 
-from gravityroute.core.anthropic.models import MessagesRequest
-from gravityroute.core.gemini.errors import GeminiConversionError
-from gravityroute.core.gemini.native_request import messages_to_gemini
-from gravityroute.core.history_replay import (
+from orbitdeck.core.anthropic.models import MessagesRequest
+from orbitdeck.core.gemini.errors import GeminiConversionError
+from orbitdeck.core.gemini.native_request import messages_to_gemini
+from orbitdeck.core.history_replay import (
     HistoryMode,
     ReplayOrigin,
     ReplayRecord,
     encode_replay,
     prepare_history,
 )
-from gravityroute.core.json_types import JsonObject
+from orbitdeck.core.json_types import JsonObject
 from tests.wire_payload import object_array, object_payload
 
 ORIGIN = ReplayOrigin(

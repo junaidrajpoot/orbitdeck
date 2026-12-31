@@ -13,28 +13,28 @@ from openai import AsyncOpenAI, AsyncStream
 from openai.types.chat import ChatCompletionChunk
 from starlette.responses import StreamingResponse
 
-from gravityroute.api.response_streams import (
+from orbitdeck.api.response_streams import (
     anthropic_sse_streaming_response,
     openai_responses_sse_streaming_response,
 )
-from gravityroute.core.async_iterators import AsyncCloseable
-from gravityroute.core.chat_completions.response import chat_failure
-from gravityroute.core.failures import ExecutionFailure
-from gravityroute.core.json_types import JsonObject
-from gravityroute.core.openai_responses import OpenAIResponsesRequest
-from gravityroute.core.reasoning import DEFAULT_REASONING_POLICY
-from gravityroute.core.stream_output import StreamOutput
-from gravityroute.providers.admission import (
+from orbitdeck.core.async_iterators import AsyncCloseable
+from orbitdeck.core.chat_completions.response import chat_failure
+from orbitdeck.core.failures import ExecutionFailure
+from orbitdeck.core.json_types import JsonObject
+from orbitdeck.core.openai_responses import OpenAIResponsesRequest
+from orbitdeck.core.reasoning import DEFAULT_REASONING_POLICY
+from orbitdeck.core.stream_output import StreamOutput
+from orbitdeck.providers.admission import (
     ProviderAdmissionController,
     ProviderOperationKind,
 )
-from gravityroute.providers.mistral import MistralProvider
-from gravityroute.providers.mistral.reasoning import normalize_mistral_stream
-from gravityroute.providers.nvidia_nim import NvidiaNimProvider
-from gravityroute.providers.openai_chat.provider import OpenAIChatProvider
-from gravityroute.providers.openai_responses import OpenAIResponsesTransport
-from gravityroute.providers.openai_stream import OpenAIStreamAdapter
-from gravityroute.providers.recovery_errors import RetryableProviderProtocolError
+from orbitdeck.providers.mistral import MistralProvider
+from orbitdeck.providers.mistral.reasoning import normalize_mistral_stream
+from orbitdeck.providers.nvidia_nim import NvidiaNimProvider
+from orbitdeck.providers.openai_chat.provider import OpenAIChatProvider
+from orbitdeck.providers.openai_responses import OpenAIResponsesTransport
+from orbitdeck.providers.openai_stream import OpenAIStreamAdapter
+from orbitdeck.providers.recovery_errors import RetryableProviderProtocolError
 from tests.api.test_response_streams import _json_error, _serve
 from tests.provider_calls import provider_call
 from tests.providers.request_factory import make_messages_request
@@ -248,7 +248,7 @@ async def _harness(
                 endpoint, "create", side_effect=retaining_streams(endpoint.create)
             ),
             patch(
-                "gravityroute.providers.openai_chat.provider.create_chat_client",
+                "orbitdeck.providers.openai_chat.provider.create_chat_client",
                 return_value=client,
             ),
         ):
@@ -493,10 +493,10 @@ async def test_mistral_cleanup_preserves_normalization_error() -> None:
     try:
         with (
             patch(
-                "gravityroute.providers.mistral.reasoning.normalize_mistral_chunk",
+                "orbitdeck.providers.mistral.reasoning.normalize_mistral_chunk",
                 side_effect=original,
             ),
-            patch("gravityroute.providers.http.trace_event") as trace,
+            patch("orbitdeck.providers.http.trace_event") as trace,
             pytest.raises(ValueError) as caught,
         ):
             await anext(stream)

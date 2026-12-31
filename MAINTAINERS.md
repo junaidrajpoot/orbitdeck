@@ -1,6 +1,6 @@
 # Maintainers
 
-These people maintain GravityRoute.
+These people maintain OrbitDeck.
 
 | Name | GitHub | Role | Areas of responsibility |
 |---|---|---|---|

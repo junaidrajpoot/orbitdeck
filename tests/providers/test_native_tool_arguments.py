@@ -4,13 +4,13 @@ import json
 
 import pytest
 
-from gravityroute.core.anthropic.sse import parse_sse_text
-from gravityroute.core.anthropic.sse_aggregation import (
+from orbitdeck.core.anthropic.sse import parse_sse_text
+from orbitdeck.core.anthropic.sse_aggregation import (
     aggregate_anthropic_sse_to_message,
 )
-from gravityroute.core.failures import ExecutionFailure, FailureKind
-from gravityroute.core.json_types import JsonObject
-from gravityroute.core.openai_responses.streaming.event_builders import (
+from orbitdeck.core.failures import ExecutionFailure, FailureKind
+from orbitdeck.core.json_types import JsonObject
+from orbitdeck.core.openai_responses.streaming.event_builders import (
     ResponseEventBuilder,
 )
 from tests.providers.test_history_transports import _events_for, _harness

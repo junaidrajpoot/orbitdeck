@@ -6,13 +6,13 @@ from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
 
-from gravityroute.application.errors import ApplicationUnavailableError
-from gravityroute.config.loader import ManagedConfigSnapshot, ManagedConfigStore
-from gravityroute.core.json_types import JsonObject
-from gravityroute.harnesses import antigravity_integration
-from gravityroute.runtime.application import ApplicationRuntime
-from gravityroute.runtime.configuration import ConfigurationService
-from gravityroute.runtime.provider_manager import ProviderRuntimeManager
+from orbitdeck.application.errors import ApplicationUnavailableError
+from orbitdeck.config.loader import ManagedConfigSnapshot, ManagedConfigStore
+from orbitdeck.core.json_types import JsonObject
+from orbitdeck.harnesses import antigravity_integration
+from orbitdeck.runtime.application import ApplicationRuntime
+from orbitdeck.runtime.configuration import ConfigurationService
+from orbitdeck.runtime.provider_manager import ProviderRuntimeManager
 from tests.runtime.test_application_runtime import TrackingFactory, _prepared, _settings
 
 
@@ -47,7 +47,7 @@ async def test_integration_write_finishes_before_configuration_publication(
 
     monkeypatch.setattr(antigravity_integration, "connect", held)
     monkeypatch.setattr(
-        "gravityroute.runtime.application.check_credentials",
+        "orbitdeck.runtime.application.check_credentials",
         AsyncMock(return_value=()),
     )
     writer = asyncio.create_task(runtime.integrations.connect_antigravity())
@@ -95,7 +95,7 @@ async def test_credential_validation_does_not_block_integrations(
         await release.wait()
         return ()
 
-    monkeypatch.setattr("gravityroute.runtime.application.check_credentials", check)
+    monkeypatch.setattr("orbitdeck.runtime.application.check_credentials", check)
     apply = asyncio.create_task(runtime.apply_admin_config({}))
     try:
         await asyncio.wait_for(entered.wait(), 1)
@@ -137,7 +137,7 @@ async def test_awaitable_restart_callback_is_not_executed_under_apply_lock(
         restart_callback=callback,
     )
     with patch(
-        "gravityroute.runtime.application.check_credentials",
+        "orbitdeck.runtime.application.check_credentials",
         AsyncMock(return_value=()),
     ):
         apply = asyncio.create_task(runtime.apply_admin_config({"PORT": "9090"}))
@@ -188,7 +188,7 @@ async def test_cancelled_commit_settles_before_shutdown(
         manager, configuration=configuration, restart_callback=restart
     )
     with patch(
-        "gravityroute.runtime.application.check_credentials",
+        "orbitdeck.runtime.application.check_credentials",
         AsyncMock(return_value=()),
     ):
         apply = asyncio.create_task(runtime.apply_admin_config({}))
@@ -256,7 +256,7 @@ async def test_cancellation_at_finalization_handoff_prevents_persistence(
         return ()
 
     with (
-        patch("gravityroute.runtime.application.check_credentials", check_credentials),
+        patch("orbitdeck.runtime.application.check_credentials", check_credentials),
         patch.object(manager, "_start_pass"),
         patch.object(store, "commit", wraps=store.commit) as commit,
     ):
@@ -293,7 +293,7 @@ async def test_cancellation_waiting_for_replacement_does_not_persist(
     )
     runtime = ApplicationRuntime(manager, configuration=configuration)
     with patch(
-        "gravityroute.runtime.application.check_credentials",
+        "orbitdeck.runtime.application.check_credentials",
         AsyncMock(return_value=()),
     ):
         async with manager._replace_lock:

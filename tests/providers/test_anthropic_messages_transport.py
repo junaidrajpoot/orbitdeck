@@ -8,29 +8,29 @@ from typing import override
 import httpx
 import pytest
 
-from gravityroute.application.errors import InvalidRequestError
-from gravityroute.application.model_metadata import ProviderModelInfo
-from gravityroute.application.response_collection import collect_response
-from gravityroute.core.anthropic.models import MessagesRequest
-from gravityroute.core.anthropic.sse import parse_sse_text
-from gravityroute.core.failures import ExecutionFailure, FailureKind
-from gravityroute.core.json_types import JsonObject
-from gravityroute.core.openai_responses import OpenAIResponsesRequest
-from gravityroute.core.reasoning import ReasoningPolicy
-from gravityroute.core.stream_delivery import current_stream_delivery
-from gravityroute.core.stream_output import StreamOutput
-from gravityroute.providers.admission import (
+from orbitdeck.application.errors import InvalidRequestError
+from orbitdeck.application.model_metadata import ProviderModelInfo
+from orbitdeck.application.response_collection import collect_response
+from orbitdeck.core.anthropic.models import MessagesRequest
+from orbitdeck.core.anthropic.sse import parse_sse_text
+from orbitdeck.core.failures import ExecutionFailure, FailureKind
+from orbitdeck.core.json_types import JsonObject
+from orbitdeck.core.openai_responses import OpenAIResponsesRequest
+from orbitdeck.core.reasoning import ReasoningPolicy
+from orbitdeck.core.stream_delivery import current_stream_delivery
+from orbitdeck.core.stream_output import StreamOutput
+from orbitdeck.providers.admission import (
     ProviderAdmission,
     ProviderAdmissionController,
 )
-from gravityroute.providers.anthropic_messages.request_policy import (
+from orbitdeck.providers.anthropic_messages.request_policy import (
     MessagesModelCapabilities,
 )
-from gravityroute.providers.anthropic_messages.transport import (
+from orbitdeck.providers.anthropic_messages.transport import (
     AnthropicMessagesTransport,
 )
-from gravityroute.providers.endpoint_types import HttpEndpoint
-from gravityroute.providers.http import maybe_await_aclose
+from orbitdeck.providers.endpoint_types import HttpEndpoint
+from orbitdeck.providers.http import maybe_await_aclose
 from tests.provider_calls import provider_call
 from tests.providers.support import immediate_admission
 from tests.wire_payload import decode_object, int_payload, object_array, object_payload

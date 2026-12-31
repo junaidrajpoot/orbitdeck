@@ -13,28 +13,28 @@ import httpx2
 import pytest
 from openai import AsyncOpenAI
 
-from gravityroute.application.errors import InvalidRequestError
-from gravityroute.application.execution import ProviderExecutor
-from gravityroute.application.routing import ProviderModelTarget
-from gravityroute.config.provider_catalog import LMSTUDIO_DEFAULT_BASE
-from gravityroute.core.anthropic.models import MessagesRequest
-from gravityroute.core.async_iterators import AsyncCloseable
-from gravityroute.core.failures import ExecutionFailure, FailureKind
-from gravityroute.core.gemini import GeminiRequest
-from gravityroute.core.json_types import JsonObject, JsonValue
-from gravityroute.core.openai_responses import (
+from orbitdeck.application.errors import InvalidRequestError
+from orbitdeck.application.execution import ProviderExecutor
+from orbitdeck.application.routing import ProviderModelTarget
+from orbitdeck.config.provider_catalog import LMSTUDIO_DEFAULT_BASE
+from orbitdeck.core.anthropic.models import MessagesRequest
+from orbitdeck.core.async_iterators import AsyncCloseable
+from orbitdeck.core.failures import ExecutionFailure, FailureKind
+from orbitdeck.core.gemini import GeminiRequest
+from orbitdeck.core.json_types import JsonObject, JsonValue
+from orbitdeck.core.openai_responses import (
     OpenAIResponsesRequest,
 )
-from gravityroute.core.reasoning import (
+from orbitdeck.core.reasoning import (
     DEFAULT_REASONING_POLICY,
     ReasoningEffort,
     ReasoningPolicy,
 )
-from gravityroute.core.stream_output import StreamOutput
-from gravityroute.core.stream_recovery import ContinuationSeed
-from gravityroute.providers.admission import ProviderAdmissionController
-from gravityroute.providers.base import ProviderConfig
-from gravityroute.providers.lmstudio import LMStudioProvider
+from orbitdeck.core.stream_output import StreamOutput
+from orbitdeck.core.stream_recovery import ContinuationSeed
+from orbitdeck.providers.admission import ProviderAdmissionController
+from orbitdeck.providers.base import ProviderConfig
+from orbitdeck.providers.lmstudio import LMStudioProvider
 from tests.application.test_execution import (
     FakeProvider,
     ResponsesFakeProvider,
@@ -119,7 +119,7 @@ async def provider_with_http(
         http_client=httpx2.AsyncClient(transport=httpx2.MockTransport(handler)),
     )
     with patch(
-        "gravityroute.providers.openai_chat.provider.create_chat_client",
+        "orbitdeck.providers.openai_chat.provider.create_chat_client",
         return_value=client,
     ):
         provider = LMStudioProvider(config, admission=admission or http_admission())
@@ -237,7 +237,7 @@ def completion_response():
 
 def test_init(lmstudio_config: ProviderConfig) -> None:
     """Test provider initialization."""
-    with patch("gravityroute.providers.openai_chat.client.AsyncOpenAI") as mock_openai:
+    with patch("orbitdeck.providers.openai_chat.client.AsyncOpenAI") as mock_openai:
         provider = LMStudioProvider(lmstudio_config, admission=immediate_admission())
         assert provider._api_key == "lm-studio"
         assert provider._base_url == LMSTUDIO_DEFAULT_BASE
@@ -867,7 +867,7 @@ async def test_context_cache_expires_from_lookup_completion(
         return metadata_response(4096 * calls)
 
     monkeypatch.setattr(
-        "gravityroute.providers.lmstudio.client.time",
+        "orbitdeck.providers.lmstudio.client.time",
         SimpleNamespace(monotonic=lambda: now),
     )
     async with provider_with_http(handler) as provider:

@@ -4,9 +4,9 @@ from contextlib import nullcontext
 
 import pytest
 
-from gravityroute.application.routing import ModelRouter
-from gravityroute.config.loader import clear_settings_cache, get_settings
-from gravityroute.config.reasoning import ReasoningPreference
+from orbitdeck.application.routing import ModelRouter
+from orbitdeck.config.loader import clear_settings_cache, get_settings
+from orbitdeck.config.reasoning import ReasoningPreference
 from smoke.lib.config import ProviderModel, SmokeConfig
 from smoke.lib.e2e import SmokeServerDriver
 from smoke.product.test_provider_product_live import _server_for_provider
@@ -37,7 +37,7 @@ def test_provider_smoke_isolates_tiers_and_reasoning(
         clear_settings_cache()
         router = ModelRouter(get_settings())
         for alias in (
-            "gr-smoke-default",
+            "od-smoke-default",
             "claude-fable-5",
             "claude-opus-4-7",
             "claude-sonnet-4-5-20250929",

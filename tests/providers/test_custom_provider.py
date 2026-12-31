@@ -6,18 +6,18 @@ import httpx
 import httpx2
 import pytest
 
-from gravityroute.application.errors import InvalidRequestError
-from gravityroute.application.model_metadata import ProviderModelInfo
-from gravityroute.config.custom_providers import CustomProviderDefinition
-from gravityroute.config.settings import Settings
-from gravityroute.core.anthropic import MessagesRequest
-from gravityroute.core.json_types import JsonObject, JsonValue
-from gravityroute.core.model_capabilities import ModelInputModality
-from gravityroute.core.openai_responses import OpenAIResponsesRequest
-from gravityroute.core.reasoning import ReasoningEffort, ReasoningPolicy
-from gravityroute.providers.admission import ProviderAdmissionController
-from gravityroute.providers.custom import CustomProvider
-from gravityroute.providers.runtime.config import build_custom_provider_config
+from orbitdeck.application.errors import InvalidRequestError
+from orbitdeck.application.model_metadata import ProviderModelInfo
+from orbitdeck.config.custom_providers import CustomProviderDefinition
+from orbitdeck.config.settings import Settings
+from orbitdeck.core.anthropic import MessagesRequest
+from orbitdeck.core.json_types import JsonObject, JsonValue
+from orbitdeck.core.model_capabilities import ModelInputModality
+from orbitdeck.core.openai_responses import OpenAIResponsesRequest
+from orbitdeck.core.reasoning import ReasoningEffort, ReasoningPolicy
+from orbitdeck.providers.admission import ProviderAdmissionController
+from orbitdeck.providers.custom import CustomProvider
+from orbitdeck.providers.runtime.config import build_custom_provider_config
 from tests.provider_calls import provider_call
 from tests.providers.support import MockHandler, continuation_seed, mock_response
 from tests.wire_payload import array_payload, decode_object, int_payload, object_payload

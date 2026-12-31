@@ -7,15 +7,15 @@ import openai
 import pytest
 from httpx2 import Request, Response
 
-from gravityroute.config.provider_catalog import (
+from orbitdeck.config.provider_catalog import (
     MISTRAL_DEFAULT_BASE,
     XAI_DEFAULT_BASE,
 )
-from gravityroute.core.anthropic.sse import parse_sse_text
-from gravityroute.core.openai_responses.models import OpenAIResponsesRequest
-from gravityroute.providers.base import ProviderConfig
-from gravityroute.providers.mistral import MistralProvider
-from gravityroute.providers.mistral.caching import (
+from orbitdeck.core.anthropic.sse import parse_sse_text
+from orbitdeck.core.openai_responses.models import OpenAIResponsesRequest
+from orbitdeck.providers.base import ProviderConfig
+from orbitdeck.providers.mistral import MistralProvider
+from orbitdeck.providers.mistral.caching import (
     MISTRAL_AFFINITY_HEADER,
     MISTRAL_SESSION_HEADER_NAMES,
     extract_mistral_affinity_key,
@@ -86,12 +86,12 @@ def test_extract_accepts_every_known_session_header(name: str) -> None:
 
 
 @pytest.mark.parametrize(
-    "name", [name for name in MISTRAL_SESSION_HEADER_NAMES if name != "x-gr-launch-id"]
+    "name", [name for name in MISTRAL_SESSION_HEADER_NAMES if name != "x-od-launch-id"]
 )
 def test_conversation_identity_takes_precedence_over_launch_identity(name: str) -> None:
     assert (
         extract_mistral_affinity_key(
-            {"x-gr-launch-id": "launch-1", name: "conversation-1"}
+            {"x-od-launch-id": "launch-1", name: "conversation-1"}
         )
         == "conversation-1"
     )
@@ -101,7 +101,7 @@ def test_conversation_identity_takes_precedence_over_launch_identity(name: str) 
 def test_blank_conversation_identity_falls_back_to_launch_identity(blank: str) -> None:
     assert (
         extract_mistral_affinity_key(
-            {"x-opencode-session": blank, "x-gr-launch-id": "launch-1"}
+            {"x-opencode-session": blank, "x-od-launch-id": "launch-1"}
         )
         == "launch-1"
     )
@@ -149,7 +149,7 @@ def test_affinity_headers_are_empty_without_a_session_header(
 def test_affinity_headers_forward_only_the_affinity_header() -> None:
     headers = {
         "authorization": "Bearer secret",
-        "user-agent": "gr-test/1.0",
+        "user-agent": "od-test/1.0",
         "x-opencode-session": "sess-4",
     }
     assert mistral_affinity_headers(headers) == {MISTRAL_AFFINITY_HEADER: "sess-4"}
@@ -187,7 +187,7 @@ async def test_stream_messages_sends_affinity_header(
     [
         None,
         {},
-        {"authorization": "Bearer secret", "user-agent": "gr-test/1.0"},
+        {"authorization": "Bearer secret", "user-agent": "od-test/1.0"},
     ],
 )
 async def test_stream_messages_without_session_header_sends_no_extra_headers(

@@ -1,6 +1,6 @@
 """Safe connected-account capabilities preserve provider identity semantics."""
 
-from gravityroute.application.connected_accounts import (
+from orbitdeck.application.connected_accounts import (
     ConnectedAccountLoginMode,
     ConnectedAccountState,
     ConnectedAccountStatus,

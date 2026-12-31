@@ -9,23 +9,23 @@ from collections.abc import AsyncIterator
 
 import pytest
 
-from gravityroute.application.errors import InvalidRequestError
-from gravityroute.application.execution import stall_timeout as first_timeout
-from gravityroute.application.model_fallback import stream_model_candidates
-from gravityroute.application.model_fallback.health import CandidateHealth
-from gravityroute.application.model_fallback.types import CandidateStreamOpener
-from gravityroute.application.routing import (
+from orbitdeck.application.errors import InvalidRequestError
+from orbitdeck.application.execution import stall_timeout as first_timeout
+from orbitdeck.application.model_fallback import stream_model_candidates
+from orbitdeck.application.model_fallback.health import CandidateHealth
+from orbitdeck.application.model_fallback.types import CandidateStreamOpener
+from orbitdeck.application.routing import (
     ProviderModelCandidate,
     ProviderModelTarget,
 )
-from gravityroute.core.failures import ExecutionFailure, FailureKind
-from gravityroute.core.stream_delivery import (
+from orbitdeck.core.failures import ExecutionFailure, FailureKind
+from orbitdeck.core.stream_delivery import (
     StreamDeliveryState,
     bind_stream_delivery,
     current_stream_delivery,
 )
-from gravityroute.core.stream_output import StreamOutput
-from gravityroute.core.stream_recovery import ContinuationSeed
+from orbitdeck.core.stream_output import StreamOutput
+from orbitdeck.core.stream_recovery import ContinuationSeed
 
 PRIMARY = ProviderModelCandidate(ProviderModelTarget("gemini", "g", "gemini/g"))
 FALLBACK = ProviderModelCandidate(

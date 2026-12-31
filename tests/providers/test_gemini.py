@@ -8,20 +8,20 @@ from typing import Any
 import httpx
 import pytest
 
-from gravityroute.application.response_collection import collected_frames
-from gravityroute.config.provider_catalog import GEMINI_DEFAULT_BASE
-from gravityroute.core.anthropic import aggregate_anthropic_sse_to_message
-from gravityroute.core.anthropic.models import MessagesRequest
-from gravityroute.core.anthropic.sse import parse_sse_text
-from gravityroute.core.chat_completions.request import ChatRequest
-from gravityroute.core.chat_completions.response import ChatResponseAccumulator
-from gravityroute.core.gemini import GeminiRequest
-from gravityroute.core.gemini.response import GeminiResponseAccumulator
-from gravityroute.core.json_types import JsonObject, JsonValue
-from gravityroute.core.openai_responses import OpenAIResponsesRequest
-from gravityroute.core.reasoning import ReasoningEffort, ReasoningPolicy
-from gravityroute.core.stream_output import StreamOutput
-from gravityroute.providers.gemini import GeminiProvider
+from orbitdeck.application.response_collection import collected_frames
+from orbitdeck.config.provider_catalog import GEMINI_DEFAULT_BASE
+from orbitdeck.core.anthropic import aggregate_anthropic_sse_to_message
+from orbitdeck.core.anthropic.models import MessagesRequest
+from orbitdeck.core.anthropic.sse import parse_sse_text
+from orbitdeck.core.chat_completions.request import ChatRequest
+from orbitdeck.core.chat_completions.response import ChatResponseAccumulator
+from orbitdeck.core.gemini import GeminiRequest
+from orbitdeck.core.gemini.response import GeminiResponseAccumulator
+from orbitdeck.core.json_types import JsonObject, JsonValue
+from orbitdeck.core.openai_responses import OpenAIResponsesRequest
+from orbitdeck.core.reasoning import ReasoningEffort, ReasoningPolicy
+from orbitdeck.core.stream_output import StreamOutput
+from orbitdeck.providers.gemini import GeminiProvider
 from tests.provider_calls import provider_call
 from tests.providers.support import (
     immediate_admission,
@@ -422,7 +422,7 @@ async def test_explicit_off_hides_native_thoughts_but_keeps_signed_replay(
 
 @pytest.mark.asyncio
 async def test_explicit_off_rejection_does_not_relax_caller_control() -> None:
-    from gravityroute.core.failures import ExecutionFailure
+    from orbitdeck.core.failures import ExecutionFailure
 
     bodies = []
 
@@ -615,7 +615,7 @@ async def test_native_empty_signed_part_does_not_emit_empty_text_block() -> None
 async def test_native_inband_error_preserves_retry_semantics_without_history_probes(
     code: int,
 ) -> None:
-    from gravityroute.core.failures import ExecutionFailure
+    from orbitdeck.core.failures import ExecutionFailure
 
     bodies = []
 

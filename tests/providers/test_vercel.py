@@ -6,11 +6,11 @@ from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
 
-from gravityroute.application.model_metadata import ProviderModelInfo
-from gravityroute.config.provider_catalog import VERCEL_AI_GATEWAY_DEFAULT_BASE
-from gravityroute.core.model_capabilities import ModelInputModality
-from gravityroute.providers.base import ProviderConfig
-from gravityroute.providers.openai_chat import OpenAIChatProvider
+from orbitdeck.application.model_metadata import ProviderModelInfo
+from orbitdeck.config.provider_catalog import VERCEL_AI_GATEWAY_DEFAULT_BASE
+from orbitdeck.core.model_capabilities import ModelInputModality
+from orbitdeck.providers.base import ProviderConfig
+from orbitdeck.providers.openai_chat import OpenAIChatProvider
 from tests.provider_calls import provider_call
 from tests.providers.request_factory import make_messages_request
 from tests.providers.support import (
@@ -49,7 +49,7 @@ def test_default_base_url_constant() -> None:
 
 
 def test_init_uses_default_base_url_and_api_key(vercel_config: ProviderConfig) -> None:
-    with patch("gravityroute.providers.openai_chat.client.AsyncOpenAI") as mock_openai:
+    with patch("orbitdeck.providers.openai_chat.client.AsyncOpenAI") as mock_openai:
         provider = profiled_provider(
             "vercel",
             vercel_config,
@@ -64,7 +64,7 @@ def test_init_uses_default_base_url_and_api_key(vercel_config: ProviderConfig) -
 def test_init_strips_trailing_slash(vercel_config: ProviderConfig) -> None:
     config = replace(vercel_config, base_url=f"{VERCEL_AI_GATEWAY_DEFAULT_BASE}/")
 
-    with patch("gravityroute.providers.openai_chat.client.AsyncOpenAI"):
+    with patch("orbitdeck.providers.openai_chat.client.AsyncOpenAI"):
         provider = profiled_provider(
             "vercel",
             config,
@@ -128,7 +128,7 @@ def test_build_request_body_keeps_max_tokens(
     vercel_provider: OpenAIChatProvider,
 ) -> None:
     with patch(
-        "gravityroute.providers.openai_chat.request_policy.build_base_request_body"
+        "orbitdeck.providers.openai_chat.request_policy.build_base_request_body"
     ) as mock_convert:
         mock_convert.return_value = {
             "model": "openai/gpt-5.5",

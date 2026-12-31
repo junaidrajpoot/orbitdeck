@@ -1,20 +1,20 @@
-"""Native Messages preserves wire content while applying GravityRoute-owned controls."""
+"""Native Messages preserves wire content while applying OrbitDeck-owned controls."""
 
 import json
 from collections.abc import AsyncIterator
 
 import pytest
 
-from gravityroute.core.anthropic.models import MessagesRequest
-from gravityroute.core.anthropic.native import (
+from orbitdeck.core.anthropic.models import MessagesRequest
+from orbitdeck.core.anthropic.native import (
     NativeMessagesError,
     NativeMessagesOptions,
     build_native_messages_request,
 )
-from gravityroute.core.anthropic.sse_aggregation import (
+from orbitdeck.core.anthropic.sse_aggregation import (
     aggregate_anthropic_sse_to_message,
 )
-from gravityroute.core.json_types import JsonObject
+from orbitdeck.core.json_types import JsonObject
 
 
 def test_native_body_rejects_nonfinite_json_before_http_serialization() -> None:

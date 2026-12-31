@@ -5,9 +5,9 @@ from unittest.mock import AsyncMock, MagicMock, patch
 import pytest
 from httpx2 import Timeout
 
-from gravityroute.config.constants import ANTHROPIC_DEFAULT_MAX_OUTPUT_TOKENS
-from gravityroute.core.anthropic.sse import parse_sse_text
-from gravityroute.providers.openai_chat import OpenAIChatProvider
+from orbitdeck.config.constants import ANTHROPIC_DEFAULT_MAX_OUTPUT_TOKENS
+from orbitdeck.core.anthropic.sse import parse_sse_text
+from orbitdeck.providers.openai_chat import OpenAIChatProvider
 from tests.provider_calls import provider_call
 from tests.providers.request_factory import make_messages_request
 from tests.providers.support import (
@@ -43,9 +43,7 @@ def provider() -> OpenAIChatProvider:
     ],
 )
 def test_init_normalizes_openai_base_url(configured: str, expected: str) -> None:
-    with patch(
-        "gravityroute.providers.openai_chat.client.AsyncOpenAI"
-    ) as openai_client:
+    with patch("orbitdeck.providers.openai_chat.client.AsyncOpenAI") as openai_client:
         provider = profiled_provider(
             "llamacpp",
             make_provider_config(api_key="llamacpp", base_url=configured),
@@ -64,9 +62,7 @@ def test_init_uses_openai_chat_client() -> None:
         http_write_timeout=15.0,
         http_connect_timeout=5.0,
     )
-    with patch(
-        "gravityroute.providers.openai_chat.client.AsyncOpenAI"
-    ) as openai_client:
+    with patch("orbitdeck.providers.openai_chat.client.AsyncOpenAI") as openai_client:
         provider = profiled_provider(
             "llamacpp", config, admission=immediate_admission()
         )

@@ -6,16 +6,16 @@ import httpx
 import pytest
 from fastapi.testclient import TestClient
 
-from gravityroute.api.dependencies import app_services
-from gravityroute.application.errors import (
+from orbitdeck.api.dependencies import app_services
+from orbitdeck.application.errors import (
     ApplicationError,
     ApplicationUnavailableError,
     InvalidRequestError,
     UnknownProviderError,
 )
-from gravityroute.config.settings import Settings
-from gravityroute.core.json_types import JsonObject
-from gravityroute.providers.open_router import OpenRouterProvider
+from orbitdeck.config.settings import Settings
+from orbitdeck.core.json_types import JsonObject
+from orbitdeck.providers.open_router import OpenRouterProvider
 from tests.api.support import create_test_app
 from tests.providers.support import immediate_admission, make_provider_config
 
@@ -70,9 +70,7 @@ def test_conversion_error_returns_http_400_without_generation(mode: str) -> None
         ]
         path = "/v1/messages"
     sdk = MagicMock()
-    with patch(
-        "gravityroute.providers.openai_chat.client.AsyncOpenAI", return_value=sdk
-    ):
+    with patch("orbitdeck.providers.openai_chat.client.AsyncOpenAI", return_value=sdk):
         provider = OpenRouterProvider(
             make_provider_config(
                 api_key="test", base_url="https://provider.invalid/v1"
@@ -80,7 +78,7 @@ def test_conversion_error_returns_http_400_without_generation(mode: str) -> None
             admission=immediate_admission(),
         )
     with (
-        patch("gravityroute.api.routes.resolve_provider", return_value=provider),
+        patch("orbitdeck.api.routes.resolve_provider", return_value=provider),
         TestClient(create_test_app(_settings())) as client,
     ):
         response = client.post(path, json=payload)
@@ -209,7 +207,7 @@ def test_unknown_provider_is_protocol_specific_400_without_terminal_header(
 
     with (
         patch(
-            "gravityroute.api.routes.resolve_provider",
+            "orbitdeck.api.routes.resolve_provider",
             side_effect=UnknownProviderError(message),
         ),
         TestClient(app) as client,
@@ -247,7 +245,7 @@ def test_startup_rejection_is_protocol_specific_400_without_terminal_header(
 
     with (
         patch(
-            "gravityroute.api.routes.resolve_provider",
+            "orbitdeck.api.routes.resolve_provider",
             return_value=provider,
         ),
         TestClient(app) as client,

@@ -11,29 +11,29 @@ import pytest
 from fastapi.applications import FastAPI
 from fastapi.testclient import TestClient
 
-from gravityroute.api.dependencies import app_services
-from gravityroute.application.connected_accounts import (
+from orbitdeck.api.dependencies import app_services
+from orbitdeck.application.connected_accounts import (
     ConnectedAccountLoginMode,
     ConnectedAccountState,
     ConnectedAccountStatus,
 )
-from gravityroute.application.model_metadata import (
+from orbitdeck.application.model_metadata import (
     ProviderModelInfo,
     ProviderModelRefreshResult,
 )
-from gravityroute.config.admin.values import MASKED_SECRET
-from gravityroute.config.api_keys import normalize_api_keys
-from gravityroute.config.env_files import (
+from orbitdeck.config.admin.values import MASKED_SECRET
+from orbitdeck.config.api_keys import normalize_api_keys
+from orbitdeck.config.env_files import (
     dotenv_values_from_file,
     dotenv_values_from_text,
 )
-from gravityroute.config.loader import settings_from_env
-from gravityroute.config.model_refs import ModelFallback, decode_model_fallbacks
-from gravityroute.config.provider_catalog import PROVIDER_CATALOG
-from gravityroute.config.server_urls import local_admin_url
-from gravityroute.config.settings import Settings
-from gravityroute.core.json_types import JsonObject
-from gravityroute.core.version import package_version
+from orbitdeck.config.loader import settings_from_env
+from orbitdeck.config.model_refs import ModelFallback, decode_model_fallbacks
+from orbitdeck.config.provider_catalog import PROVIDER_CATALOG
+from orbitdeck.config.server_urls import local_admin_url
+from orbitdeck.config.settings import Settings
+from orbitdeck.core.json_types import JsonObject
+from orbitdeck.core.version import package_version
 from tests.api.support import (
     create_test_app,
     post_config,
@@ -101,10 +101,10 @@ def test_admin_retirement_preview_apply_and_runtime_agree(
 ) -> None:
     _set_home(monkeypatch, tmp_path)
     _clear_process_config(monkeypatch)
-    env_file = tmp_path / ".gravityroute" / ".env"
+    env_file = tmp_path / ".orbitdeck" / ".env"
     env_file.parent.mkdir(parents=True)
     env_file.write_text(
-        "GR_CONFIG_SCHEMA=1\nMODEL=groq/default\nMODEL_OPUS=groq/managed\n"
+        "OD_CONFIG_SCHEMA=1\nMODEL=groq/default\nMODEL_OPUS=groq/managed\n"
         "GITHUB_MODELS_TOKEN=preserve-secret\nGITHUB_MODELS_PROXY=http://user:secret@proxy.test\nPRIVATE=hidden\n",
         encoding="utf-8",
     )
@@ -152,10 +152,10 @@ def test_admin_super_migration_preview_apply_and_runtime_agree(
     _clear_process_config(monkeypatch)
     old = "nvidia_nim/nvidia/nemotron-3-super-120b-a12b"
     new = "nvidia_nim/nvidia/nemotron-3-ultra-550b-a55b"
-    env_file = tmp_path / ".gravityroute" / ".env"
+    env_file = tmp_path / ".orbitdeck" / ".env"
     env_file.parent.mkdir(parents=True)
     env_file.write_text(
-        "GR_CONFIG_SCHEMA=3\nMODEL=groq/default\nMODEL_OPUS=groq/managed\nPRIVATE=hidden\n",
+        "OD_CONFIG_SCHEMA=3\nMODEL=groq/default\nMODEL_OPUS=groq/managed\nPRIVATE=hidden\n",
         encoding="utf-8",
     )
     monkeypatch.setenv("MODEL_OPUS", old)
@@ -194,7 +194,7 @@ def test_admin_super_migration_preview_apply_and_runtime_agree(
 def _offline_credential_checks(monkeypatch: pytest.MonkeyPatch):
     """These tests exercise config persistence; probe HTTP has its own suite."""
     monkeypatch.setattr(
-        "gravityroute.runtime.application.check_credentials",
+        "orbitdeck.runtime.application.check_credentials",
         AsyncMock(return_value=()),
     )
 
@@ -213,11 +213,11 @@ def _clear_process_config(monkeypatch: pytest.MonkeyPatch) -> None:
         "ANTHROPIC_AUTH_TOKEN",
         "PROXY_AUTH_ENABLED",
         "OPENROUTER_PROXY",
-        "GR_ENV_FILE",
+        "OD_ENV_FILE",
         "GITHUB_MODELS_TOKEN",
         "HOST",
         "PORT",
-        "GR_OPEN_BROWSER",
+        "OD_OPEN_BROWSER",
         "LOG_FILE",
         "ZAI_BASE_URL",
         "CLAUDE_WORKSPACE",
@@ -269,7 +269,7 @@ def test_admin_page_uses_installed_version(
 ) -> None:
     _set_home(monkeypatch, tmp_path)
     monkeypatch.setattr(
-        "gravityroute.api.admin_routes.package_version",
+        "orbitdeck.api.admin_routes.package_version",
         lambda: "9.8.7",
     )
 
@@ -277,10 +277,10 @@ def test_admin_page_uses_installed_version(
 
     assert response.status_code == 200
     assert "Version 9.8.7</p>" in response.text
-    assert 'href="https://github.com/junaidrajpoot/gravityroute"' in response.text
+    assert 'href="https://github.com/junaidrajpoot/orbitdeck"' in response.text
     assert 'target="_blank"' in response.text
     assert 'rel="noopener noreferrer"' in response.text
-    assert 'aria-label="Open GravityRoute on GitHub"' in response.text
+    assert 'aria-label="Open OrbitDeck on GitHub"' in response.text
     assert 'src="/admin/assets/9.8.7/app-icon.svg"' in response.text
     assert 'href="/admin/assets/9.8.7/admin.css"' in response.text
     assert 'src="/admin/assets/9.8.7/model_combobox.js"' in response.text
@@ -314,7 +314,7 @@ def test_admin_versioned_assets_serve_packaged_files(
     asset_path = (
         Path(__file__).resolve().parents[2]
         / "src"
-        / "gravityroute"
+        / "orbitdeck"
         / "api"
         / "admin_static"
         / filename
@@ -335,7 +335,7 @@ def test_admin_versioned_logo_reuses_packaged_app_icon(
     asset_path = (
         Path(__file__).resolve().parents[2]
         / "src"
-        / "gravityroute"
+        / "orbitdeck"
         / "assets"
         / "app-icon.svg"
     )
@@ -439,7 +439,7 @@ def test_admin_unexpected_errors_are_never_cached(
     )
 
     with patch(
-        "gravityroute.runtime.configuration.ConfigurationService.admin_config",
+        "orbitdeck.runtime.configuration.ConfigurationService.admin_config",
         side_effect=RuntimeError("test error"),
     ):
         response = client.get("/admin/api/config")
@@ -460,9 +460,7 @@ def test_admin_cache_policy_does_not_match_similar_public_paths(
 
 
 def test_admin_api_fetches_bypass_browser_cache() -> None:
-    script = Path("src/gravityroute/api/admin_static/admin.js").read_text(
-        encoding="utf-8"
-    )
+    script = Path("src/orbitdeck/api/admin_static/admin.js").read_text(encoding="utf-8")
 
     assert 'cache: "no-store"' in script
 
@@ -717,9 +715,7 @@ def test_admin_page_no_longer_renders_global_status_header(
 
 
 def test_admin_static_no_longer_fetches_global_status_header() -> None:
-    script = Path("src/gravityroute/api/admin_static/admin.js").read_text(
-        encoding="utf-8"
-    )
+    script = Path("src/orbitdeck/api/admin_static/admin.js").read_text(encoding="utf-8")
 
     assert 'api("/admin/api/status")' not in script
     assert "updateHeader" not in script
@@ -729,9 +725,7 @@ def test_admin_static_no_longer_fetches_global_status_header() -> None:
 
 
 def test_admin_static_hides_managed_source_label() -> None:
-    script = Path("src/gravityroute/api/admin_static/admin.js").read_text(
-        encoding="utf-8"
-    )
+    script = Path("src/orbitdeck/api/admin_static/admin.js").read_text(encoding="utf-8")
 
     assert 'managed_env: "",' in script
     assert "hasOwnProperty.call(labels, source)" in script
@@ -740,22 +734,18 @@ def test_admin_static_hides_managed_source_label() -> None:
 
 
 def test_admin_static_places_reasoning_fields_in_model_config() -> None:
-    script = Path("src/gravityroute/api/admin_static/admin.js").read_text(
-        encoding="utf-8"
-    )
+    script = Path("src/orbitdeck/api/admin_static/admin.js").read_text(encoding="utf-8")
 
     assert 'sections: ["models"]' in script
     assert 'sections: ["models", "thinking", "web_tools"]' not in script
 
 
 def test_admin_static_model_combobox_owns_dropdown_and_search_behavior() -> None:
-    script = Path("src/gravityroute/api/admin_static/admin.js").read_text(
-        encoding="utf-8"
-    )
+    script = Path("src/orbitdeck/api/admin_static/admin.js").read_text(encoding="utf-8")
     combobox_script = Path(
-        "src/gravityroute/api/admin_static/model_combobox.js"
+        "src/orbitdeck/api/admin_static/model_combobox.js"
     ).read_text(encoding="utf-8")
-    styles = Path("src/gravityroute/api/admin_static/admin.css").read_text(
+    styles = Path("src/orbitdeck/api/admin_static/admin.css").read_text(
         encoding="utf-8"
     )
 
@@ -780,9 +770,7 @@ def test_admin_static_model_combobox_owns_dropdown_and_search_behavior() -> None
 def test_admin_static_model_combobox_preserves_custom_slugs_and_none_semantics() -> (
     None
 ):
-    script = Path("src/gravityroute/api/admin_static/admin.js").read_text(
-        encoding="utf-8"
-    )
+    script = Path("src/orbitdeck/api/admin_static/admin.js").read_text(encoding="utf-8")
 
     assert '? ["None", ...state.modelOptions]' in script
     assert "You can still enter a custom slug." in script
@@ -825,7 +813,7 @@ def test_admin_config_masks_secrets_and_exposes_manifest(
     assert "TELEGRAM_PROXY_URL" not in keys
     assert "CEREBRAS_API_KEY" in keys
     assert "OLLAMA_API_KEY" in keys
-    assert "GR_OPEN_BROWSER" in keys
+    assert "OD_OPEN_BROWSER" in keys
     assert "ZAI_BASE_URL" not in keys
     assert "CLAUDE_WORKSPACE" not in keys
     assert "CLAUDE_CLI_BIN" not in keys
@@ -848,22 +836,22 @@ def test_admin_config_masks_secrets_and_exposes_manifest(
     assert object_payload(proxy_field)["value"] is None
     assert object_payload(proxy_field)["configured"] is False
     assert object_payload(proxy_field)["nullable"] is True
-    assert body["paths"] == {"managed": str(tmp_path / ".gravityroute" / ".env")}
+    assert body["paths"] == {"managed": str(tmp_path / ".orbitdeck" / ".env")}
     catalog_smoke_keys = {
-        f"GR_SMOKE_MODEL_{provider_id.upper()}" for provider_id in PROVIDER_CATALOG
+        f"OD_SMOKE_MODEL_{provider_id.upper()}" for provider_id in PROVIDER_CATALOG
     }
     actual_smoke_keys = {
         object_payload(field)["key"]
         for field in array_payload(body["fields"])
-        if string_payload(object_payload(field)["key"]).startswith("GR_SMOKE_MODEL_")
+        if string_payload(object_payload(field)["key"]).startswith("OD_SMOKE_MODEL_")
     }
     assert actual_smoke_keys == catalog_smoke_keys | {
-        "GR_SMOKE_MODEL_MISTRAL_REASONING"
+        "OD_SMOKE_MODEL_MISTRAL_REASONING"
     }
     open_browser_field = next(
         field
         for field in array_payload(body["fields"])
-        if object_payload(field)["key"] == "GR_OPEN_BROWSER"
+        if object_payload(field)["key"] == "OD_OPEN_BROWSER"
     )
     assert object_payload(open_browser_field)["type"] == "boolean"
     assert object_payload(open_browser_field)["value"] == "true"
@@ -1063,7 +1051,7 @@ def test_admin_config_preserves_managed_env_source_contract(
 ) -> None:
     _set_home(monkeypatch, tmp_path)
     _clear_process_config(monkeypatch)
-    env_file = tmp_path / ".gravityroute" / ".env"
+    env_file = tmp_path / ".orbitdeck" / ".env"
     env_file.parent.mkdir(parents=True)
     env_file.write_text("MODEL=open_router/managed-model\n", encoding="utf-8")
     app = create_test_app()
@@ -1091,7 +1079,7 @@ def test_admin_apply_persists_open_browser_for_next_launch(
     response = post_config(
         _local_client(app),
         "/admin/api/config/apply",
-        json={"values": {"GR_OPEN_BROWSER": False}},
+        json={"values": {"OD_OPEN_BROWSER": False}},
     )
 
     assert response.status_code == 200
@@ -1104,8 +1092,8 @@ def test_admin_apply_persists_open_browser_for_next_launch(
         "admin_url": None,
         "fields": [],
     }
-    managed_env = tmp_path / ".gravityroute" / ".env"
-    assert "GR_OPEN_BROWSER=false" in managed_env.read_text(encoding="utf-8")
+    managed_env = tmp_path / ".orbitdeck" / ".env"
+    assert "OD_OPEN_BROWSER=false" in managed_env.read_text(encoding="utf-8")
 
 
 def test_admin_apply_hot_publishes_ordered_model_fallbacks(
@@ -1130,7 +1118,7 @@ def test_admin_apply_hot_publishes_ordered_model_fallbacks(
         ModelFallback(model="open_router/vendor/model-a"),
         ModelFallback(model="groq/vendor/model-b"),
     )
-    managed_env = tmp_path / ".gravityroute" / ".env"
+    managed_env = tmp_path / ".orbitdeck" / ".env"
     assert (
         decode_model_fallbacks(dotenv_values_from_file(managed_env)["MODEL_FALLBACKS"])
         == provider_manager_for_app(app).current_settings().model_fallbacks
@@ -1154,10 +1142,10 @@ def test_admin_apply_null_removes_model_fallbacks(
 ) -> None:
     _set_home(monkeypatch, tmp_path)
     _clear_process_config(monkeypatch)
-    env_file = tmp_path / ".gravityroute" / ".env"
+    env_file = tmp_path / ".orbitdeck" / ".env"
     env_file.parent.mkdir(parents=True)
     env_file.write_text(
-        "GR_CONFIG_SCHEMA=1\nMODEL_FALLBACKS=open_router/vendor/model-a\n",
+        "OD_CONFIG_SCHEMA=1\nMODEL_FALLBACKS=open_router/vendor/model-a\n",
         encoding="utf-8",
     )
     app = create_test_app()
@@ -1196,7 +1184,7 @@ def test_admin_ignores_retired_progress_setting_without_writing(
     assert "provider_progress_timeout" not in (
         provider_manager_for_app(app).current_settings().model_dump()
     )
-    managed_env = tmp_path / ".gravityroute" / ".env"
+    managed_env = tmp_path / ".orbitdeck" / ".env"
     assert "PROVIDER_PROGRESS_TIMEOUT=" not in managed_env.read_text(encoding="utf-8")
 
 
@@ -1219,7 +1207,7 @@ def test_admin_apply_masks_proxy_credentials(
     assert body["applied"] is True
     assert "OPENROUTER_PROXY=********" in string_payload(body["env_preview"])
     assert proxy_url not in string_payload(body["env_preview"])
-    env_file = tmp_path / ".gravityroute" / ".env"
+    env_file = tmp_path / ".orbitdeck" / ".env"
     text = env_file.read_text(encoding="utf-8")
     assert f"OPENROUTER_PROXY={proxy_url}" in text
 
@@ -1229,10 +1217,10 @@ def test_admin_apply_null_removes_optional_secret(
 ) -> None:
     _set_home(monkeypatch, tmp_path)
     _clear_process_config(monkeypatch)
-    env_file = tmp_path / ".gravityroute" / ".env"
+    env_file = tmp_path / ".orbitdeck" / ".env"
     env_file.parent.mkdir(parents=True)
     env_file.write_text(
-        "GR_CONFIG_SCHEMA=1\nOPENROUTER_PROXY=https://secret.invalid\n",
+        "OD_CONFIG_SCHEMA=1\nOPENROUTER_PROXY=https://secret.invalid\n",
         encoding="utf-8",
     )
     app = create_test_app()
@@ -1256,10 +1244,10 @@ def test_admin_apply_masked_or_blank_secret_is_unchanged(
 ) -> None:
     _set_home(monkeypatch, tmp_path)
     _clear_process_config(monkeypatch)
-    env_file = tmp_path / ".gravityroute" / ".env"
+    env_file = tmp_path / ".orbitdeck" / ".env"
     env_file.parent.mkdir(parents=True)
     env_file.write_text(
-        "GR_CONFIG_SCHEMA=1\nOPENROUTER_API_KEY=original-secret\n",
+        "OD_CONFIG_SCHEMA=1\nOPENROUTER_API_KEY=original-secret\n",
         encoding="utf-8",
     )
     app = create_test_app()
@@ -1422,7 +1410,7 @@ def test_admin_apply_rejects_invalid_provider_proxy_without_side_effects(
 ) -> None:
     _set_home(monkeypatch, tmp_path)
     _clear_process_config(monkeypatch)
-    env_file = tmp_path / ".gravityroute" / ".env"
+    env_file = tmp_path / ".orbitdeck" / ".env"
     env_file.parent.mkdir(parents=True)
     env_file.write_text("MODEL=open_router/test-model\n", encoding="utf-8")
     callbacks: list[str] = []
@@ -1458,7 +1446,7 @@ def test_admin_apply_validates_retained_proxy_and_allows_removal(
 ) -> None:
     _set_home(monkeypatch, tmp_path)
     _clear_process_config(monkeypatch)
-    env_file = tmp_path / ".gravityroute" / ".env"
+    env_file = tmp_path / ".orbitdeck" / ".env"
     env_file.parent.mkdir(parents=True)
     invalid_proxy = "invalid://proxy.example:8080"
     original = f"GROQ_PROXY={invalid_proxy}\n"
@@ -1496,7 +1484,7 @@ def test_admin_apply_preserves_valid_stored_proxy_secret(
 ) -> None:
     _set_home(monkeypatch, tmp_path)
     _clear_process_config(monkeypatch)
-    env_file = tmp_path / ".gravityroute" / ".env"
+    env_file = tmp_path / ".orbitdeck" / ".env"
     env_file.parent.mkdir(parents=True)
     env_file.write_text(
         "OPENAI_PROXY=http://user:password@127.0.0.1:8080\n",
@@ -1539,7 +1527,7 @@ def test_admin_apply_writes_complete_managed_env_and_masks_preview(
     body = response_object(response)
     assert body["applied"] is True
     assert "OPENROUTER_API_KEY=********" in string_payload(body["env_preview"])
-    env_file = tmp_path / ".gravityroute" / ".env"
+    env_file = tmp_path / ".orbitdeck" / ".env"
     text = env_file.read_text("utf-8")
     assert "MODEL=open_router/test-model" in text
     assert json.loads(dotenv_values_from_text(text)["OPENROUTER_API_KEY"]) == [
@@ -1579,7 +1567,7 @@ def test_admin_apply_writes_fireworks_key_and_masks_preview(
     body = response_object(response)
     assert body["applied"] is True
     assert "FIREWORKS_API_KEY=********" in string_payload(body["env_preview"])
-    env_file = tmp_path / ".gravityroute" / ".env"
+    env_file = tmp_path / ".orbitdeck" / ".env"
     text = env_file.read_text(encoding="utf-8")
     assert "MODEL=fireworks/test-model" in text
     assert json.loads(dotenv_values_from_text(text)["FIREWORKS_API_KEY"]) == [
@@ -1609,7 +1597,7 @@ def test_admin_apply_writes_gemini_key_and_masks_preview(
     body = response_object(response)
     assert body["applied"] is True
     assert "GEMINI_API_KEY=********" in string_payload(body["env_preview"])
-    env_file = tmp_path / ".gravityroute" / ".env"
+    env_file = tmp_path / ".orbitdeck" / ".env"
     text = env_file.read_text(encoding="utf-8")
     assert "MODEL=gemini/models/gemini-3.1-flash-lite" in text
     assert json.loads(dotenv_values_from_text(text)["GEMINI_API_KEY"]) == ["gm-secret"]
@@ -1637,7 +1625,7 @@ def test_admin_apply_writes_groq_key_and_masks_preview(
     body = response_object(response)
     assert body["applied"] is True
     assert "GROQ_API_KEY=********" in string_payload(body["env_preview"])
-    env_file = tmp_path / ".gravityroute" / ".env"
+    env_file = tmp_path / ".orbitdeck" / ".env"
     text = env_file.read_text(encoding="utf-8")
     assert "MODEL=groq/llama-3.3-70b-versatile" in text
     assert json.loads(dotenv_values_from_text(text)["GROQ_API_KEY"]) == ["gq-secret"]
@@ -1665,7 +1653,7 @@ def test_admin_apply_writes_sambanova_key_and_masks_preview(
     body = response_object(response)
     assert body["applied"] is True
     assert "SAMBANOVA_API_KEY=********" in string_payload(body["env_preview"])
-    env_file = tmp_path / ".gravityroute" / ".env"
+    env_file = tmp_path / ".orbitdeck" / ".env"
     text = env_file.read_text(encoding="utf-8")
     assert "MODEL=sambanova/Meta-Llama-3.3-70B-Instruct" in text
     assert json.loads(dotenv_values_from_text(text)["SAMBANOVA_API_KEY"]) == [
@@ -1695,7 +1683,7 @@ def test_admin_apply_writes_cerebras_key_and_masks_preview(
     body = response_object(response)
     assert body["applied"] is True
     assert "CEREBRAS_API_KEY=********" in string_payload(body["env_preview"])
-    env_file = tmp_path / ".gravityroute" / ".env"
+    env_file = tmp_path / ".orbitdeck" / ".env"
     text = env_file.read_text(encoding="utf-8")
     assert "MODEL=cerebras/llama3.1-8b" in text
     assert json.loads(dotenv_values_from_text(text)["CEREBRAS_API_KEY"]) == [
@@ -1726,7 +1714,7 @@ def test_admin_apply_writes_bedrock_region_config_and_masks_key(
     body = response_object(response)
     assert body["applied"] is True
     assert "AWS_BEARER_TOKEN_BEDROCK=********" in string_payload(body["env_preview"])
-    env_file = tmp_path / ".gravityroute" / ".env"
+    env_file = tmp_path / ".orbitdeck" / ".env"
     text = env_file.read_text(encoding="utf-8")
     assert "MODEL=bedrock/openai.gpt-oss-120b" in text
     assert json.loads(dotenv_values_from_text(text)["AWS_BEARER_TOKEN_BEDROCK"]) == [
@@ -1759,7 +1747,7 @@ def test_admin_apply_writes_cloudflare_fields_and_masks_preview(
     assert body["applied"] is True
     assert "CLOUDFLARE_API_TOKEN=********" in string_payload(body["env_preview"])
     assert "CLOUDFLARE_ACCOUNT_ID=cf-account" in string_payload(body["env_preview"])
-    env_file = tmp_path / ".gravityroute" / ".env"
+    env_file = tmp_path / ".orbitdeck" / ".env"
     text = env_file.read_text(encoding="utf-8")
     assert "MODEL=cloudflare/@cf/moonshotai/kimi-k2.6" in text
     assert json.loads(dotenv_values_from_text(text)["CLOUDFLARE_API_TOKEN"]) == [
@@ -1791,7 +1779,7 @@ def test_admin_apply_writes_huggingface_key_and_masks_preview(
     assert body["applied"] is True
     assert body["pending_fields"] == []
     assert "HUGGINGFACE_API_KEY=********" in string_payload(body["env_preview"])
-    env_file = tmp_path / ".gravityroute" / ".env"
+    env_file = tmp_path / ".orbitdeck" / ".env"
     text = env_file.read_text(encoding="utf-8")
     assert "MODEL=huggingface/openai/gpt-oss-120b:fastest" in text
     assert json.loads(dotenv_values_from_text(text)["HUGGINGFACE_API_KEY"]) == [
@@ -1816,7 +1804,7 @@ def test_admin_constructor_captured_setting_requires_restart(
 ) -> None:
     _set_home(monkeypatch, tmp_path)
     _clear_process_config(monkeypatch)
-    env_file = tmp_path / ".gravityroute" / ".env"
+    env_file = tmp_path / ".orbitdeck" / ".env"
     env_file.parent.mkdir(parents=True)
     env_file.write_text(f"{key}={initial}\n", encoding="utf-8")
     app = create_test_app()
@@ -1861,7 +1849,7 @@ def test_admin_apply_writes_cohere_key_and_masks_preview(
     body = response_object(response)
     assert body["applied"] is True
     assert "COHERE_API_KEY=********" in string_payload(body["env_preview"])
-    env_file = tmp_path / ".gravityroute" / ".env"
+    env_file = tmp_path / ".orbitdeck" / ".env"
     text = env_file.read_text(encoding="utf-8")
     assert "MODEL=cohere/command-a-plus-05-2026" in text
     assert json.loads(dotenv_values_from_text(text)["COHERE_API_KEY"]) == [
@@ -1891,7 +1879,7 @@ def test_admin_apply_replaces_retired_model_and_ignores_retired_credential(
     body = response_object(response)
     assert body["applied"] is True
     assert "GITHUB_MODELS_TOKEN" not in string_payload(body["env_preview"])
-    env_file = tmp_path / ".gravityroute" / ".env"
+    env_file = tmp_path / ".orbitdeck" / ".env"
     text = env_file.read_text(encoding="utf-8")
     assert "MODEL=" not in text
     assert "GITHUB_MODELS_TOKEN" not in text
@@ -1902,14 +1890,14 @@ def test_admin_apply_preserves_hidden_diagnostics_and_smoke_values(
 ) -> None:
     _set_home(monkeypatch, tmp_path)
     _clear_process_config(monkeypatch)
-    env_file = tmp_path / ".gravityroute" / ".env"
+    env_file = tmp_path / ".orbitdeck" / ".env"
     env_file.parent.mkdir(parents=True)
     env_file.write_text(
         "\n".join(
             [
                 "MODEL=nvidia_nim/old-model",
                 "LOG_RAW_API_PAYLOADS=true",
-                "GR_SMOKE_MODEL_ZAI=zai/smoke-model",
+                "OD_SMOKE_MODEL_ZAI=zai/smoke-model",
                 "",
             ]
         ),
@@ -1929,7 +1917,7 @@ def test_admin_apply_preserves_hidden_diagnostics_and_smoke_values(
     text = env_file.read_text("utf-8")
     assert "MODEL=open_router/test-model" in text
     assert "LOG_RAW_API_PAYLOADS=true" in text
-    assert "GR_SMOKE_MODEL_ZAI=zai/smoke-model" in text
+    assert "OD_SMOKE_MODEL_ZAI=zai/smoke-model" in text
 
 
 def test_admin_apply_preserves_unrecognized_managed_zai_base_url(
@@ -1937,7 +1925,7 @@ def test_admin_apply_preserves_unrecognized_managed_zai_base_url(
 ) -> None:
     _set_home(monkeypatch, tmp_path)
     _clear_process_config(monkeypatch)
-    env_file = tmp_path / ".gravityroute" / ".env"
+    env_file = tmp_path / ".orbitdeck" / ".env"
     env_file.parent.mkdir(parents=True)
     env_file.write_text(
         "\n".join(
@@ -1971,7 +1959,7 @@ def test_admin_apply_preserves_unrecognized_managed_assignments(
 ) -> None:
     _set_home(monkeypatch, tmp_path)
     _clear_process_config(monkeypatch)
-    env_file = tmp_path / ".gravityroute" / ".env"
+    env_file = tmp_path / ".orbitdeck" / ".env"
     env_file.parent.mkdir(parents=True)
     env_file.write_text(
         "\n".join(
@@ -2017,7 +2005,7 @@ def test_admin_ignores_retired_request_settings_and_preserves_saved_values(
     saved = {"UNRELATED_CUSTOM_SETTING": "keep-me"}
     if already_saved:
         saved.update(retired)
-    env_file = tmp_path / ".gravityroute" / ".env"
+    env_file = tmp_path / ".orbitdeck" / ".env"
     env_file.parent.mkdir(parents=True)
     env_file.write_text(
         "\n".join(f"{key}={value}" for key, value in saved.items()) + "\n",
@@ -2162,7 +2150,7 @@ def test_restart_signal_failure_reports_saved_config_and_manual_restart(
         "admin_url": None,
         "fields": ["PORT"],
     }
-    assert "PORT=9090" in (tmp_path / ".gravityroute" / ".env").read_text()
+    assert "PORT=9090" in (tmp_path / ".orbitdeck" / ".env").read_text()
     status = response_object(client.get("/admin/api/status"))
     assert status["port"] == original_port
     assert status["pending_fields"] == ["PORT"]
@@ -2182,7 +2170,7 @@ def test_pending_restart_survives_later_apply(
 ) -> None:
     from unittest.mock import MagicMock
 
-    from gravityroute.config.loader import ManagedConfigStore
+    from orbitdeck.config.loader import ManagedConfigStore
 
     _set_home(monkeypatch, tmp_path)
     _clear_process_config(monkeypatch)
@@ -2224,7 +2212,7 @@ def test_reverting_pending_restart_restores_hot_apply(
 ) -> None:
     from unittest.mock import MagicMock
 
-    from gravityroute.config.loader import ManagedConfigStore
+    from orbitdeck.config.loader import ManagedConfigStore
 
     _set_home(monkeypatch, tmp_path)
     _clear_process_config(monkeypatch)
@@ -2278,7 +2266,7 @@ def test_admin_process_env_values_are_locked_and_not_written(
     )
 
     assert response.status_code == 200
-    env_file = tmp_path / ".gravityroute" / ".env"
+    env_file = tmp_path / ".orbitdeck" / ".env"
     assert "deepseek/managed-model" not in env_file.read_text("utf-8")
 
 
@@ -2306,7 +2294,7 @@ def test_admin_process_model_fallbacks_are_locked_and_not_written(
     )
 
     assert response.status_code == 200
-    env_file = tmp_path / ".gravityroute" / ".env"
+    env_file = tmp_path / ".orbitdeck" / ".env"
     assert "MODEL_FALLBACKS=" not in env_file.read_text("utf-8")
 
 
@@ -2341,7 +2329,7 @@ def test_admin_never_reads_arbitrary_current_directory_env(
     )
 
     assert response.status_code == 200
-    managed_text = (tmp_path / ".gravityroute" / ".env").read_text("utf-8")
+    managed_text = (tmp_path / ".orbitdeck" / ".env").read_text("utf-8")
     assert "MODEL=deepseek/deepseek-chat" not in managed_text
     assert "DEEPSEEK_API_KEY=deepseek-secret" not in managed_text
 
@@ -2351,7 +2339,7 @@ def test_admin_migration_removes_blank_required_managed_values(
 ) -> None:
     _set_home(monkeypatch, tmp_path)
     _clear_process_config(monkeypatch)
-    env_file = tmp_path / ".gravityroute" / ".env"
+    env_file = tmp_path / ".orbitdeck" / ".env"
     env_file.parent.mkdir(parents=True)
     env_file.write_text(
         "LOG_LEVEL=\nHOST=\n",
@@ -2367,7 +2355,7 @@ def test_admin_migration_removes_blank_required_managed_values(
 
     assert response.status_code == 200
     assert response.json()["applied"] is True
-    managed_text = (tmp_path / ".gravityroute" / ".env").read_text("utf-8")
+    managed_text = (tmp_path / ".orbitdeck" / ".env").read_text("utf-8")
     assert json.loads(dotenv_values_from_text(managed_text)["NVIDIA_NIM_API_KEY"]) == [
         "nim-secret"
     ]
@@ -2380,7 +2368,7 @@ def test_admin_migrates_empty_auth_token_to_explicit_disabled_state(
 ) -> None:
     _set_home(monkeypatch, tmp_path)
     _clear_process_config(monkeypatch)
-    env_file = tmp_path / ".gravityroute" / ".env"
+    env_file = tmp_path / ".orbitdeck" / ".env"
     env_file.parent.mkdir(parents=True)
     env_file.write_text(
         "ANTHROPIC_AUTH_TOKEN=\nPROVIDER_RATE_LIMIT=1\n",
@@ -2418,7 +2406,7 @@ def test_admin_apply_rejects_missing_required_value_without_writing(
 ) -> None:
     _set_home(monkeypatch, tmp_path)
     _clear_process_config(monkeypatch)
-    env_file = tmp_path / ".gravityroute" / ".env"
+    env_file = tmp_path / ".orbitdeck" / ".env"
     env_file.parent.mkdir(parents=True)
     original = "ANTHROPIC_AUTH_TOKEN=\nLOG_LEVEL=INFO\n"
     env_file.write_text(original, encoding="utf-8")
@@ -2458,7 +2446,7 @@ def test_admin_apply_clears_catalog_value_back_to_its_default(
     _set_home(monkeypatch, tmp_path)
     monkeypatch.setenv(key, "from-shell")
     _clear_process_config(monkeypatch)
-    env_file = tmp_path / ".gravityroute" / ".env"
+    env_file = tmp_path / ".orbitdeck" / ".env"
     env_file.parent.mkdir(parents=True)
     env_file.write_text(f"ANTHROPIC_AUTH_TOKEN=\n{key}={saved}\n", encoding="utf-8")
     app = create_test_app()
@@ -2485,7 +2473,7 @@ def test_admin_apply_preserves_false_and_numeric_zero(
         "/admin/api/config/apply",
         json={
             "values": {
-                "GR_OPEN_BROWSER": False,
+                "OD_OPEN_BROWSER": False,
                 "HTTP_WRITE_TIMEOUT": 0,
             }
         },
@@ -2493,8 +2481,8 @@ def test_admin_apply_preserves_false_and_numeric_zero(
 
     assert response.status_code == 200
     assert response.json()["applied"] is True
-    managed = (tmp_path / ".gravityroute" / ".env").read_text(encoding="utf-8")
-    assert "GR_OPEN_BROWSER=false" in managed
+    managed = (tmp_path / ".orbitdeck" / ".env").read_text(encoding="utf-8")
+    assert "OD_OPEN_BROWSER=false" in managed
     assert "HTTP_WRITE_TIMEOUT=0" in managed
 
 
@@ -2519,7 +2507,7 @@ def test_admin_local_provider_status_reports_reachable(
         async def get(self, url: str):
             return httpx.Response(200, json={"data": []})
 
-    with patch("gravityroute.api.admin_routes.httpx.AsyncClient", FakeAsyncClient):
+    with patch("orbitdeck.api.admin_routes.httpx.AsyncClient", FakeAsyncClient):
         response = _local_client(app).get(
             f"/admin/api/providers/{provider_id}/local-status"
         )
@@ -2552,7 +2540,7 @@ def test_admin_local_provider_status_checks_only_requested_provider(
             calls += 1
             return httpx.Response(200, json={"data": []})
 
-    with patch("gravityroute.api.admin_routes.httpx.AsyncClient", CountingAsyncClient):
+    with patch("orbitdeck.api.admin_routes.httpx.AsyncClient", CountingAsyncClient):
         response = _local_client(app).get("/admin/api/providers/lmstudio/local-status")
 
     assert response.status_code == 200
@@ -2605,7 +2593,7 @@ def test_admin_local_provider_failure_does_not_return_exception_text(
             )
 
     with patch(
-        "gravityroute.api.admin_routes.httpx.AsyncClient",
+        "orbitdeck.api.admin_routes.httpx.AsyncClient",
         return_value=FailingAsyncClient(),
     ):
         response = _local_client(app).get("/admin/api/providers/lmstudio/local-status")
@@ -2680,8 +2668,8 @@ def test_admin_launch_url_uses_loopback_for_wildcard_host() -> None:
 def test_admin_recommend_tests_models_and_drops_failures(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    from gravityroute.api import admin_routes
-    from gravityroute.application.model_recommendation import Health
+    from orbitdeck.api import admin_routes
+    from orbitdeck.application.model_recommendation import Health
 
     settings = settings_from_env(
         {"OPENROUTER_API_KEY": normalize_api_keys("open-router-key")}
@@ -2735,7 +2723,7 @@ def test_admin_recommend_tests_models_and_drops_failures(
 
 
 def test_admin_recommend_can_skip_testing(monkeypatch: pytest.MonkeyPatch) -> None:
-    from gravityroute.api import admin_routes
+    from orbitdeck.api import admin_routes
 
     async def never(*_args):
         raise AssertionError("must not probe")

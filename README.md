@@ -2,12 +2,12 @@
 
 <h1>
   <picture>
-    <source media="(prefers-color-scheme: light)" srcset="assets/gravityroute-wordmark-light.svg">
-    <img src="assets/gravityroute-wordmark-dark.svg" alt="GravityRoute" width="610">
+    <source media="(prefers-color-scheme: light)" srcset="assets/orbitdeck-wordmark-light.svg">
+    <img src="assets/orbitdeck-wordmark-dark.svg" alt="OrbitDeck" width="610">
   </picture>
 </h1>
 
-[![License: AGPL v3](https://img.shields.io/badge/License-AGPL_v3-2e7d32.svg?style=for-the-badge)](https://github.com/junaidrajpoot/gravityroute/blob/main/LICENSE)
+[![License: AGPL v3](https://img.shields.io/badge/License-AGPL_v3-2e7d32.svg?style=for-the-badge)](https://github.com/junaidrajpoot/orbitdeck/blob/main/LICENSE)
 [![Python 3.14](https://img.shields.io/badge/python-3.14-3776ab.svg?style=for-the-badge&logo=python&logoColor=white)](https://www.python.org/downloads/)
 [![Package Manager: uv](assets/package-manager-uv.svg)](https://github.com/astral-sh/uv)
 [![Testing: Pytest](https://img.shields.io/badge/Testing-Pytest-ad1457.svg?style=for-the-badge)](https://github.com/pytest-dev/pytest)
@@ -24,10 +24,10 @@
 </p>
 
 <!-- rebrand:attribution:start -->
-> **GravityRoute** is a fork of [AnyRoute CC](https://github.com/junaidrajpoot/anyroute), which is itself a fork of [free-claude-code](https://github.com/Alishahryar1/free-claude-code) by Ali Khokhar and contributors. All are licensed under the GNU AGPL v3. GravityRoute connects Google Antigravity instead of Claude Code. See [LICENSE](LICENSE); the source of every release is available in this repository.
+> **OrbitDeck** is a fork of [AnyRoute CC](https://github.com/junaidrajpoot/anyroute), which is itself a fork of [free-claude-code](https://github.com/Alishahryar1/free-claude-code) by Ali Khokhar and contributors. All are licensed under the GNU AGPL v3. OrbitDeck connects Google Antigravity instead of Claude Code. See [LICENSE](LICENSE); the source of every release is available in this repository.
 <!-- rebrand:attribution:end -->
 
-**GravityRoute** lets you use **Google Antigravity** with models from OpenRouter,
+**OrbitDeck** lets you use **Google Antigravity** with models from OpenRouter,
 NVIDIA NIM, Gemini and 60+ other providers. You manage keys, models and fallbacks
 on one page in your browser, press **Connect** once, and the models appear in
 Antigravity's own model picker.
@@ -38,39 +38,39 @@ and prices apply.
 ## Features
 
 - Use your own models in the Antigravity app, the Antigravity IDE and the `agy` CLI. One connection covers all three.
-- Nothing in Antigravity is patched. GravityRoute only fills in two sections of its settings file, and **Disconnect** puts your earlier settings back.
+- Nothing in Antigravity is patched. OrbitDeck only fills in two sections of its settings file, and **Disconnect** puts your earlier settings back.
 - Model changes you save in the browser are sent to Antigravity by themselves.
 - Each entry in the picker names the model that really answers, for example *Pro: Kimi K3.1 Pro on NVIDIA NIM*.
 - 61 supported providers, including free, paid, subscription, and local providers.
   - 1.3B+ free tokens per month.
-  - GravityRoute follows provider TOS and removes integrations if they stop being allowed.
+  - OrbitDeck follows provider TOS and removes integrations if they stop being allowed.
 - State-of-the-art reliability features so you can keep coding through provider outages:
   - Automatic retries.
   - Configurable rate limits.
   - Configurable concurrency control.
   - Automatic model/provider fallback.
   - Automatic multi-API key fallback.
-- Other tools and SDKs can also call GravityRoute through [Anthropic Messages](https://platform.claude.com/docs/en/api/messages) (`/v1/messages`), [OpenAI Chat Completions](https://platform.openai.com/docs/api-reference/chat/create) (`/v1/chat/completions`), [OpenAI Responses](https://platform.openai.com/docs/api-reference/responses/create) (`/v1/responses`), or [Gemini](https://ai.google.dev/api/generate-content) (`generateContent`). See [Use The API Directly](#use-the-api-directly).
+- Other tools and SDKs can also call OrbitDeck through [Anthropic Messages](https://platform.claude.com/docs/en/api/messages) (`/v1/messages`), [OpenAI Chat Completions](https://platform.openai.com/docs/api-reference/chat/create) (`/v1/chat/completions`), [OpenAI Responses](https://platform.openai.com/docs/api-reference/responses/create) (`/v1/responses`), or [Gemini](https://ai.google.dev/api/generate-content) (`generateContent`). See [Use The API Directly](#use-the-api-directly).
 - Runs on Windows, macOS, and Linux, with a tray / menu-bar app on Windows and macOS.
 
 Free-tier availability and limits are controlled by each provider and may change.
 
 <div align="center">
-  <img src="assets/home-page.png" alt="The GravityRoute Home page, with slots orbiting a connected Antigravity" width="760">
+  <img src="assets/home-page.png" alt="The OrbitDeck Home page, with slots orbiting a connected Antigravity" width="760">
 </div>
 
 ## Before You Connect
 
 - **Antigravity's built-in models are replaced while you are connected.** Switch back on Home at any time.
-- **The gateway setting GravityRoute uses is built into Antigravity, but Google does not document it for personal use.** Google's plans page lists custom endpoints in the app as unsupported, so an Antigravity update could change or remove it.
-- **Other devices on your network can reach GravityRoute by default.** They can use its models without a token, but not open its settings. To limit it to your own computer, set **Host** to `127.0.0.1` under **Settings**, or turn on **Require the access token**.
-- **Read [Google's Antigravity terms](https://antigravity.google/terms) and decide for yourself.** GravityRoute does not modify Antigravity and never uses your Google sign-in, but Google has not said that this setup is allowed.
+- **The gateway setting OrbitDeck uses is built into Antigravity, but Google does not document it for personal use.** Google's plans page lists custom endpoints in the app as unsupported, so an Antigravity update could change or remove it.
+- **Other devices on your network can reach OrbitDeck by default.** They can use its models without a token, but not open its settings. To limit it to your own computer, set **Host** to `127.0.0.1` under **Settings**, or turn on **Require the access token**.
+- **Read [Google's Antigravity terms](https://antigravity.google/terms) and decide for yourself.** OrbitDeck does not modify Antigravity and never uses your Google sign-in, but Google has not said that this setup is allowed.
 
-## What GravityRoute Adds
+## What OrbitDeck Adds
 
 ### Model slots
 
-A slot is a name you map to any provider model. GravityRoute has a **Default
+A slot is a name you map to any provider model. OrbitDeck has a **Default
 Model** and eight slots: Pro, Flash, Flash Lite, Architect, Planner, Builder,
 Coder and Long Context. Antigravity lists the default and every slot
 you mapped. The slot names are only labels: the text after the colon is the model
@@ -105,7 +105,7 @@ Google may use free prompts to improve its products.
 ### Switch back to Antigravity's own models
 
 Under **Antigravity is using** on Home, choose **Antigravity's own models**.
-GravityRoute disconnects, puts your earlier settings back and, on a Mac, can
+OrbitDeck disconnects, puts your earlier settings back and, on a Mac, can
 restart Antigravity for you. Your keys and slots stay saved for when you switch
 back. On Windows and Linux, reopen Antigravity yourself.
 
@@ -132,9 +132,9 @@ back. On Windows and Linux, reopen Antigravity yourself.
 - **Live timer while you wait.** If a model is quiet for 2 seconds, Antigravity
   shows "Thinking for 12s", counting up, instead of a still "Working". If every
   model then fails, the reason appears as the reply. The timer shows that
-  GravityRoute is still waiting, not how far the model has got.
+  OrbitDeck is still waiting, not how far the model has got.
 - **Whole-chain retries.** If every model fails with a temporary error before
-  any output reaches Antigravity, GravityRoute waits 5s, then 15s, then 30s, and
+  any output reaches Antigravity, OrbitDeck waits 5s, then 15s, then 30s, and
   runs the chain again, up to `MODEL_FALLBACK_RETRY_ROUNDS` times (default 2).
   Errors a retry cannot fix, such as a bad request or a long provider cooldown,
   reach Antigravity at once.
@@ -142,7 +142,7 @@ back. On Windows and Linux, reopen Antigravity yourself.
 ### One-click setup: Pick models for me
 
 Add your provider keys, open **Models** and click **Pick models for me**.
-GravityRoute looks only at the providers you added and the models they offer you
+OrbitDeck looks only at the providers you added and the models they offer you
 (respecting each provider's *Models to show* choice), sends every candidate one
 tiny test request, and proposes a model, effort and fallback chain for every
 slot: planning models for Pro, Architect and Planner, coding models for Flash,
@@ -182,7 +182,7 @@ image was left out.
 
 ### Context window
 
-GravityRoute tells Antigravity each model's real context window, up to **Largest
+OrbitDeck tells Antigravity each model's real context window, up to **Largest
 Context Window** (1M by default). A model that does not report one is listed with
 200K.
 
@@ -195,31 +195,31 @@ Context Window** (1M by default). A model that does not report one is listed wit
 macOS/Linux:
 
 ```bash
-curl -fsSL "https://raw.githubusercontent.com/junaidrajpoot/gravityroute/main/scripts/install.sh" | sh
+curl -fsSL "https://raw.githubusercontent.com/junaidrajpoot/orbitdeck/main/scripts/install.sh" | sh
 ```
 
 Windows: press the **Windows key**, type **PowerShell**, press **Enter**, and paste this.
 It does not work in Command Prompt (CMD).
 
 ```powershell
-& ([scriptblock]::Create((irm "https://raw.githubusercontent.com/junaidrajpoot/gravityroute/main/scripts/install.ps1")))
+& ([scriptblock]::Create((irm "https://raw.githubusercontent.com/junaidrajpoot/orbitdeck/main/scripts/install.ps1")))
 ```
 
-### 2. Start GravityRoute
+### 2. Start OrbitDeck
 
 #### Windows
 
-1. Press the **Windows key**, type **GravityRoute**, and press **Enter**. You can
-   also double-click the **GravityRoute** shortcut on your desktop.
-2. The Admin page opens in your browser. GravityRoute itself has no window.
+1. Press the **Windows key**, type **OrbitDeck**, and press **Enter**. You can
+   also double-click the **OrbitDeck** shortcut on your desktop.
+2. The Admin page opens in your browser. OrbitDeck itself has no window.
 3. Its icon sits next to the clock on the taskbar. If you don't see it, click the
    small **^** arrow there. Click the icon to open Admin, restart, or quit.
 
 #### macOS
 
-1. Press **Cmd+Space**, type **GravityRoute**, and press **Return**. It is also in
+1. Press **Cmd+Space**, type **OrbitDeck**, and press **Return**. It is also in
    your **Applications** folder, with a shortcut on your desktop.
-2. The Admin page opens in your browser. GravityRoute has no window and no Dock icon.
+2. The Admin page opens in your browser. OrbitDeck has no window and no Dock icon.
 3. Its icon sits in the **menu bar** at the top right of the screen. Click it to
    open Admin, restart, or quit.
 
@@ -231,15 +231,15 @@ Mac, the app goes to the **Applications** folder inside your home folder instead
 Run:
 
 ```bash
-gr-server
+od-server
 ```
 
-GravityRoute listens on `http://127.0.0.1:8790`, a port chosen so it can run next to
+OrbitDeck listens on `http://127.0.0.1:8917`, a port chosen so it can run next to
 AnyRoute CC (8462) and other local gateways. To change it, set **Port** under **Settings**.
 
 If the Admin page doesn't open by itself, go to
-[http://127.0.0.1:8790/admin](http://127.0.0.1:8790/admin). When using
-`gr-server`, keep its terminal open.
+[http://127.0.0.1:8917/admin](http://127.0.0.1:8917/admin). When using
+`od-server`, keep its terminal open.
 
 <a id="nvidia-nim-provider"></a>
 
@@ -255,7 +255,7 @@ To protect the local proxy with a bearer token, turn on **Require the
 access token** under **Settings**.
 
 **The key box is locked, or says "set on this computer"?** Your computer already
-has that key saved as an environment variable, often from another tool. GravityRoute
+has that key saved as an environment variable, often from another tool. OrbitDeck
 uses it, so you can go straight to step 4. To use a different key, remove the
 old one first. For OpenRouter it is called `OPENROUTER_API_KEY`:
 
@@ -265,7 +265,7 @@ old one first. For OpenRouter it is called `OPENROUTER_API_KEY`:
 - **macOS and Linux:** remove its line from your shell file, usually `.zshrc` or
   `.bashrc` in your home folder.
 
-Then quit GravityRoute, restart your computer, and open GravityRoute again.
+Then quit OrbitDeck, restart your computer, and open OrbitDeck again.
 
 ### 4. Connect Antigravity
 
@@ -273,13 +273,13 @@ Then quit GravityRoute, restart your computer, and open GravityRoute again.
 2. Quit Antigravity completely, then open it again.
 3. Pick a model from the model picker.
 
-Keep GravityRoute running while you use Antigravity. In a terminal, `gr-agy` starts
-GravityRoute if needed and then runs the `agy` CLI through it.
+Keep OrbitDeck running while you use Antigravity. In a terminal, `od-agy` starts
+OrbitDeck if needed and then runs the `agy` CLI through it.
 
 ## Choose A Provider
 
 1. Open a provider link below for its key, models, or setup instructions.
-2. In the GravityRoute page, configure the listed setting. For OpenAI / ChatGPT
+2. In the OrbitDeck page, configure the listed setting. For OpenAI / ChatGPT
    subscription access, use **Providers → OAuth providers** instead.
 3. Search the `MODEL` dropdown and select a model. If the provider cannot list
    models, enter `<provider-id>/<exact-provider-model-id>` manually.
@@ -289,22 +289,22 @@ Optional: add an ordered **Shared backups** list under **Models**. It
 applies to Antigravity and every API client. A failed request may reach and consume usage
 from more than one provider before succeeding.
 
-Provider modals support numbered API keys. Use **Add key**, remove rows, or drag their handles to reorder them. GravityRoute uses key 1.
+Provider modals support numbered API keys. Use **Add key**, remove rows, or drag their handles to reorder them. OrbitDeck uses key 1.
 
 For another API endpoint, open **Providers → Your own endpoints → Add provider**. Enter its API base URL, optional keys, and API format. Leave **Model IDs** empty to discover models automatically, or enter one upstream model ID per line. Save, then select a model in **Model Config**.
 
 <details>
 <summary><strong>Provider catalog</strong></summary>
 
-| Provider | GravityRoute page setting | Example `MODEL` |
+| Provider | OrbitDeck page setting | Example `MODEL` |
 | --- | --- | --- |
 | [NVIDIA NIM](https://build.nvidia.com/settings/api-keys) | `NVIDIA_NIM_API_KEY` | `nvidia_nim/nvidia/nemotron-3-ultra-550b-a55b` |
 | [OpenRouter](https://openrouter.ai/keys) | `OPENROUTER_API_KEY` | `open_router/openrouter/free` |
 | [Groq](https://console.groq.com/keys) | `GROQ_API_KEY` | `groq/llama-3.3-70b-versatile` |
 | [ClinePass](https://docs.cline.bot/getting-started/clinepass) | `CLINE_API_KEY` | `cline_pass/cline-pass/kimi-k3` |
-| [OpenAI / ChatGPT](https://learn.chatgpt.com/docs/auth) | Connect ChatGPT in the GravityRoute page | `openai/<model-id>` |
+| [OpenAI / ChatGPT](https://learn.chatgpt.com/docs/auth) | Connect ChatGPT in the OrbitDeck page | `openai/<model-id>` |
 | [OpenAI API](https://platform.openai.com/api-keys) | `OPENAI_API_KEY` | `openai_api/gpt-5.6-sol` |
-| [GitHub Copilot](https://docs.github.com/en/copilot/how-tos/copilot-sdk/auth/authenticate) | Connect GitHub Copilot in the GravityRoute page | `github_copilot/<model-id>` |
+| [GitHub Copilot](https://docs.github.com/en/copilot/how-tos/copilot-sdk/auth/authenticate) | Connect GitHub Copilot in the OrbitDeck page | `github_copilot/<model-id>` |
 | [xAI (Grok)](https://console.x.ai/team/default/api-keys) | `XAI_API_KEY` | `xai/grok-4.5` |
 | [Alibaba Cloud](https://www.alibabacloud.com/help/en/model-studio/get-api-key) | `ALIBABA_CLOUD_API_KEY` | `alibaba_cloud/<model-id>` |
 | [QwenCloud Token Plan](https://home.qwencloud.com/api-keys) | `QWENCLOUD_API_KEY` | `qwencloud/qwen3.7-plus` |
@@ -368,7 +368,7 @@ For another API endpoint, open **Providers → Your own endpoints → Add provid
 <summary><strong>Provider-specific setup</strong></summary>
 
 - OpenAI / ChatGPT uses your ChatGPT subscription rather than an API key. Connect from
-  **Providers → Sign in with an account → OpenAI / ChatGPT → Connect** in the GravityRoute page
+  **Providers → Sign in with an account → OpenAI / ChatGPT → Connect** in the OrbitDeck page
   and finish signing in through your browser. Restart Antigravity after connecting.
 - Anthropic uses a separately billed API key. Add it under
   **Providers → Cloud providers → Anthropic → Configure**, then choose a discovered
@@ -417,7 +417,7 @@ For another API endpoint, open **Providers → Your own endpoints → Add provid
 <details>
 <summary><strong>Local provider setup</strong></summary>
 
-GravityRoute automatically discovers models from running local servers at startup. If you start a server later, click **Refresh models** in Admin to add its models to the picker.
+OrbitDeck automatically discovers models from running local servers at startup. If you start a server later, click **Refresh models** in Admin to add its models to the picker.
 
 ### LM Studio
 
@@ -445,7 +445,7 @@ Provider cards show the checked endpoint and response time, with a useful messag
 
 `MODEL` is the fallback for every request. Select a model for `MODEL_FABLE`, `MODEL_OPUS`, `MODEL_SONNET`, or `MODEL_HAIKU` to give that slot its own model. Select **None** to use `MODEL`.
 
-In **Models**, add **Shared backups** in the order GravityRoute should try them if the selected model fails. Each fallback has its own reasoning effort: **Inherit**, **Off**, **From client**, **Low**, **Medium**, **High**, **X-High**, or **Max**.
+In **Models**, add **Shared backups** in the order OrbitDeck should try them if the selected model fails. Each fallback has its own reasoning effort: **Inherit**, **Off**, **From client**, **Low**, **Medium**, **High**, **X-High**, or **Max**.
 
 Choose a model, effort, and API key number in the bottom row, then click **+**. **Key 1**, **Key 2**, and so on refer to the current numbered keys in that provider's settings. Edit the selections in place, drag the handle to change the order, or click the red trash button to remove a fallback.
 
@@ -475,10 +475,10 @@ Open **Models** and choose an effort beside each model. **Default effort** start
 **Connect** changes one file, `~/.gemini/config/config.json`, which the Antigravity
 app, IDE and CLI share. It sets the `gateway` and `models` sections and leaves the
 rest alone. Your earlier values are kept in
-`~/.gravityroute/antigravity-connection.json`, and **Disconnect** restores them.
+`~/.orbitdeck/antigravity-connection.json`, and **Disconnect** restores them.
 
 - **Changed a model?** Antigravity's list updates by itself. Reopen Antigravity to see it.
-- **Models missing?** Check that GravityRoute is running and the page says *Connected*. Variables starting with `AGY_LLM_GATEWAY_` override the file, so remove old ones.
+- **Models missing?** Check that OrbitDeck is running and the page says *Connected*. Variables starting with `AGY_LLM_GATEWAY_` override the file, so remove old ones.
 - **Work computer?** Your organization's Antigravity policy can override these settings.
 
 <a id="use-the-api-directly"></a>
@@ -486,18 +486,18 @@ rest alone. Your earlier values are kept in
 ## Use The API Directly
 
 Antigravity is the supported client, but any client or SDK for these APIs can
-call GravityRoute. Set the base URL to
-`http://127.0.0.1:8790/v1` for OpenAI clients and `http://127.0.0.1:8790` for
+call OrbitDeck. Set the base URL to
+`http://127.0.0.1:8917/v1` for OpenAI clients and `http://127.0.0.1:8917` for
 Anthropic and Gemini clients.
-Every GravityRoute model works on every endpoint. If the access token
+Every OrbitDeck model works on every endpoint. If the access token
 is required, use its token as the client's API key, or add
 `-H "Authorization: Bearer <token>"` to each `curl` request.
-List the available models with `curl "http://127.0.0.1:8790/v1/models?view=messages"`.
+List the available models with `curl "http://127.0.0.1:8917/v1/models?view=messages"`.
 
 [`POST /v1/messages`](https://platform.claude.com/docs/en/api/messages):
 
 ```bash
-curl http://127.0.0.1:8790/v1/messages \
+curl http://127.0.0.1:8917/v1/messages \
   -H "Content-Type: application/json" \
   -d '{
     "model": "nvidia_nim/nvidia/nemotron-3-ultra-550b-a55b",
@@ -509,7 +509,7 @@ curl http://127.0.0.1:8790/v1/messages \
 [`POST /v1/chat/completions`](https://platform.openai.com/docs/api-reference/chat/create):
 
 ```bash
-curl http://127.0.0.1:8790/v1/chat/completions \
+curl http://127.0.0.1:8917/v1/chat/completions \
   -H "Content-Type: application/json" \
   -d '{
     "model": "nvidia_nim/nvidia/nemotron-3-ultra-550b-a55b",
@@ -520,7 +520,7 @@ curl http://127.0.0.1:8790/v1/chat/completions \
 [`POST /v1/responses`](https://platform.openai.com/docs/api-reference/responses/create):
 
 ```bash
-curl http://127.0.0.1:8790/v1/responses \
+curl http://127.0.0.1:8917/v1/responses \
   -H "Content-Type: application/json" \
   -d '{
     "model": "nvidia_nim/nvidia/nemotron-3-ultra-550b-a55b",
@@ -531,7 +531,7 @@ curl http://127.0.0.1:8790/v1/responses \
 [`POST /v1/models/{model}:generateContent`](https://ai.google.dev/api/generate-content):
 
 ```bash
-curl http://127.0.0.1:8790/v1/models/nvidia_nim/nvidia/nemotron-3-ultra-550b-a55b:generateContent \
+curl http://127.0.0.1:8917/v1/models/nvidia_nim/nvidia/nemotron-3-ultra-550b-a55b:generateContent \
   -H "Content-Type: application/json" \
   -d '{"contents": [{"role": "user", "parts": [{"text": "Hello!"}]}]}'
 ```
@@ -542,30 +542,30 @@ Responses replies always stream. To stream Messages or Chat Completions replies,
 
 ## Manage Your Installation
 
-Run `gr-server --version` to check the installed version without starting GravityRoute.
+Run `od-server --version` to check the installed version without starting OrbitDeck.
 
 ### Update
 
-Stop all running GravityRoute commands, then run:
+Stop all running OrbitDeck commands, then run:
 
 ```sh
-gr-update
+od-update
 ```
 
-`gr-update` installs the latest GravityRoute release unless you already have it.
+`od-update` installs the latest OrbitDeck release unless you already have it.
 
-If `gr-update` is unavailable or fails, try running the [install command](#install) again.
+If `od-update` is unavailable or fails, try running the [install command](#install) again.
 
-To reinstall GravityRoute while already up to date, run the [installer](#install) directly.
+To reinstall OrbitDeck while already up to date, run the [installer](#install) directly.
 
 ### Uninstall
 
-Stop every running GravityRoute command and quit Antigravity before uninstalling. Your earlier Antigravity settings are restored.
+Stop every running OrbitDeck command and quit Antigravity before uninstalling. Your earlier Antigravity settings are restored.
 
 **Removes**
 
-- GravityRoute, including its desktop launcher and commands
-- `~/.gravityroute/`
+- OrbitDeck, including its desktop launcher and commands
+- `~/.orbitdeck/`
 
 **Keeps**
 
@@ -575,13 +575,13 @@ Stop every running GravityRoute command and quit Antigravity before uninstalling
 macOS/Linux:
 
 ```bash
-curl -fsSL "https://raw.githubusercontent.com/junaidrajpoot/gravityroute/main/scripts/uninstall.sh" | sh
+curl -fsSL "https://raw.githubusercontent.com/junaidrajpoot/orbitdeck/main/scripts/uninstall.sh" | sh
 ```
 
 Windows PowerShell:
 
 ```powershell
-& ([scriptblock]::Create((irm "https://raw.githubusercontent.com/junaidrajpoot/gravityroute/main/scripts/uninstall.ps1")))
+& ([scriptblock]::Create((irm "https://raw.githubusercontent.com/junaidrajpoot/orbitdeck/main/scripts/uninstall.ps1")))
 ```
 
 ## Project Links
@@ -589,10 +589,10 @@ Windows PowerShell:
 For a problem after installation, run the command below and paste its output into your bug report.
 
 ```bash
-gr-doctor
+od-doctor
 ```
 
-- [Report bugs or request features](https://github.com/junaidrajpoot/gravityroute/issues)
+- [Report bugs or request features](https://github.com/junaidrajpoot/orbitdeck/issues)
 - [Contributing guide](CONTRIBUTING.md)
 
 ## Maintainers

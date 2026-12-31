@@ -1,5 +1,5 @@
-from gravityroute.core.json_types import JsonObject
-from gravityroute.core.openai_chat import (
+from orbitdeck.core.json_types import JsonObject
+from orbitdeck.core.openai_chat import (
     close_chat_tool_result_turns,
 )
 

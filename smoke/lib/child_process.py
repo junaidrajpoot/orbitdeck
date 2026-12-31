@@ -1,7 +1,7 @@
 """Child-process commands for smoke (avoid nested ``uv run`` on Windows).
 
 Nested ``uv run`` can try to refresh console scripts while they are locked
-(``gr-server.exe`` in use), causing flaky smoke. The smoke runner is
+(``od-server.exe`` in use), causing flaky smoke. The smoke runner is
 already executed under the project environment (``uv run pytest``), so children
 should use the same interpreter.
 """
@@ -20,19 +20,19 @@ def cmd_python_c(script: str) -> list[str]:
     return [python_exe(), "-c", script]
 
 
-def cmd_gr_version() -> list[str]:
+def cmd_od_version() -> list[str]:
     return [
         python_exe(),
         "-c",
         (
             "import sys; "
-            "sys.argv = ['gr-server', '--version']; "
-            "from gravityroute.cli.entrypoints import serve; serve()"
+            "sys.argv = ['od-server', '--version']; "
+            "from orbitdeck.cli.entrypoints import serve; serve()"
         ),
     ]
 
 
-def cmd_gr_server() -> list[str]:
+def cmd_od_server() -> list[str]:
     return [
         python_exe(),
         "-c",

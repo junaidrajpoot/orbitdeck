@@ -5,16 +5,16 @@ from itertools import pairwise
 
 import pytest
 
-from gravityroute.api.request_outcomes import _observe_event
-from gravityroute.application.response_collection import WireProtocol
-from gravityroute.core.anthropic.sse import SSEEvent, parse_sse_text
-from gravityroute.core.continuation_stream import ContinuationStream
-from gravityroute.core.json_types import JsonObject
-from gravityroute.core.request_outcomes import (
+from orbitdeck.api.request_outcomes import _observe_event
+from orbitdeck.application.response_collection import WireProtocol
+from orbitdeck.core.anthropic.sse import SSEEvent, parse_sse_text
+from orbitdeck.core.continuation_stream import ContinuationStream
+from orbitdeck.core.json_types import JsonObject
+from orbitdeck.core.request_outcomes import (
     RequestOutcome,
     current_request_outcome,
 )
-from gravityroute.providers.admission import (
+from orbitdeck.providers.admission import (
     ProviderAdmissionController,
     ProviderExecutionState,
 )
@@ -65,7 +65,7 @@ async def test_retention_failure_does_not_claim_a_partial_final_snapshot(
     monkeypatch: pytest.MonkeyPatch, protocol: str, wire: WireProtocol, continuing: bool
 ) -> None:
     monkeypatch.setattr(
-        "gravityroute.core.delivered_response.RECOVERY_RETENTION_BYTES", 1200
+        "orbitdeck.core.delivered_response.RECOVERY_RETENTION_BYTES", 1200
     )
 
     def reply(bodies: list[JsonObject]):
@@ -92,7 +92,7 @@ async def test_failed_frame_keeps_error_category_and_finishes_execution(
 ) -> None:
     if limited:
         monkeypatch.setattr(
-            "gravityroute.core.delivered_response.RECOVERY_RETENTION_BYTES", 1200
+            "orbitdeck.core.delivered_response.RECOVERY_RETENTION_BYTES", 1200
         )
     executions = []
     original = ProviderAdmissionController.start_execution
@@ -194,7 +194,7 @@ async def test_cap_during_closures_does_not_turn_pure_echo_into_success(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     monkeypatch.setattr(
-        "gravityroute.core.delivered_response.RECOVERY_RETENTION_BYTES", 1200
+        "orbitdeck.core.delivered_response.RECOVERY_RETENTION_BYTES", 1200
     )
     async with _harness(
         "responses",
@@ -218,7 +218,7 @@ async def test_cap_failure_formatting_does_not_reenter_a_failed_mapper(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     monkeypatch.setattr(
-        "gravityroute.core.delivered_response.RECOVERY_RETENTION_BYTES", 1200
+        "orbitdeck.core.delivered_response.RECOVERY_RETENTION_BYTES", 1200
     )
     original = ContinuationStream.prepare
 

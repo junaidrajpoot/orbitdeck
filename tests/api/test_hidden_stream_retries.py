@@ -11,21 +11,21 @@ import httpx
 import pytest
 from openai.types.chat import ChatCompletionChunk
 
-from gravityroute.api.response_streams import bind_response_lifetime
-from gravityroute.application.model_fallback import stream_model_candidates
-from gravityroute.application.response_collection import WireProtocol
-from gravityroute.application.routing import ProviderModelCandidate
-from gravityroute.core.anthropic import aggregate_anthropic_sse_to_message
-from gravityroute.core.anthropic.passthrough import NativeMessagesRequest
-from gravityroute.core.anthropic.sse import parse_sse_text
-from gravityroute.core.json_types import JsonObject, load_json_value
-from gravityroute.core.stream_delivery import current_stream_delivery
-from gravityroute.core.stream_output import StreamOutput
-from gravityroute.providers.nvidia_nim import NvidiaNimProvider
-from gravityroute.providers.nvidia_nim.client import NvidiaNimChatBehavior
-from gravityroute.providers.openai_chat.presentation import ChatStreamPresenter
-from gravityroute.providers.openai_stream import OpenAIStreamAdapter
-from gravityroute.providers.recovery_errors import RetryableProviderProtocolError
+from orbitdeck.api.response_streams import bind_response_lifetime
+from orbitdeck.application.model_fallback import stream_model_candidates
+from orbitdeck.application.response_collection import WireProtocol
+from orbitdeck.application.routing import ProviderModelCandidate
+from orbitdeck.core.anthropic import aggregate_anthropic_sse_to_message
+from orbitdeck.core.anthropic.passthrough import NativeMessagesRequest
+from orbitdeck.core.anthropic.sse import parse_sse_text
+from orbitdeck.core.json_types import JsonObject, load_json_value
+from orbitdeck.core.stream_delivery import current_stream_delivery
+from orbitdeck.core.stream_output import StreamOutput
+from orbitdeck.providers.nvidia_nim import NvidiaNimProvider
+from orbitdeck.providers.nvidia_nim.client import NvidiaNimChatBehavior
+from orbitdeck.providers.openai_chat.presentation import ChatStreamPresenter
+from orbitdeck.providers.openai_stream import OpenAIStreamAdapter
+from orbitdeck.providers.recovery_errors import RetryableProviderProtocolError
 from tests.api.test_response_streams import _serve
 from tests.api.test_tool_call_buffer import _response
 from tests.api.test_tool_call_buffer_transports import _tools

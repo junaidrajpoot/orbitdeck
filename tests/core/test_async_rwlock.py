@@ -2,7 +2,7 @@ import asyncio
 
 import pytest
 
-from gravityroute.core.async_rwlock import AsyncReadWriteLock
+from orbitdeck.core.async_rwlock import AsyncReadWriteLock
 
 
 @pytest.mark.asyncio

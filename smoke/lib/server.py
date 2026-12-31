@@ -11,9 +11,9 @@ from pathlib import Path
 
 import httpx
 
-from gravityroute.cli.process_registry import kill_pid_tree_best_effort
+from orbitdeck.cli.process_registry import kill_pid_tree_best_effort
 
-from .child_process import cmd_gr_server
+from .child_process import cmd_od_server
 from .config import SmokeConfig, redacted
 from .server_runtime import server_environment
 
@@ -54,14 +54,14 @@ def start_server(
             "HOST": "127.0.0.1",
             "PORT": str(port),
             "LOG_FILE": str(log_path),
-            "GR_OPEN_BROWSER": "0",
+            "OD_OPEN_BROWSER": "0",
             "PYTHONUNBUFFERED": "1",
         }
     )
     if env_overrides:
         env.update(env_overrides)
 
-    cmd = command or cmd_gr_server()
+    cmd = command or cmd_od_server()
 
     caller_home = any(key in (env_overrides or {}) for key in ("HOME", "USERPROFILE"))
     with (

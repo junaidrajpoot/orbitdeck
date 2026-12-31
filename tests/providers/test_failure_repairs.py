@@ -5,7 +5,7 @@ from typing import Literal
 
 import pytest
 
-from gravityroute.providers.stream_failure_resolution import (
+from orbitdeck.providers.stream_failure_resolution import (
     Repair,
     Stage,
     repairs,

@@ -10,24 +10,24 @@ from httpx2 import Request, Response
 from openai.types.chat.chat_completion_chunk import ChatCompletionChunk
 from openai.types.completion_usage import CompletionUsage, PromptTokensDetails
 
-from gravityroute.application.response_collection import collected_frames
-from gravityroute.core.anthropic import ReasoningReplayMode
-from gravityroute.core.anthropic.models import MessagesRequest
-from gravityroute.core.anthropic.sse import parse_sse_text
-from gravityroute.core.anthropic.sse_aggregation import (
+from orbitdeck.application.response_collection import collected_frames
+from orbitdeck.core.anthropic import ReasoningReplayMode
+from orbitdeck.core.anthropic.models import MessagesRequest
+from orbitdeck.core.anthropic.sse import parse_sse_text
+from orbitdeck.core.anthropic.sse_aggregation import (
     aggregate_anthropic_sse_to_message,
 )
-from gravityroute.core.json_types import JsonObject
-from gravityroute.core.openai_responses import OpenAIResponsesRequest
-from gravityroute.core.reasoning import DEFAULT_REASONING_POLICY, ReasoningPolicy
-from gravityroute.providers.openai_chat import (
+from orbitdeck.core.json_types import JsonObject
+from orbitdeck.core.openai_responses import OpenAIResponsesRequest
+from orbitdeck.core.reasoning import DEFAULT_REASONING_POLICY, ReasoningPolicy
+from orbitdeck.providers.openai_chat import (
     OpenAIChatBehavior,
     OpenAIChatProfile,
     OpenAIChatProvider,
     OpenAIChatRequestPolicy,
 )
-from gravityroute.providers.openai_chat.reasoning import NO_REASONING
-from gravityroute.providers.openai_chat.usage import (
+from orbitdeck.providers.openai_chat.reasoning import NO_REASONING
+from orbitdeck.providers.openai_chat.usage import (
     clone_without_stream_usage,
     is_stream_usage_rejection,
     request_stream_usage,

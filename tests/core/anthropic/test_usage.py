@@ -2,7 +2,7 @@ from typing import cast
 
 import pytest
 
-from gravityroute.core.anthropic.usage import anthropic_input_usage_fields
+from orbitdeck.core.anthropic.usage import anthropic_input_usage_fields
 
 
 @pytest.mark.parametrize(

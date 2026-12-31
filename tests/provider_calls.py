@@ -2,10 +2,10 @@
 
 from collections.abc import Mapping
 
-from gravityroute.application.model_metadata import ProviderModelInfo
-from gravityroute.application.ports import ProviderCall
-from gravityroute.core.reasoning import DEFAULT_REASONING_POLICY, ReasoningPolicy
-from gravityroute.core.stream_recovery import ContinuationSeed
+from orbitdeck.application.model_metadata import ProviderModelInfo
+from orbitdeck.application.ports import ProviderCall
+from orbitdeck.core.reasoning import DEFAULT_REASONING_POLICY, ReasoningPolicy
+from orbitdeck.core.stream_recovery import ContinuationSeed
 
 
 def provider_call(

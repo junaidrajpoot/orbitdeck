@@ -10,7 +10,7 @@ Set-StrictMode -Version Latest
 $ErrorActionPreference = "Stop"
 $ProgressPreference = "SilentlyContinue"
 
-# Windows PowerShell started from a PowerShell 7 terminal (as gr-update.cmd is) inherits
+# Windows PowerShell started from a PowerShell 7 terminal (as od-update.cmd is) inherits
 # pwsh's module paths, then fails to autoload its own built-in modules here and in every
 # vendor installer we start. Drop the pwsh paths, as pwsh does when it starts powershell.exe.
 if ($PSVersionTable.PSEdition -ne "Core" -and $env:PSModulePath) {
@@ -29,7 +29,7 @@ if ($PSVersionTable.PSEdition -ne "Core" -and $env:PSModulePath) {
 $PythonRequest = "<release-python>"
 $MinUvVersion = "<release-uv-minimum>"
 $UvInstallUrl = "https://astral.sh/uv/install.ps1"
-$ArInstallVersion = [Environment]::GetEnvironmentVariable("GR_INSTALL_VERSION")
+$ArInstallVersion = [Environment]::GetEnvironmentVariable("OD_INSTALL_VERSION")
 $ArReleasePattern = '\A(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\z'
 $script:InstallLog = ""
 $script:InstallLogWarning = $false
@@ -42,23 +42,23 @@ $script:InstallStageCount = 0
 $script:ArVerified = $false
 $script:DesktopReady = $false
 $ArCommands = @(
-    # Every entry point, so updates stop running GravityRoute processes before replacement.
-    "gr-desktop",
-    "gr-server",
-    "gr-agy",
-    "gr-doctor",
-    "gr-update",
-    "gravityroute"
+    # Every entry point, so updates stop running OrbitDeck processes before replacement.
+    "od-desktop",
+    "od-server",
+    "od-agy",
+    "od-doctor",
+    "od-update",
+    "orbitdeck"
 )
 
 function Show-Usage {
     @"
 Usage: install.ps1 [options]
 
-Installs or updates GravityRoute.
+Installs or updates OrbitDeck.
 
 Options:
-  -Update                Skip when GravityRoute is already this release or newer.
+  -Update                Skip when OrbitDeck is already this release or newer.
   -DryRun                Print commands without running them.
   -Help                  Show this help text.
 "@
@@ -90,10 +90,10 @@ function Write-InstallLog {
 function Initialize-InstallLog {
     if ($DryRun) { return }
     try {
-        $directory = Join-Path $env:USERPROFILE ".gravityroute\logs"
+        $directory = Join-Path $env:USERPROFILE ".orbitdeck\logs"
         [void] [IO.Directory]::CreateDirectory($directory)
         $script:InstallLog = Join-Path $directory ("install-$(Get-Date -Format yyyyMMdd-HHmmss)-$([guid]::NewGuid().ToString('N')).log")
-        Write-InstallLog "Starting GravityRoute installer"
+        Write-InstallLog "Starting OrbitDeck installer"
     }
     catch {
         $script:InstallLogWarning = $true
@@ -130,13 +130,13 @@ function Get-InstallerRetryCommand {
     $prefix = ""
     $installerRef = "main"
     if ($ArInstallVersion) {
-        $prefix = "`$env:GR_INSTALL_VERSION = '$ArInstallVersion'; "
+        $prefix = "`$env:OD_INSTALL_VERSION = '$ArInstallVersion'; "
         $installerRef = "v$ArInstallVersion"
     }
     if ($script:InstallerPath -and (Test-Path -LiteralPath $script:InstallerPath -PathType Leaf)) {
         return $prefix + "& " + (Format-Command $script:InstallerPath)
     }
-    return $prefix + "& ([scriptblock]::Create((irm 'https://raw.githubusercontent.com/junaidrajpoot/gravityroute/$installerRef/scripts/install.ps1')))"
+    return $prefix + "& ([scriptblock]::Create((irm 'https://raw.githubusercontent.com/junaidrajpoot/orbitdeck/$installerRef/scripts/install.ps1')))"
 }
 
 function Show-InstallReport {
@@ -341,21 +341,21 @@ function Add-KnownBinDirectories {
     }
 }
 
-# An update stops GravityRoute's own background server first (Antigravity CLI
-# sessions, which gr-agy runs, are left alone) and reopens the desktop app afterwards.
+# An update stops OrbitDeck's own background server first (Antigravity CLI
+# sessions, which od-agy runs, are left alone) and reopens the desktop app afterwards.
 $script:RestartArDesktop = $false
 
 function Stop-ArServersForUpdate {
     if ($DryRun -or -not $Update) { return }
     $stopped = @()
-    foreach ($commandName in @("gr-desktop", "gr-server")) {
+    foreach ($commandName in @("od-desktop", "od-server")) {
         foreach ($process in @(Get-Process -Name $commandName -ErrorAction SilentlyContinue)) {
-            if ($commandName -eq "gr-desktop") { $script:RestartArDesktop = $true }
+            if ($commandName -eq "od-desktop") { $script:RestartArDesktop = $true }
             $stopped += $process
         }
     }
     if ($stopped.Count -eq 0) { return }
-    Write-Step "Stopping the running GravityRoute so it can be updated"
+    Write-Step "Stopping the running OrbitDeck so it can be updated"
     foreach ($process in $stopped) {
         try { $process.CloseMainWindow() | Out-Null } catch { }
     }
@@ -369,9 +369,9 @@ function Stop-ArServersForUpdate {
 
 function Start-ArDesktopAfterUpdate {
     if (-not $script:RestartArDesktop) { return }
-    $desktop = Get-Command "gr-desktop" -ErrorAction SilentlyContinue
+    $desktop = Get-Command "od-desktop" -ErrorAction SilentlyContinue
     if ($null -ne $desktop) {
-        Write-Step "Reopening GravityRoute"
+        Write-Step "Reopening OrbitDeck"
         Start-Process -FilePath $desktop.Source -WindowStyle Hidden -ErrorAction SilentlyContinue
     }
 }
@@ -386,7 +386,7 @@ function Assert-NoArProcessesRunning {
     }
 
     if ($running.Count -gt 0) {
-        throw "GravityRoute is still running ($($running -join ', ')). Stop those processes, then rerun the installer."
+        throw "OrbitDeck is still running ($($running -join ', ')). Stop those processes, then rerun the installer."
     }
 }
 
@@ -593,21 +593,21 @@ function Ensure-Uv {
 
 function Get-PackageSpec {
     # This fork is not on PyPI: install the release tag straight from GitHub.
-    $spec = "gravityroute"
+    $spec = "orbitdeck"
     # The wheel attached to the GitHub release includes the macOS launcher.
     $version = if ($ArInstallVersion) { $ArInstallVersion } else { "<selected-release>" }
-    $spec += " @ https://github.com/junaidrajpoot/gravityroute/releases/download/v$version/gravityroute-$version-py3-none-any.whl"
+    $spec += " @ https://github.com/junaidrajpoot/orbitdeck/releases/download/v$version/orbitdeck-$version-py3-none-any.whl"
     return $spec
 }
 
-function Install-GravityRoute {
+function Install-OrbitDeck {
     Assert-NoArProcessesRunning
     $packageSpec = Get-PackageSpec
     $arguments = @(
         "tool",
         "install",
         "--refresh-package",
-        "gravityroute",
+        "orbitdeck",
         "--python",
         $PythonRequest
     )
@@ -617,7 +617,7 @@ function Install-GravityRoute {
     if (-not $DryRun) {
         $uvCommand = Get-ApplicationCommand "uv"
         if (-not $uvCommand) {
-            throw "uv is not available for the GravityRoute installation."
+            throw "uv is not available for the OrbitDeck installation."
         }
         $uvPath = $uvCommand.Source
     }
@@ -654,23 +654,23 @@ function Export-ArDesktopIcon {
         throw "Command failed with exit code ${exitCode}: $commandText"
     }
     if (-not (Test-Path -LiteralPath $IconPath -PathType Leaf)) {
-        throw "GravityRoute did not export its Windows app icon to '$IconPath'."
+        throw "OrbitDeck did not export its Windows app icon to '$IconPath'."
     }
 }
 
-function Configure-AndConfirmGravityRoute {
+function Configure-AndConfirmOrbitDeck {
     Start-InstallStep "PATH configuration"
-    $iconPath = Join-Path $env:USERPROFILE ".gravityroute\app-icon.ico"
+    $iconPath = Join-Path $env:USERPROFILE ".orbitdeck\app-icon.ico"
     if ($DryRun) {
         Write-Host "+ uv tool update-shell"
         Write-Host "+ uv tool dir --bin"
-        Write-Host "+ verify gr-desktop, gr-server, gr-agy, gr-doctor, and gr-update in the uv tool bin directory"
-        Write-Host "+ gr-server --version"
+        Write-Host "+ verify od-desktop, od-server, od-agy, od-doctor, and od-update in the uv tool bin directory"
+        Write-Host "+ od-server --version"
         Export-ArDesktopIcon `
-            -DesktopCommand "<uv-tool-bin>\gr-desktop.exe" `
+            -DesktopCommand "<uv-tool-bin>\od-desktop.exe" `
             -IconPath $iconPath
         Install-ArDesktopShortcuts `
-            -DesktopCommand "<uv-tool-bin>\gr-desktop.exe" `
+            -DesktopCommand "<uv-tool-bin>\od-desktop.exe" `
             -IconPath $iconPath
         return
     }
@@ -681,16 +681,16 @@ function Configure-AndConfirmGravityRoute {
     }
     Invoke-NativeCommand -FilePath $uvCommand.Source -Arguments @("tool", "update-shell")
     $toolBin = Add-UvToolBinDirectory -UvPath $uvCommand.Source
-    Start-InstallStep "GravityRoute verification"
+    Start-InstallStep "OrbitDeck verification"
     $toolBinPath = ([IO.Path]::GetFullPath($toolBin)).TrimEnd(
         [IO.Path]::DirectorySeparatorChar,
         [IO.Path]::AltDirectorySeparatorChar
     )
     $installedCommands = @{}
-    foreach ($commandName in @("gr-desktop", "gr-server", "gr-agy", "gr-doctor", "gr-update.cmd")) {
+    foreach ($commandName in @("od-desktop", "od-server", "od-agy", "od-doctor", "od-update.cmd")) {
         $command = Get-ApplicationCommand $commandName
         if (-not $command) {
-            throw "GravityRoute installation did not create '$commandName'."
+            throw "OrbitDeck installation did not create '$commandName'."
         }
         $commandDirectory = ([IO.Path]::GetFullPath((Split-Path -Parent $command.Source))).TrimEnd(
             [IO.Path]::DirectorySeparatorChar,
@@ -702,14 +702,14 @@ function Configure-AndConfirmGravityRoute {
         $installedCommands[$commandName] = $command.Source
     }
 
-    Write-Host (Invoke-Utf8NativeCapture -FilePath $installedCommands["gr-server"] -Arguments @("--version"))
+    Write-Host (Invoke-Utf8NativeCapture -FilePath $installedCommands["od-server"] -Arguments @("--version"))
     $script:ArVerified = $true
     Start-InstallStep "Desktop integration"
     Export-ArDesktopIcon `
-        -DesktopCommand $installedCommands["gr-desktop"] `
+        -DesktopCommand $installedCommands["od-desktop"] `
         -IconPath $iconPath
     Install-ArDesktopShortcuts `
-        -DesktopCommand $installedCommands["gr-desktop"] `
+        -DesktopCommand $installedCommands["od-desktop"] `
         -IconPath $iconPath
 }
 
@@ -741,8 +741,8 @@ function Install-ArDesktopShortcuts {
     )
 
     $shortcutPaths = @(
-        (Join-Path $env:USERPROFILE "Desktop\GravityRoute.lnk"),
-        (Join-Path $env:APPDATA "Microsoft\Windows\Start Menu\Programs\GravityRoute.lnk")
+        (Join-Path $env:USERPROFILE "Desktop\OrbitDeck.lnk"),
+        (Join-Path $env:APPDATA "Microsoft\Windows\Start Menu\Programs\OrbitDeck.lnk")
     )
     foreach ($shortcutPath in $shortcutPaths) {
         Write-Host "+ create shortcut $(Format-Argument $shortcutPath) -> $(Format-Argument $DesktopCommand)"
@@ -762,7 +762,7 @@ function Install-ArDesktopShortcuts {
                 $isArShortcut = $false
             }
             if (-not $isArShortcut) {
-                Write-Host "A shortcut not managed by GravityRoute already exists at $shortcutPath; leaving it unchanged."
+                Write-Host "A shortcut not managed by OrbitDeck already exists at $shortcutPath; leaving it unchanged."
                 continue
             }
         }
@@ -772,24 +772,24 @@ function Install-ArDesktopShortcuts {
         $shortcut.TargetPath = $DesktopCommand
         $shortcut.WorkingDirectory = $env:USERPROFILE
         $shortcut.IconLocation = "$IconPath,0"
-        $shortcut.Description = "Run GravityRoute in the background"
+        $shortcut.Description = "Run OrbitDeck in the background"
         $shortcut.Save()
         if ($shortcutPath -eq $shortcutPaths[0]) { $script:DesktopReady = $true }
     }
 }
 
 function Show-InstallerNextSteps {
-    Write-Host "`nGravityRoute is installed and verified."
+    Write-Host "`nOrbitDeck is installed and verified."
     if ($script:DesktopReady) {
         Write-Host ""
-        Write-Host "To start it: press the Windows key, type GravityRoute, and press Enter."
-        Write-Host "You can also double-click the GravityRoute shortcut on your desktop."
+        Write-Host "To start it: press the Windows key, type OrbitDeck, and press Enter."
+        Write-Host "You can also double-click the OrbitDeck shortcut on your desktop."
         Write-Host "It has no window: look for its icon next to the clock on the taskbar."
         Write-Host "If you don't see it, click the small ^ arrow there. Click the icon to"
         Write-Host "open Admin, restart, or quit."
         Write-Host ""
     }
-    Write-Host "For terminal use, start the proxy with: gr-server"
+    Write-Host "For terminal use, start the proxy with: od-server"
     Write-Host "Then add your provider keys in Admin and press Connect on the Antigravity page."
 }
 
@@ -806,7 +806,7 @@ function Get-InstalledArVersion {
         $listing = @(& $uv.Source tool list 2>$null)
         if ($LASTEXITCODE -ne 0) { return $null }
         foreach ($line in $listing) {
-            if ("$line" -cmatch '\Agravityroute v(\S+)') { return $Matches[1] }
+            if ("$line" -cmatch '\Aorbitdeck v(\S+)') { return $Matches[1] }
         }
         return $null
     }
@@ -842,15 +842,15 @@ function Test-ArUpdateNeeded {
     if (-not $installed) { return $true }
     $comparison = Compare-ArVersions -Installed $installed -Release $ArInstallVersion
     if ($comparison -eq "current") {
-        Write-Host "GravityRoute $installed is already up to date."
+        Write-Host "OrbitDeck $installed is already up to date."
         return $false
     }
     if ($comparison -eq "newer") {
-        Write-Host "GravityRoute $installed is newer than the published version $ArInstallVersion. No update needed."
+        Write-Host "OrbitDeck $installed is newer than the published version $ArInstallVersion. No update needed."
         return $false
     }
     if ($comparison -eq "older") {
-        Write-Host "GravityRoute update available: $installed -> $ArInstallVersion."
+        Write-Host "OrbitDeck update available: $installed -> $ArInstallVersion."
     }
     return $true
 }
@@ -860,32 +860,32 @@ function Invoke-SelectedReleaseInstaller {
 
     try {
         if (-not $ArInstallVersion) {
-            $releaseBase = "https://github.com/junaidrajpoot/gravityroute/releases"
+            $releaseBase = "https://github.com/junaidrajpoot/orbitdeck/releases"
             $response = Invoke-WebRequest -Uri "$releaseBase/latest" -UseBasicParsing -TimeoutSec 10 -MaximumRedirection 5
             $selectedUrl = if ($response.BaseResponse.PSObject.Properties['ResponseUri']) {
                 $response.BaseResponse.ResponseUri.AbsoluteUri
             } else { $response.BaseResponse.RequestMessage.RequestUri.AbsoluteUri }
             $prefix = "$releaseBase/tag/v"
             # GitHub sends /releases/latest back to /releases until a release exists.
-            if ($selectedUrl.TrimEnd('/') -ceq $releaseBase) { throw "No GravityRoute release has been published yet. Try again in a few minutes." }
-            if (-not $selectedUrl.StartsWith($prefix, [StringComparison]::Ordinal)) { throw "GitHub returned an unexpected GravityRoute release URL." }
+            if ($selectedUrl.TrimEnd('/') -ceq $releaseBase) { throw "No OrbitDeck release has been published yet. Try again in a few minutes." }
+            if (-not $selectedUrl.StartsWith($prefix, [StringComparison]::Ordinal)) { throw "GitHub returned an unexpected OrbitDeck release URL." }
             $ArInstallVersion = $selectedUrl.Substring($prefix.Length)
-            if ($ArInstallVersion -cnotmatch $ArReleasePattern) { throw "GitHub did not return a canonical GravityRoute release version." }
+            if ($ArInstallVersion -cnotmatch $ArReleasePattern) { throw "GitHub did not return a canonical OrbitDeck release version." }
         }
-        $text = Invoke-RestMethod -Uri "https://raw.githubusercontent.com/junaidrajpoot/gravityroute/v$ArInstallVersion/scripts/install.ps1" -TimeoutSec 10 -MaximumRedirection 5
-        if ($text -isnot [string] -or [string]::IsNullOrWhiteSpace($text)) { throw "The installer for GravityRoute $ArInstallVersion was empty or invalid." }
+        $text = Invoke-RestMethod -Uri "https://raw.githubusercontent.com/junaidrajpoot/orbitdeck/v$ArInstallVersion/scripts/install.ps1" -TimeoutSec 10 -MaximumRedirection 5
+        if ($text -isnot [string] -or [string]::IsNullOrWhiteSpace($text)) { throw "The installer for OrbitDeck $ArInstallVersion was empty or invalid." }
         $installer = [scriptblock]::Create($text)
     } catch {
         Write-Host "Retry: $(Get-InstallerRetryCommand)"
         throw
     }
     $previousContext = @{}
-    foreach ($name in @('GR_INSTALL_VERSION', '_GR_INSTALLER_RELEASE')) {
+    foreach ($name in @('OD_INSTALL_VERSION', '_OD_INSTALLER_RELEASE')) {
         $previousContext[$name] = Get-Item -LiteralPath "Env:$name" -ErrorAction SilentlyContinue
     }
     try {
-        $env:GR_INSTALL_VERSION = $ArInstallVersion
-        $env:_GR_INSTALLER_RELEASE = $ArInstallVersion
+        $env:OD_INSTALL_VERSION = $ArInstallVersion
+        $env:_OD_INSTALLER_RELEASE = $ArInstallVersion
         & $installer @InstallerArguments
     } finally {
         foreach ($name in $previousContext.Keys) {
@@ -933,9 +933,9 @@ function Read-ToolchainRequirements {
 }
 
 function Get-ReleaseToolchain {
-    $metadataUrl = "https://raw.githubusercontent.com/junaidrajpoot/gravityroute/v$ArInstallVersion/pyproject.toml"
+    $metadataUrl = "https://raw.githubusercontent.com/junaidrajpoot/orbitdeck/v$ArInstallVersion/pyproject.toml"
     $text = Invoke-RestMethod -Uri $metadataUrl -TimeoutSec 10 -MaximumRedirection 5 -ErrorAction Stop
-    if ($text -isnot [string]) { throw "Invalid pyproject.toml response for GravityRoute $ArInstallVersion." }
+    if ($text -isnot [string]) { throw "Invalid pyproject.toml response for OrbitDeck $ArInstallVersion." }
     return Read-ToolchainRequirements -Text $text
 }
 
@@ -950,14 +950,14 @@ if ($RemainingArgs.Count -gt 0) {
 }
 
 if ($ArInstallVersion -and $ArInstallVersion -cnotmatch $ArReleasePattern) {
-    throw "GR_INSTALL_VERSION must be a canonical major.minor.patch release."
+    throw "OD_INSTALL_VERSION must be a canonical major.minor.patch release."
 }
 
 if (-not $DryRun) {
     # A public pin requests a release; only the consumed marker skips dispatch.
-    $installerRelease = [Environment]::GetEnvironmentVariable("_GR_INSTALLER_RELEASE")
-    if ($installerRelease -and $installerRelease -cne $ArInstallVersion) { throw "Invalid GravityRoute release handoff." }
-    Remove-Item Env:_GR_INSTALLER_RELEASE -ErrorAction SilentlyContinue
+    $installerRelease = [Environment]::GetEnvironmentVariable("_OD_INSTALLER_RELEASE")
+    if ($installerRelease -and $installerRelease -cne $ArInstallVersion) { throw "Invalid OrbitDeck release handoff." }
+    Remove-Item Env:_OD_INSTALLER_RELEASE -ErrorAction SilentlyContinue
     if (-not $installerRelease) {
         $installerParameters = @{} + $PSBoundParameters
         Invoke-SelectedReleaseInstaller -InstallerArguments $installerParameters
@@ -970,7 +970,7 @@ if (-not $DryRun) {
         $requirements = Get-ReleaseToolchain
     } catch {
         if ($ArInstallVersion) {
-            Write-Host "Could not load toolchain requirements for GravityRoute $ArInstallVersion."
+            Write-Host "Could not load toolchain requirements for OrbitDeck $ArInstallVersion."
             Write-Host "Retry: $(Get-InstallerRetryCommand)"
         }
         throw
@@ -986,26 +986,26 @@ $installError = $null
 try {
     Start-InstallStep "Preflight"
     Add-KnownBinDirectories
-    Write-Step "Checking for running GravityRoute processes"
+    Write-Step "Checking for running OrbitDeck processes"
     Stop-ArServersForUpdate
     Assert-NoArProcessesRunning
 
     $script:InstallSteps["uv"] = "Not attempted"
-    foreach ($name in @("GravityRoute package", "PATH configuration", "GravityRoute verification", "Desktop integration")) {
+    foreach ($name in @("OrbitDeck package", "PATH configuration", "OrbitDeck verification", "Desktop integration")) {
         $script:InstallSteps[$name] = "Not attempted"
     }
     Write-Host "`nInstallation plan:"
-    Write-Host "  Install or update GravityRoute."
+    Write-Host "  Install or update OrbitDeck."
     Write-Host "Press Ctrl+C to cancel. You can rerun the installer afterward."
     $script:InstallStageCount = $script:InstallSteps.Count - 1
 
     Start-InstallStep "uv" "Ensuring uv $MinUvVersion or newer is installed"
     Ensure-Uv
 
-    Start-InstallStep "GravityRoute package" "Installing or updating GravityRoute"
-    Install-GravityRoute
+    Start-InstallStep "OrbitDeck package" "Installing or updating OrbitDeck"
+    Install-OrbitDeck
 
-    Configure-AndConfirmGravityRoute
+    Configure-AndConfirmOrbitDeck
 
     Complete-InstallStep
     $installSucceeded = $true

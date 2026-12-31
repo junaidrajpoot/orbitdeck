@@ -7,15 +7,15 @@ from typing import Any
 
 import pytest
 
-from gravityroute.api.response_streams import (
+from orbitdeck.api.response_streams import (
     ManagedStreamingResponse,
     anthropic_sse_streaming_response,
     openai_responses_sse_streaming_response,
 )
-from gravityroute.api.stream_delivery import PublicResponseStream
-from gravityroute.api.stream_publication import PacketPublication
-from gravityroute.core.json_types import JsonObject, JsonValue
-from gravityroute.core.stream_output import StreamOutput, completed_output
+from orbitdeck.api.stream_delivery import PublicResponseStream
+from orbitdeck.api.stream_publication import PacketPublication
+from orbitdeck.core.json_types import JsonObject, JsonValue
+from orbitdeck.core.stream_output import StreamOutput, completed_output
 from tests.api.test_response_streams import _json_error
 
 

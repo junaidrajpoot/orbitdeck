@@ -13,39 +13,39 @@ from loguru import logger
 if TYPE_CHECKING:
     from loguru import Message
 
-from gravityroute.config.constants import PROVIDER_MAX_ATTEMPTS_DEFAULT
-from gravityroute.core.diagnostics import attach_upstream_error_body
-from gravityroute.core.failures import ExecutionFailure, FailureKind
-from gravityroute.core.json_types import JsonObject
-from gravityroute.core.stream_delivery import (
+from orbitdeck.config.constants import PROVIDER_MAX_ATTEMPTS_DEFAULT
+from orbitdeck.core.diagnostics import attach_upstream_error_body
+from orbitdeck.core.failures import ExecutionFailure, FailureKind
+from orbitdeck.core.json_types import JsonObject
+from orbitdeck.core.stream_delivery import (
     StreamDeliveryState,
     bind_stream_delivery,
 )
-from gravityroute.core.stream_output import StreamOutput
-from gravityroute.core.stream_recovery import (
+from orbitdeck.core.stream_output import StreamOutput
+from orbitdeck.core.stream_recovery import (
     ContinuationSeed,
     DeliveredPrefix,
     SourceRecoverySnapshot,
     StreamFailureContext,
 )
-from gravityroute.core.trace import TRACE_PAYLOAD_BINDING
-from gravityroute.providers.admission import (
+from orbitdeck.core.trace import TRACE_PAYLOAD_BINDING
+from orbitdeck.providers.admission import (
     ProviderAdmissionController,
     ProviderExecution,
     ProviderExecutionState,
     ProviderOperationKind,
 )
-from gravityroute.providers.attempt_loop import (
+from orbitdeck.providers.attempt_loop import (
     AttemptContext,
     AttemptPlan,
     FailureReporting,
     TransportAttempt,
     run_attempts,
 )
-from gravityroute.providers.attempt_loop import loop as loop_module
-from gravityroute.providers.continuation import PublicRecovery
-from gravityroute.providers.http import ProviderAttemptScope
-from gravityroute.providers.request_correction import (
+from orbitdeck.providers.attempt_loop import loop as loop_module
+from orbitdeck.providers.continuation import PublicRecovery
+from orbitdeck.providers.http import ProviderAttemptScope
+from orbitdeck.providers.request_correction import (
     CorrectionStep,
     Proposal,
     Rejection,

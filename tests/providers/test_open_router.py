@@ -10,17 +10,17 @@ import openai
 import pytest
 from openai.types.chat import ChatCompletionChunk
 
-from gravityroute.application.errors import InvalidRequestError
-from gravityroute.application.model_metadata import ProviderModelInfo
-from gravityroute.config.constants import ANTHROPIC_DEFAULT_MAX_OUTPUT_TOKENS
-from gravityroute.core.anthropic.models import MessagesRequest
-from gravityroute.core.anthropic.sse import parse_sse_text
-from gravityroute.core.failures import FailureKind
-from gravityroute.core.json_types import JsonValue
-from gravityroute.core.model_capabilities import ModelInputModality
-from gravityroute.providers.failure_reporting import finalize_provider_failure
-from gravityroute.providers.open_router import OpenRouterProvider
-from gravityroute.providers.openai_chat import OpenAIChatProvider
+from orbitdeck.application.errors import InvalidRequestError
+from orbitdeck.application.model_metadata import ProviderModelInfo
+from orbitdeck.config.constants import ANTHROPIC_DEFAULT_MAX_OUTPUT_TOKENS
+from orbitdeck.core.anthropic.models import MessagesRequest
+from orbitdeck.core.anthropic.sse import parse_sse_text
+from orbitdeck.core.failures import FailureKind
+from orbitdeck.core.json_types import JsonValue
+from orbitdeck.core.model_capabilities import ModelInputModality
+from orbitdeck.providers.failure_reporting import finalize_provider_failure
+from orbitdeck.providers.open_router import OpenRouterProvider
+from orbitdeck.providers.openai_chat import OpenAIChatProvider
 from tests.provider_calls import provider_call
 from tests.providers.request_factory import make_messages_request
 from tests.providers.support import (

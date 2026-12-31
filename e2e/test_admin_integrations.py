@@ -5,7 +5,7 @@ import pytest
 from playwright.sync_api import Page, Route, expect
 
 from e2e.layout import visible_bounds
-from gravityroute.harnesses import antigravity_integration
+from orbitdeck.harnesses import antigravity_integration
 from tests.wire_payload import decode_object
 
 API = "**/admin/api/integrations/antigravity"

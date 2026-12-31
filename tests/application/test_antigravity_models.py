@@ -1,15 +1,15 @@
 """The model list Antigravity receives follows the saved mapping."""
 
-from gravityroute.application.antigravity_models import (
+from orbitdeck.application.antigravity_models import (
     antigravity_model_config,
     antigravity_models,
 )
-from gravityroute.application.model_metadata import ProviderModelInfo
-from gravityroute.application.ports import ModelCatalogSnapshot
-from gravityroute.application.routing import ModelRouter
-from gravityroute.config.loader import settings_from_env
-from gravityroute.config.settings import Settings
-from gravityroute.core.model_capabilities import ModelInputModality
+from orbitdeck.application.model_metadata import ProviderModelInfo
+from orbitdeck.application.ports import ModelCatalogSnapshot
+from orbitdeck.application.routing import ModelRouter
+from orbitdeck.config.loader import settings_from_env
+from orbitdeck.config.settings import Settings
+from orbitdeck.core.model_capabilities import ModelInputModality
 
 
 def _settings(**values: str) -> Settings:
@@ -26,9 +26,9 @@ def test_lists_default_and_mapped_slots_named_after_the_serving_model() -> None:
         MODEL_GPT_6_ASTRA="nvidia_nim/qwen/qwen4-35b",
     )
     assert [(m.model_id, m.display_name) for m in _models(settings)] == [
-        ("gr-default", "Default: Kimi K3.1 Pro on NVIDIA NIM"),
-        ("gr-pro", "Pro: GLM 5.3 on OpenRouter"),
-        ("gr-coder", "Coder: Qwen4 35B on NVIDIA NIM"),
+        ("od-default", "Default: Kimi K3.1 Pro on NVIDIA NIM"),
+        ("od-pro", "Pro: GLM 5.3 on OpenRouter"),
+        ("od-coder", "Coder: Qwen4 35B on NVIDIA NIM"),
     ]
 
 
@@ -70,7 +70,7 @@ def test_limits_follow_the_provider_and_the_chosen_maximum() -> None:
                 supports_thinking=False,
             ),
         ),
-        key=lambda model: ["gr-default", "gr-pro", "gr-flash"].index(model.model_id),
+        key=lambda model: ["od-default", "od-pro", "od-flash"].index(model.model_id),
     )
     assert (default.context_tokens, default.output_tokens) == (200_000, 65_536)
     assert opus.context_tokens == 400_000
@@ -100,9 +100,9 @@ def test_background_tiers_use_mapped_slots_or_the_default() -> None:
     config = antigravity_model_config(
         _models(_settings(MODEL_HAIKU="open_router/a/fast"))
     )
-    assert config["defaultModelId"] == "gr-default"
+    assert config["defaultModelId"] == "od-default"
     assert config["tiers"] == {
-        "pro": ["gr-default"],
-        "flash": ["gr-default"],
-        "flashLite": ["gr-flash-lite"],
+        "pro": ["od-default"],
+        "flash": ["od-default"],
+        "flashLite": ["od-flash-lite"],
     }

@@ -11,20 +11,20 @@ from fastapi.responses import JSONResponse, StreamingResponse
 from openai import APIError, AsyncOpenAI, BadRequestError
 from openai.types.chat import ChatCompletionChunk
 
-from gravityroute.api.handlers import MessagesHandler
-from gravityroute.application.model_metadata import ProviderModelInfo
-from gravityroute.config.constants import ANTHROPIC_DEFAULT_MAX_OUTPUT_TOKENS
-from gravityroute.config.reasoning import (
+from orbitdeck.api.handlers import MessagesHandler
+from orbitdeck.application.model_metadata import ProviderModelInfo
+from orbitdeck.config.constants import ANTHROPIC_DEFAULT_MAX_OUTPUT_TOKENS
+from orbitdeck.config.reasoning import (
     FALLBACK_REASONING_PREFERENCES,
     ReasoningPreference,
 )
-from gravityroute.config.settings import Settings
-from gravityroute.core.anthropic.models import MessagesRequest
-from gravityroute.core.anthropic.sse import parse_sse_text
-from gravityroute.core.json_types import JsonObject, JsonValue
-from gravityroute.core.reasoning import ReasoningCapability
-from gravityroute.providers.gemini import GeminiProvider
-from gravityroute.providers.open_router import OpenRouterProvider
+from orbitdeck.config.settings import Settings
+from orbitdeck.core.anthropic.models import MessagesRequest
+from orbitdeck.core.anthropic.sse import parse_sse_text
+from orbitdeck.core.json_types import JsonObject, JsonValue
+from orbitdeck.core.reasoning import ReasoningCapability
+from orbitdeck.providers.gemini import GeminiProvider
+from orbitdeck.providers.open_router import OpenRouterProvider
 from tests.api.model_fallback_support import (
     ControlledFallbackProvider,
     execution_failure,
@@ -241,7 +241,7 @@ async def test_openrouter_numeric_sse_rejection_uses_classifier_correction(
         )
 
     with patch(
-        "gravityroute.providers.openai_chat.client.AsyncOpenAI",
+        "orbitdeck.providers.openai_chat.client.AsyncOpenAI",
         return_value=AsyncOpenAI(
             api_key="test",
             base_url="https://provider.invalid/v1",

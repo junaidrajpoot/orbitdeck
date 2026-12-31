@@ -8,23 +8,23 @@ import httpx2
 import pytest
 from fastapi.responses import JSONResponse
 
-from gravityroute.api.handlers import MessagesHandler
-from gravityroute.application.execution import ProviderExecutor
-from gravityroute.application.response_collection import (
+from orbitdeck.api.handlers import MessagesHandler
+from orbitdeck.application.execution import ProviderExecutor
+from orbitdeck.application.response_collection import (
     WireProtocol,
     collect_response,
 )
-from gravityroute.application.routing import ModelRouter
-from gravityroute.config.reasoning import (
+from orbitdeck.application.routing import ModelRouter
+from orbitdeck.config.reasoning import (
     FALLBACK_REASONING_PREFERENCES,
     ReasoningPreference,
 )
-from gravityroute.config.settings import Settings
-from gravityroute.core.anthropic import MessagesRequest
-from gravityroute.core.anthropic.sse import parse_sse_text
-from gravityroute.core.openai_responses import OpenAIResponsesRequest
-from gravityroute.providers.custom import CustomProvider
-from gravityroute.providers.runtime.config import build_custom_provider_config
+from orbitdeck.config.settings import Settings
+from orbitdeck.core.anthropic import MessagesRequest
+from orbitdeck.core.anthropic.sse import parse_sse_text
+from orbitdeck.core.openai_responses import OpenAIResponsesRequest
+from orbitdeck.providers.custom import CustomProvider
+from orbitdeck.providers.runtime.config import build_custom_provider_config
 from tests.api.model_fallback_support import (
     ControlledFallbackProvider,
     execution_failure,

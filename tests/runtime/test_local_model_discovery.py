@@ -8,21 +8,21 @@ from unittest.mock import AsyncMock, MagicMock
 import httpx
 import pytest
 
-from gravityroute.application.model_catalog import read_model_catalog
-from gravityroute.application.model_metadata import ProviderModelInfo
-from gravityroute.config.loader import compose_settings_snapshot, settings_from_env
-from gravityroute.config.model_refs import ModelFallback
-from gravityroute.config.provider_catalog import PROVIDER_CATALOG
-from gravityroute.config.settings import Settings
-from gravityroute.providers.admission import (
+from orbitdeck.application.model_catalog import read_model_catalog
+from orbitdeck.application.model_metadata import ProviderModelInfo
+from orbitdeck.config.loader import compose_settings_snapshot, settings_from_env
+from orbitdeck.config.model_refs import ModelFallback
+from orbitdeck.config.provider_catalog import PROVIDER_CATALOG
+from orbitdeck.config.settings import Settings
+from orbitdeck.providers.admission import (
     ProviderAdmissionController,
     ProviderOperationKind,
 )
-from gravityroute.providers.base import BaseProvider
-from gravityroute.providers.model_listing import ModelListResponseError
-from gravityroute.providers.runtime import ProviderRuntime
-from gravityroute.runtime import provider_manager
-from gravityroute.runtime.provider_manager import (
+from orbitdeck.providers.base import BaseProvider
+from orbitdeck.providers.model_listing import ModelListResponseError
+from orbitdeck.providers.runtime import ProviderRuntime
+from orbitdeck.runtime import provider_manager
+from orbitdeck.runtime.provider_manager import (
     ModelCatalogPublisher,
     ProviderRuntimeManager,
 )

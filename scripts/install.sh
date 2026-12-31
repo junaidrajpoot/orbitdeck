@@ -4,14 +4,14 @@ set -eu
 # Filled from the selected release before installation; placeholders are for dry-run.
 PYTHON_VERSION="<release-python>"
 MIN_UV_VERSION="<release-uv-minimum>"
-GR_WHEEL_STEM="gravityroute"
+OD_WHEEL_STEM="orbitdeck"
 UV_INSTALL_URL="https://astral.sh/uv/install.sh"
-# Include retired entry points so updates reject older GravityRoute processes before replacement.
-GR_COMMANDS="gr-desktop gr-server gr-agy gr-doctor gr-update gravityroute"
+# Include retired entry points so updates reject older OrbitDeck processes before replacement.
+OD_COMMANDS="od-desktop od-server od-agy od-doctor od-update orbitdeck"
 
 dry_run=0
 update_only=0
-gr_install_version=${GR_INSTALL_VERSION:-}
+od_install_version=${OD_INSTALL_VERSION:-}
 temporary_file=""
 tool_bin=""
 install_log=""
@@ -24,7 +24,7 @@ install_step_outcome=Completed
 install_stage_number=0
 install_stage_count=0
 install_cancelled=0
-gr_verified=0
+od_verified=0
 desktop_ready=0
 installer_path=$0
 # With a piped installer, $0 names the shell, which may be an existing binary.
@@ -36,10 +36,10 @@ show_usage() {
     cat <<'USAGE'
 Usage: install.sh [options]
 
-Installs or updates GravityRoute.
+Installs or updates OrbitDeck.
 
 Options:
-  --update                 Skip when GravityRoute is already this release or newer.
+  --update                 Skip when OrbitDeck is already this release or newer.
   --dry-run                Print commands without running them.
   --help                   Show this help text.
 USAGE
@@ -66,9 +66,9 @@ write_install_log() {
 initialize_install_log() {
     [ "$dry_run" -eq 0 ] || return 0
     log_timestamp=$(date '+%Y%m%d-%H%M%S' 2>/dev/null) || log_timestamp=unknown
-    install_log="${HOME:-}/.gravityroute/logs/install-$log_timestamp-$$.log"
-    if [ -n "${HOME:-}" ] && (umask 077; mkdir -p "$HOME/.gravityroute/logs" && set -C && : >"$install_log") 2>/dev/null; then
-        write_install_log "Starting GravityRoute installer"
+    install_log="${HOME:-}/.orbitdeck/logs/install-$log_timestamp-$$.log"
+    if [ -n "${HOME:-}" ] && (umask 077; mkdir -p "$HOME/.orbitdeck/logs" && set -C && : >"$install_log") 2>/dev/null; then
+        write_install_log "Starting OrbitDeck installer"
     else
         install_log=""
         install_log_warning=1
@@ -108,20 +108,20 @@ start_install_step() {
 print_installer_retry() {
     printf 'Retry: '
     if [ -f "$installer_path" ]; then
-        if [ -n "$gr_install_version" ]; then
-            printf 'GR_INSTALL_VERSION='
-            shell_quote "$gr_install_version"
+        if [ -n "$od_install_version" ]; then
+            printf 'OD_INSTALL_VERSION='
+            shell_quote "$od_install_version"
             printf ' '
         fi
         printf 'sh '
         shell_quote "$installer_path"
     else
         installer_ref=main
-        [ -z "$gr_install_version" ] || installer_ref="v$gr_install_version"
-        printf "curl -fsSL 'https://raw.githubusercontent.com/junaidrajpoot/gravityroute/%s/scripts/install.sh' | " "$installer_ref"
-        if [ -n "$gr_install_version" ]; then
-            printf 'GR_INSTALL_VERSION='
-            shell_quote "$gr_install_version"
+        [ -z "$od_install_version" ] || installer_ref="v$od_install_version"
+        printf "curl -fsSL 'https://raw.githubusercontent.com/junaidrajpoot/orbitdeck/%s/scripts/install.sh' | " "$installer_ref"
+        if [ -n "$od_install_version" ]; then
+            printf 'OD_INSTALL_VERSION='
+            shell_quote "$od_install_version"
             printf ' '
         fi
         printf 'sh -s --'
@@ -160,7 +160,7 @@ finish_install() {
             fi
         fi
         [ -z "$install_log" ] || printf 'Installer log: %s\n' "$install_log"
-        if [ "$gr_verified" -eq 1 ]; then show_installer_next_steps; fi
+        if [ "$od_verified" -eq 1 ]; then show_installer_next_steps; fi
     fi
     cleanup
     exit "$install_exit_code"
@@ -263,11 +263,11 @@ add_uv_tool_bin_directory() {
     hash -r 2>/dev/null || true
 }
 
-gr_process_ids() {
+od_process_ids() {
     command_name=$1
 
     # Match the program itself (or the script Python runs), never a mention of the
-    # name elsewhere on a command line, such as a GitHub URL ending in /gravityroute.
+    # name elsewhere on a command line, such as a GitHub URL ending in /orbitdeck.
     if command -v pgrep >/dev/null 2>&1; then
         {
             pgrep -x "$command_name" 2>/dev/null || true
@@ -291,23 +291,23 @@ gr_process_ids() {
         ' || true
 }
 
-# An update stops GravityRoute's own background server first (Antigravity CLI
-# sessions, which gr-agy runs, are left alone) and reopens the app afterwards.
-GR_SERVER_COMMANDS="gr-desktop gr-server"
+# An update stops OrbitDeck's own background server first (Antigravity CLI
+# sessions, which od-agy runs, are left alone) and reopens the app afterwards.
+OD_SERVER_COMMANDS="od-desktop od-server"
 restart_desktop_after_update=0
 
-stop_gr_servers_for_update() {
+stop_od_servers_for_update() {
     [ "$update_only" -eq 1 ] || return 0
     stopped=""
-    for command_name in $GR_SERVER_COMMANDS; do
-        for process_id in $(gr_process_ids "$command_name"); do
+    for command_name in $OD_SERVER_COMMANDS; do
+        for process_id in $(od_process_ids "$command_name"); do
             kill "$process_id" 2>/dev/null || continue
             stopped="$stopped $process_id"
-            [ "$command_name" != gr-desktop ] || restart_desktop_after_update=1
+            [ "$command_name" != od-desktop ] || restart_desktop_after_update=1
         done
     done
     [ -n "$stopped" ] || return 0
-    step "Stopping the running GravityRoute so it can be updated"
+    step "Stopping the running OrbitDeck so it can be updated"
     waited=0
     while [ "$waited" -lt 15 ]; do
         alive=""
@@ -323,24 +323,24 @@ stop_gr_servers_for_update() {
 restart_desktop_app_after_update() {
     [ "$restart_desktop_after_update" -eq 1 ] || return 0
     [ "$(uname -s)" = "Darwin" ] || return 0
-    for app in "/Applications/GravityRoute.app" "$HOME/Applications/GravityRoute.app"; do
+    for app in "/Applications/OrbitDeck.app" "$HOME/Applications/OrbitDeck.app"; do
         # On a shared Mac, the first one can be another user's copy.
-        if [ "$app" = "/Applications/GravityRoute.app" ] &&
-            [ "$(cat "$app/Contents/Resources/.gravityroute-home" 2>/dev/null)" != "$HOME" ]; then
+        if [ "$app" = "/Applications/OrbitDeck.app" ] &&
+            [ "$(cat "$app/Contents/Resources/.orbitdeck-home" 2>/dev/null)" != "$HOME" ]; then
             continue
         fi
         if [ -d "$app" ]; then
-            step "Reopening GravityRoute"
+            step "Reopening OrbitDeck"
             open "$app" 2>/dev/null || true
             return 0
         fi
     done
 }
 
-assert_no_gr_processes_running() {
+assert_no_od_processes_running() {
     running=""
-    for command_name in $GR_COMMANDS; do
-        process_ids=$(gr_process_ids "$command_name")
+    for command_name in $OD_COMMANDS; do
+        process_ids=$(od_process_ids "$command_name")
         [ -n "$process_ids" ] || continue
 
         for process_id in $process_ids; do
@@ -354,7 +354,7 @@ assert_no_gr_processes_running() {
     done
 
     if [ -n "$running" ]; then
-        fail "GravityRoute is still running ($running). Stop those processes, then rerun the installer."
+        fail "OrbitDeck is still running ($running). Stop those processes, then rerun the installer."
     fi
 }
 
@@ -376,7 +376,7 @@ download_and_run() {
         return 0
     fi
 
-    temporary_file=$(mktemp "${TMPDIR:-/tmp}/gr-install.XXXXXX") || fail "Unable to create a temporary file for $label."
+    temporary_file=$(mktemp "${TMPDIR:-/tmp}/od-install.XXXXXX") || fail "Unable to create a temporary file for $label."
     print_command curl -fsSL "$url" -o "$temporary_file"
     if curl -fsSL "$url" -o "$temporary_file"; then
         :
@@ -578,29 +578,29 @@ parse_args() {
 }
 
 validate_args() {
-    if [ -n "$gr_install_version" ]; then
-        case "$gr_install_version" in
-            *[!0-9.]*) fail "GR_INSTALL_VERSION must be a canonical major.minor.patch release." ;;
+    if [ -n "$od_install_version" ]; then
+        case "$od_install_version" in
+            *[!0-9.]*) fail "OD_INSTALL_VERSION must be a canonical major.minor.patch release." ;;
         esac
-        printf '%s\n' "$gr_install_version" | grep -Eq '^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$' ||
-            fail "GR_INSTALL_VERSION must be a canonical major.minor.patch release."
+        printf '%s\n' "$od_install_version" | grep -Eq '^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$' ||
+            fail "OD_INSTALL_VERSION must be a canonical major.minor.patch release."
     fi
 }
 
 package_spec() {
     # This fork is not on PyPI: install the release tag straight from GitHub.
-    printf '%s' 'gravityroute'
+    printf '%s' 'orbitdeck'
     # The wheel attached to the GitHub release includes the macOS launcher.
-    version=${gr_install_version:-<selected-release>}
-    printf ' @ https://github.com/junaidrajpoot/gravityroute/releases/download/v%s/%s-%s-py3-none-any.whl' \
-        "$version" "$GR_WHEEL_STEM" "$version"
+    version=${od_install_version:-<selected-release>}
+    printf ' @ https://github.com/junaidrajpoot/orbitdeck/releases/download/v%s/%s-%s-py3-none-any.whl' \
+        "$version" "$OD_WHEEL_STEM" "$version"
 }
 
-install_gravityroute() {
-    assert_no_gr_processes_running
+install_orbitdeck() {
+    assert_no_od_processes_running
     spec=$(package_spec)
 
-    set -- uv tool install --refresh-package gravityroute
+    set -- uv tool install --refresh-package orbitdeck
     if [ "$(uname -s)" = "Darwin" ]; then
         # Keep interpreter discovery outside the caller's project. uv can select
         # an installed +gil build but needs the plain version to download it.
@@ -615,26 +615,26 @@ install_gravityroute() {
     run "$@" "$spec"
 }
 
-configure_and_verify_gravityroute() {
+configure_and_verify_orbitdeck() {
     start_install_step "PATH configuration"
     run uv tool update-shell
 
     if [ "$dry_run" -eq 1 ]; then
         print_command uv tool dir --bin
-        printf '+ verify gr-desktop, gr-server, gr-agy, gr-doctor, and gr-update in the uv tool bin directory\n'
-        print_command gr-server --version
+        printf '+ verify od-desktop, od-server, od-agy, od-doctor, and od-update in the uv tool bin directory\n'
+        print_command od-server --version
         return 0
     fi
 
     add_uv_tool_bin_directory
-    start_install_step "GravityRoute verification"
+    start_install_step "OrbitDeck verification"
 
-    for command_name in gr-desktop gr-server gr-agy gr-doctor gr-update; do
-        [ -x "$tool_bin/$command_name" ] || fail "GravityRoute installation did not create $tool_bin/$command_name."
+    for command_name in od-desktop od-server od-agy od-doctor od-update; do
+        [ -x "$tool_bin/$command_name" ] || fail "OrbitDeck installation did not create $tool_bin/$command_name."
     done
 
-    run "$tool_bin/gr-server" --version
-    gr_verified=1
+    run "$tool_bin/od-server" --version
+    od_verified=1
 }
 
 shell_quote() {
@@ -645,39 +645,39 @@ shell_quote() {
 install_macos_desktop_app() {
     [ "$(uname -s)" = "Darwin" ] || return 0
     if [ "$dry_run" -eq 1 ]; then
-        print_command gr-desktop --install-macos-app
+        print_command od-desktop --install-macos-app
         return 0
     fi
-    run "$tool_bin/gr-desktop" --install-macos-app
+    run "$tool_bin/od-desktop" --install-macos-app
 }
 
 show_installer_next_steps() {
     if [ "$desktop_ready" -eq 1 ]; then
-        printf '\nGravityRoute is installed and verified.\n\n'
-        printf 'To start it: press Cmd+Space, type GravityRoute, and press Return.\n'
+        printf '\nOrbitDeck is installed and verified.\n\n'
+        printf 'To start it: press Cmd+Space, type OrbitDeck, and press Return.\n'
         printf 'It is also in your Applications folder, with a shortcut on your desktop.\n'
         printf 'It has no window: look for its icon in the menu bar, at the top right of\n'
         printf 'the screen. Click the icon to open Admin, restart, or quit.\n\n'
-        printf 'For terminal use, start the proxy with: gr-server\n'
+        printf 'For terminal use, start the proxy with: od-server\n'
     else
-        printf '\nGravityRoute is installed and verified. Start the proxy with: gr-server\n'
+        printf '\nOrbitDeck is installed and verified. Start the proxy with: od-server\n'
     fi
     printf 'Then add your provider keys in Admin and press Connect on the Antigravity page.\n'
 }
 
-installed_gr_version() {
+installed_od_version() {
     # Look where uv usually lives without changing the PATH the installer preserves.
     listing=$(
         add_known_bin_directories
         command -v uv >/dev/null 2>&1 || exit 1
         uv tool list 2>/dev/null
     ) || return 1
-    version=$(printf '%s\n' "$listing" | awk '$1 == "gravityroute" && $2 ~ /^v/ { print substr($2, 2); exit }')
+    version=$(printf '%s\n' "$listing" | awk '$1 == "orbitdeck" && $2 ~ /^v/ { print substr($2, 2); exit }')
     [ -n "$version" ] || return 1
     printf '%s\n' "$version"
 }
 
-compare_gr_versions() {
+compare_od_versions() {
     # Prints older, current, or newer for an installed version against a release.
     printf '%s %s\n' "$1" "$2" | awk '
         function parse(value, parts) {
@@ -700,41 +700,41 @@ compare_gr_versions() {
     '
 }
 
-gr_update_is_needed() {
-    installed=$(installed_gr_version) || return 0
-    comparison=$(compare_gr_versions "$installed" "$gr_install_version") || return 0
+od_update_is_needed() {
+    installed=$(installed_od_version) || return 0
+    comparison=$(compare_od_versions "$installed" "$od_install_version") || return 0
     case "$comparison" in
         current)
-            printf 'GravityRoute %s is already up to date.\n' "$installed"
+            printf 'OrbitDeck %s is already up to date.\n' "$installed"
             return 1
             ;;
         newer)
-            printf 'GravityRoute %s is newer than the published version %s. No update needed.\n' "$installed" "$gr_install_version"
+            printf 'OrbitDeck %s is newer than the published version %s. No update needed.\n' "$installed" "$od_install_version"
             return 1
             ;;
     esac
-    printf 'GravityRoute update available: %s -> %s.\n' "$installed" "$gr_install_version"
+    printf 'OrbitDeck update available: %s -> %s.\n' "$installed" "$od_install_version"
 }
 
 dispatch_release() {
-    release_base="https://github.com/junaidrajpoot/gravityroute/releases"
-    if [ -z "$gr_install_version" ]; then
+    release_base="https://github.com/junaidrajpoot/orbitdeck/releases"
+    if [ -z "$od_install_version" ]; then
         selected_url=$(curl -fsSL --max-time 10 --max-redirs 5 -o /dev/null -w '%{url_effective}' "$release_base/latest") ||
-            fail "Could not resolve the latest completed GravityRoute release."
+            fail "Could not resolve the latest completed OrbitDeck release."
         case "$selected_url" in
-            "$release_base/tag/v"[0-9]*) gr_install_version=${selected_url#"$release_base/tag/v"} ;;
+            "$release_base/tag/v"[0-9]*) od_install_version=${selected_url#"$release_base/tag/v"} ;;
             # GitHub sends /releases/latest back to /releases until a release exists.
-            "$release_base" | "$release_base/") fail "No GravityRoute release has been published yet. Try again in a few minutes." ;;
-            *) fail "GitHub returned an unexpected GravityRoute release URL." ;;
+            "$release_base" | "$release_base/") fail "No OrbitDeck release has been published yet. Try again in a few minutes." ;;
+            *) fail "GitHub returned an unexpected OrbitDeck release URL." ;;
         esac
         validate_args
     fi
-    if ! selected_installer=$(curl -fsSL --max-time 10 --max-redirs 5 "https://raw.githubusercontent.com/junaidrajpoot/gravityroute/v$gr_install_version/scripts/install.sh") ||
+    if ! selected_installer=$(curl -fsSL --max-time 10 --max-redirs 5 "https://raw.githubusercontent.com/junaidrajpoot/orbitdeck/v$od_install_version/scripts/install.sh") ||
         [ -z "$selected_installer" ] || ! sh -n -c "$selected_installer"; then
         print_installer_retry >&2
-        fail "Could not load the installer for GravityRoute $gr_install_version."
+        fail "Could not load the installer for OrbitDeck $od_install_version."
     fi
-    GR_INSTALL_VERSION=$gr_install_version _GR_INSTALLER_RELEASE=$gr_install_version exec sh -c "$selected_installer" sh "$@"
+    OD_INSTALL_VERSION=$od_install_version _OD_INSTALLER_RELEASE=$od_install_version exec sh -c "$selected_installer" sh "$@"
 }
 
 parse_toolchain_requirements() {
@@ -776,14 +776,14 @@ parse_toolchain_requirements() {
 }
 
 load_toolchain() {
-    metadata_url="https://raw.githubusercontent.com/junaidrajpoot/gravityroute/v$gr_install_version/pyproject.toml"
+    metadata_url="https://raw.githubusercontent.com/junaidrajpoot/orbitdeck/v$od_install_version/pyproject.toml"
     if ! toolchain_text=$(curl -fsSL --max-time 10 --max-redirs 5 "$metadata_url"); then
         print_installer_retry >&2
-        fail "Could not fetch toolchain requirements for GravityRoute $gr_install_version."
+        fail "Could not fetch toolchain requirements for OrbitDeck $od_install_version."
     fi
     if ! toolchain_versions=$(printf '%s\n' "$toolchain_text" | parse_toolchain_requirements); then
         print_installer_retry >&2
-        fail "Invalid Python or uv requirement in GravityRoute $gr_install_version pyproject.toml."
+        fail "Invalid Python or uv requirement in OrbitDeck $od_install_version pyproject.toml."
     fi
     PYTHON_VERSION=${toolchain_versions%% *}
     MIN_UV_VERSION=${toolchain_versions#* }
@@ -793,11 +793,11 @@ parse_args "$@"
 validate_args
 if [ "$dry_run" -eq 0 ]; then
     # Consume this invocation's handoff before any prerequisite processes run.
-    installer_release=${_GR_INSTALLER_RELEASE:-}
-    [ -z "$installer_release" ] || [ "$installer_release" = "$gr_install_version" ] || fail "Invalid GravityRoute release handoff."
-    unset _GR_INSTALLER_RELEASE
+    installer_release=${_OD_INSTALLER_RELEASE:-}
+    [ -z "$installer_release" ] || [ "$installer_release" = "$od_install_version" ] || fail "Invalid OrbitDeck release handoff."
+    unset _OD_INSTALLER_RELEASE
     [ -n "$installer_release" ] || dispatch_release "$@"
-    if [ "$update_only" -eq 1 ] && ! gr_update_is_needed; then
+    if [ "$update_only" -eq 1 ] && ! od_update_is_needed; then
         exit 0
     fi
     load_toolchain
@@ -806,15 +806,15 @@ initialize_install_log
 if [ "$dry_run" -eq 0 ]; then install_report_started=1; fi
 start_install_step Preflight
 add_known_bin_directories
-step "Checking for running GravityRoute processes"
-[ "$dry_run" -eq 1 ] || stop_gr_servers_for_update
-assert_no_gr_processes_running
+step "Checking for running OrbitDeck processes"
+[ "$dry_run" -eq 1 ] || stop_od_servers_for_update
+assert_no_od_processes_running
 
-printf '\nInstallation plan:\n  Install or update GravityRoute.\n'
+printf '\nInstallation plan:\n  Install or update OrbitDeck.\n'
 printf 'Press Ctrl+C to cancel. You can rerun the installer afterward.\n'
 pending_steps=$(
     printf 'uv\n'
-    printf 'GravityRoute package\nPATH configuration\nGravityRoute verification\n'
+    printf 'OrbitDeck package\nPATH configuration\nOrbitDeck verification\n'
     [ "$(uname -s)" != Darwin ] || printf 'Desktop integration\n'
 )
 install_stage_count=$(printf '%s\n' "$pending_steps" | wc -l | tr -d ' ')
@@ -827,13 +827,13 @@ require_command mktemp
 start_install_step uv "Ensuring uv $MIN_UV_VERSION or newer is installed"
 ensure_uv
 
-start_install_step "GravityRoute package" "Installing or updating GravityRoute"
-install_gravityroute
+start_install_step "OrbitDeck package" "Installing or updating OrbitDeck"
+install_orbitdeck
 
-configure_and_verify_gravityroute
+configure_and_verify_orbitdeck
 
 if [ "$(uname -s)" = "Darwin" ]; then
-    start_install_step "Desktop integration" "Installing the GravityRoute desktop launcher"
+    start_install_step "Desktop integration" "Installing the OrbitDeck desktop launcher"
     install_macos_desktop_app
     desktop_ready=1
 fi

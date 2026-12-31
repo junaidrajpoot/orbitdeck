@@ -1,9 +1,9 @@
 import pytest
 
-from gravityroute.application.response_collection import collect_response
-from gravityroute.core.failures import ExecutionFailure
-from gravityroute.core.stream_delivery import current_stream_delivery
-from gravityroute.core.stream_output import StreamOutput
+from orbitdeck.application.response_collection import collect_response
+from orbitdeck.core.failures import ExecutionFailure
+from orbitdeck.core.stream_delivery import current_stream_delivery
+from orbitdeck.core.stream_output import StreamOutput
 
 
 @pytest.mark.asyncio

@@ -11,17 +11,17 @@ import httpx
 import pytest
 from aiohttp.web import AppRunner
 
-from gravityroute.application.connected_accounts import (
+from orbitdeck.application.connected_accounts import (
     ConnectedAccountLoginMode,
 )
-from gravityroute.core.json_types import load_json_value
-from gravityroute.providers.openai_codex import auth as openai_auth
-from gravityroute.providers.openai_codex import login as openai_login
-from gravityroute.providers.openai_codex.auth import (
+from orbitdeck.core.json_types import load_json_value
+from orbitdeck.providers.openai_codex import auth as openai_auth
+from orbitdeck.providers.openai_codex import login as openai_login
+from orbitdeck.providers.openai_codex.auth import (
     OpenAIAuthManager,
     OpenAIReconnectRequired,
 )
-from gravityroute.providers.openai_codex.login import BrowserAuthorization
+from orbitdeck.providers.openai_codex.login import BrowserAuthorization
 from tests.wire_payload import decode_object, object_payload
 
 

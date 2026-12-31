@@ -4,10 +4,10 @@ import httpx2
 import pytest
 from openai import BadRequestError
 
-from gravityroute.application.model_metadata import ProviderModelInfo
-from gravityroute.core.json_types import JsonObject
-from gravityroute.core.reasoning import ReasoningCapability, ReasoningPolicy
-from gravityroute.providers.reasoning_compatibility import (
+from orbitdeck.application.model_metadata import ProviderModelInfo
+from orbitdeck.core.json_types import JsonObject
+from orbitdeck.core.reasoning import ReasoningCapability, ReasoningPolicy
+from orbitdeck.providers.reasoning_compatibility import (
     ReasoningCorrection,
     prepare_messages_reasoning,
 )

@@ -11,17 +11,17 @@ from fastapi.testclient import TestClient
 from loguru import logger
 from starlette.types import Message, Receive, Scope, Send
 
-from gravityroute.api.request_ids import RequestCorrelationMiddleware
-from gravityroute.api.request_outcomes import RequestOutcomeMiddleware
-from gravityroute.config.model_refs import ModelFallback
-from gravityroute.config.settings import Settings
-from gravityroute.core.failures import ExecutionFailure, FailureKind
-from gravityroute.core.json_types import JsonObject
-from gravityroute.core.request_outcomes import (
+from orbitdeck.api.request_ids import RequestCorrelationMiddleware
+from orbitdeck.api.request_outcomes import RequestOutcomeMiddleware
+from orbitdeck.config.model_refs import ModelFallback
+from orbitdeck.config.settings import Settings
+from orbitdeck.core.failures import ExecutionFailure, FailureKind
+from orbitdeck.core.json_types import JsonObject
+from orbitdeck.core.request_outcomes import (
     current_request_outcome,
     record_request_route,
 )
-from gravityroute.core.stream_output import StreamOutput
+from orbitdeck.core.stream_output import StreamOutput
 from tests.api.support import create_test_app
 from tests.api.test_request_lifetime import _http_scope
 
@@ -124,7 +124,7 @@ def test_one_final_outcome_for_streamed_inference(
         payload["input"] = "private input"
     with (
         patch(
-            "gravityroute.api.routes.resolve_provider",
+            "orbitdeck.api.routes.resolve_provider",
             return_value=OutcomeProvider(result),
         ),
         TestClient(create_test_app(Settings())) as client,
@@ -171,7 +171,7 @@ def test_fallback_records_selected_provider_without_logging_failed_attempt(
 
     with (
         patch(
-            "gravityroute.api.routes.resolve_provider",
+            "orbitdeck.api.routes.resolve_provider",
             side_effect=resolve_provider_2,
         ),
         TestClient(create_test_app(settings)) as client,
@@ -206,11 +206,11 @@ def test_non_streaming_messages_have_one_outcome(
 ) -> None:
     with (
         patch(
-            "gravityroute.api.routes.resolve_provider",
+            "orbitdeck.api.routes.resolve_provider",
             return_value=OutcomeProvider(result),
         ),
         TestClient(create_test_app(Settings())) as client,
-        patch("gravityroute.api.request_outcomes.monotonic", side_effect=[10.0, 12.5]),
+        patch("orbitdeck.api.request_outcomes.monotonic", side_effect=[10.0, 12.5]),
     ):
         response = client.post(
             "/v1/messages",
@@ -272,7 +272,7 @@ async def test_disconnect_logs_cancellation_after_cleanup(
     async def send(message: Message):
         sent.append(message)
 
-    with patch("gravityroute.api.routes.resolve_provider", return_value=provider):
+    with patch("orbitdeck.api.routes.resolve_provider", return_value=provider):
         app = create_test_app(Settings())
         scope = _http_scope(f"/v1/{wire_api}")
         scope["headers"] = [(b"content-type", b"application/json")]
@@ -439,7 +439,7 @@ async def test_successful_named_events_skip_json_decoding(
     async def send(message: object):
         pass
 
-    with patch("gravityroute.core.anthropic.sse.json.loads", wraps=json.loads) as loads:
+    with patch("orbitdeck.core.anthropic.sse.json.loads", wraps=json.loads) as loads:
         await RequestCorrelationMiddleware(RequestOutcomeMiddleware(app))(
             _http_scope("/v1/responses"), receive, send
         )

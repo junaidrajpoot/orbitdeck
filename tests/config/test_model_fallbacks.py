@@ -6,17 +6,17 @@ from pathlib import Path
 import pytest
 from pydantic import ValidationError
 
-from gravityroute.config.admin.persistence import prepare_admin_update
-from gravityroute.config.admin.values import load_config_response
-from gravityroute.config.loader import (
+from orbitdeck.config.admin.persistence import prepare_admin_update
+from orbitdeck.config.admin.values import load_config_response
+from orbitdeck.config.loader import (
     ConfigSource,
     ManagedConfigSnapshot,
     compose_settings_snapshot,
 )
-from gravityroute.config.model_refs import configured_chat_model_refs
-from gravityroute.config.reasoning import ReasoningPreference
-from gravityroute.config.settings import Settings
-from gravityroute.core.json_types import JsonValue
+from orbitdeck.config.model_refs import configured_chat_model_refs
+from orbitdeck.config.reasoning import ReasoningPreference
+from orbitdeck.config.settings import Settings
+from orbitdeck.core.json_types import JsonValue
 
 
 def _snapshot(

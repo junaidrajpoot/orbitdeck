@@ -1,10 +1,10 @@
 """Gemini delivery evidence drives the existing recovery decisions."""
 
-from gravityroute.core.continuation_stream import ContinuationStream
-from gravityroute.core.delivered_response import DeliveredResponse
-from gravityroute.core.gemini.response import GeminiResponseAccumulator
-from gravityroute.core.json_types import JsonObject
-from gravityroute.core.stream_output import CompletedCall
+from orbitdeck.core.continuation_stream import ContinuationStream
+from orbitdeck.core.delivered_response import DeliveredResponse
+from orbitdeck.core.gemini.response import GeminiResponseAccumulator
+from orbitdeck.core.json_types import JsonObject
+from orbitdeck.core.stream_output import CompletedCall
 from tests.wire_payload import array_payload, object_payload
 
 

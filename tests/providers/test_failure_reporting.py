@@ -9,16 +9,16 @@ import httpx2
 import openai
 import pytest
 
-from gravityroute.core.diagnostics import (
+from orbitdeck.core.diagnostics import (
     ERROR_DETAIL_DISPLAY_CAP_BYTES,
     attach_upstream_error_body,
 )
-from gravityroute.core.failures import ExecutionFailure, FailureKind
-from gravityroute.core.json_types import JsonObject
-from gravityroute.providers.failure_classification import classify
-from gravityroute.providers.failure_reporting import finalize_provider_failure
-from gravityroute.providers.recovery_errors import ProviderRecoveryExhausted
-from gravityroute.providers.stream_recovery import TruncatedProviderStreamError
+from orbitdeck.core.failures import ExecutionFailure, FailureKind
+from orbitdeck.core.json_types import JsonObject
+from orbitdeck.providers.failure_classification import classify
+from orbitdeck.providers.failure_reporting import finalize_provider_failure
+from orbitdeck.providers.recovery_errors import ProviderRecoveryExhausted
+from orbitdeck.providers.stream_recovery import TruncatedProviderStreamError
 
 
 def _retryable_mid_stream(exc: Exception) -> bool:

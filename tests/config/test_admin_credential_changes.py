@@ -5,12 +5,12 @@ from collections.abc import Mapping
 import pytest
 from pydantic import SecretStr
 
-from gravityroute.config.admin.persistence import (
+from orbitdeck.config.admin.persistence import (
     prepare_admin_update,
 )
-from gravityroute.config.admin.values import MASKED_SECRET, load_config_response
-from gravityroute.config.loader import ManagedConfigSnapshot, ManagedConfigStore
-from gravityroute.config.settings import Settings
+from orbitdeck.config.admin.values import MASKED_SECRET, load_config_response
+from orbitdeck.config.loader import ManagedConfigSnapshot, ManagedConfigStore
+from orbitdeck.config.settings import Settings
 from tests.config.credential_support import credential_edit
 from tests.wire_payload import object_payload
 

@@ -16,10 +16,10 @@ import httpx2
 import openai
 import pytest
 
-from gravityroute.core.failures import ExecutionFailure, FailureKind
-from gravityroute.providers.failure_classification import classify
-from gravityroute.providers.failure_reporting import finalize_provider_failure
-from gravityroute.providers.recovery_errors import (
+from orbitdeck.core.failures import ExecutionFailure, FailureKind
+from orbitdeck.providers.failure_classification import classify
+from orbitdeck.providers.failure_reporting import finalize_provider_failure
+from orbitdeck.providers.recovery_errors import (
     ProviderRecoveryExhausted,
     RetryableProviderProtocolError,
 )

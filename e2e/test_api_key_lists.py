@@ -8,10 +8,10 @@ import pytest
 from playwright.sync_api import Locator, Page, expect
 
 from e2e.provider_support import close_provider, open_provider
-from gravityroute.config.admin.credentials import CredentialSubmission
-from gravityroute.config.env_files import dotenv_values_from_file
-from gravityroute.core.json_types import load_json_value
-from gravityroute.providers.credential_validation import (
+from orbitdeck.config.admin.credentials import CredentialSubmission
+from orbitdeck.config.env_files import dotenv_values_from_file
+from orbitdeck.core.json_types import load_json_value
+from orbitdeck.providers.credential_validation import (
     CredentialCheck,
     CredentialStatus,
 )
@@ -50,7 +50,7 @@ def test_keyboard_reorder_replace_remove_and_reopen_preserve_saved_keys(
     dialog.get_by_role("button", name="Save", exact=True).click()
     expect(dialog).not_to_be_visible()
     keys = load_json_value(
-        dotenv_values_from_file(tmp_path / ".gravityroute/.env")["NVIDIA_NIM_API_KEY"]
+        dotenv_values_from_file(tmp_path / ".orbitdeck/.env")["NVIDIA_NIM_API_KEY"]
     )
     assert keys == ["third-secret", "replacement-secret"]
     page.reload()
@@ -61,7 +61,7 @@ def test_keyboard_reorder_replace_remove_and_reopen_preserve_saved_keys(
     dialog.get_by_role("button", name="Save", exact=True).click()
     expect(dialog).not_to_be_visible()
     assert "NVIDIA_NIM_API_KEY" not in dotenv_values_from_file(
-        tmp_path / ".gravityroute/.env"
+        tmp_path / ".orbitdeck/.env"
     )
 
 
@@ -91,7 +91,7 @@ def test_adding_row_finishes_move_before_next_keyboard_cancel(
     dialog.get_by_role("button", name="Save", exact=True).click()
     expect(dialog).not_to_be_visible()
     assert json.loads(
-        dotenv_values_from_file(tmp_path / ".gravityroute/.env")["NVIDIA_NIM_API_KEY"]
+        dotenv_values_from_file(tmp_path / ".orbitdeck/.env")["NVIDIA_NIM_API_KEY"]
     ) == ["draft-second", "draft-first", "draft-third"]
     dialog = open_provider(page, "nvidia_nim")
     expect(dialog.locator(".api-key-row")).to_have_count(3)
@@ -124,7 +124,7 @@ def test_actual_drag_reorders_without_exposing_saved_values(
     dialog.get_by_role("button", name="Save", exact=True).click()
     expect(dialog).not_to_be_visible()
     assert json.loads(
-        dotenv_values_from_file(tmp_path / ".gravityroute/.env")["NVIDIA_NIM_API_KEY"]
+        dotenv_values_from_file(tmp_path / ".orbitdeck/.env")["NVIDIA_NIM_API_KEY"]
     ) == ["drag-second", "drag-third", "drag-first"]
 
 
@@ -164,7 +164,7 @@ def test_warning_save_refreshes_masks_and_is_clean_then_rechecks_retained_rows(
             for index, _ in enumerate(submission.credentials)
         )
 
-    monkeypatch.setattr("gravityroute.runtime.application.check_credentials", warnings)
+    monkeypatch.setattr("orbitdeck.runtime.application.check_credentials", warnings)
     page.goto(admin_base_url + "/admin/providers")
     page.get_by_role("button", name="Settings", exact=True).click()
     page.locator("#field-HTTP_READ_TIMEOUT").fill("181")
@@ -284,9 +284,7 @@ def test_either_shared_provider_edits_the_same_ordered_list(
     page.keyboard.press("Space")
     dialog.get_by_role("button", name="Save", exact=True).click()
     expect(dialog).not_to_be_visible()
-    assert json.loads(
-        dotenv_values_from_file(tmp_path / ".gravityroute/.env")[key]
-    ) == [
+    assert json.loads(dotenv_values_from_file(tmp_path / ".orbitdeck/.env")[key]) == [
         "shared-second",
         "shared-first",
     ]
@@ -308,7 +306,7 @@ def test_long_list_scrolls_and_escape_cancels_only_the_keyboard_move(
         len(
             array_payload(
                 load_json_value(
-                    dotenv_values_from_file(tmp_path / ".gravityroute/.env")[
+                    dotenv_values_from_file(tmp_path / ".orbitdeck/.env")[
                         "NVIDIA_NIM_API_KEY"
                     ]
                 )
@@ -345,9 +343,7 @@ def test_custom_warning_save_and_rename_retain_masked_rows(
             for index, _ in enumerate(submission.credentials)
         )
 
-    monkeypatch.setattr(
-        "gravityroute.runtime.application.check_credentials", unavailable
-    )
+    monkeypatch.setattr("orbitdeck.runtime.application.check_credentials", unavailable)
     page.goto(admin_base_url + "/admin/providers")
     page.get_by_role("button", name="Add provider", exact=True).click()
     dialog = page.locator("#providerDialog")
@@ -368,7 +364,7 @@ def test_custom_warning_save_and_rename_retain_masked_rows(
     expect(page.locator("#saveProvider")).to_be_disabled()
     expect(dialog).to_have_attribute("open", "")
     definitions = load_json_value(
-        dotenv_values_from_file(tmp_path / ".gravityroute/.env")["GR_CUSTOM_PROVIDERS"]
+        dotenv_values_from_file(tmp_path / ".orbitdeck/.env")["OD_CUSTOM_PROVIDERS"]
     )
     assert object_array(definitions)[0]["display_name"] == "Renamed gateway"
     assert object_array(definitions)[0]["api_keys"] == ["custom-first", "custom-second"]
@@ -392,9 +388,7 @@ def test_saved_warning_followed_by_reload_failure_requires_fresh_masks(
             for index, _ in enumerate(submission.credentials)
         )
 
-    monkeypatch.setattr(
-        "gravityroute.runtime.application.check_credentials", unavailable
-    )
+    monkeypatch.setattr("orbitdeck.runtime.application.check_credentials", unavailable)
     page.goto(admin_base_url + "/admin/providers")
     dialog = open_provider(page, "nvidia_nim")
     add_key(dialog, "saved-before-reload-failed")

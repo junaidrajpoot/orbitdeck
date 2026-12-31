@@ -6,16 +6,16 @@ from typing import override
 
 import pytest
 
-from gravityroute.application.errors import InvalidRequestError
-from gravityroute.application.execution import ProviderExecutor
-from gravityroute.application.routing import ModelRouter
-from gravityroute.application.web_tools.ports import WebFetchEgressPolicy
-from gravityroute.application.web_tools.service import WebToolService
-from gravityroute.config.settings import Settings
-from gravityroute.core.anthropic.models import Message, MessagesRequest, Tool
-from gravityroute.core.anthropic.tokens import TokenCounter
-from gravityroute.core.stream_output import StreamOutput
-from gravityroute.core.web_tools import WebFetchResult
+from orbitdeck.application.errors import InvalidRequestError
+from orbitdeck.application.execution import ProviderExecutor
+from orbitdeck.application.routing import ModelRouter
+from orbitdeck.application.web_tools.ports import WebFetchEgressPolicy
+from orbitdeck.application.web_tools.service import WebToolService
+from orbitdeck.config.settings import Settings
+from orbitdeck.core.anthropic.models import Message, MessagesRequest, Tool
+from orbitdeck.core.anthropic.tokens import TokenCounter
+from orbitdeck.core.stream_output import StreamOutput
+from orbitdeck.core.web_tools import WebFetchResult
 from tests.web_tools_support import StubWebToolsClient
 
 

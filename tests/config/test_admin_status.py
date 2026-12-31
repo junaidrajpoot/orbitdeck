@@ -1,8 +1,8 @@
-from gravityroute.config.admin.manifest import FIELD_BY_KEY
-from gravityroute.config.admin.state import ConfigValueState
-from gravityroute.config.admin.status import provider_config_status
-from gravityroute.config.provider_catalog import PROVIDER_CATALOG
-from gravityroute.core.json_types import JsonObject
+from orbitdeck.config.admin.manifest import FIELD_BY_KEY
+from orbitdeck.config.admin.state import ConfigValueState
+from orbitdeck.config.admin.status import provider_config_status
+from orbitdeck.config.provider_catalog import PROVIDER_CATALOG
+from orbitdeck.core.json_types import JsonObject
 
 
 def _value(value: str | None) -> ConfigValueState:

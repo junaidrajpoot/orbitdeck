@@ -8,18 +8,18 @@ import httpx2
 import pytest
 from openai import AsyncOpenAI
 
-from gravityroute.core.anthropic.models import MessagesRequest
-from gravityroute.core.gemini import GeminiRequest
-from gravityroute.core.gemini.replay import decode_bundle
-from gravityroute.core.history_replay import ReplayOrigin
-from gravityroute.core.openai_responses import OpenAIResponsesRequest
-from gravityroute.providers.endpoint_types import HttpEndpoint
-from gravityroute.providers.google_openai.provider import GoogleChatBehavior
-from gravityroute.providers.google_openai.thought_signatures import (
+from orbitdeck.core.anthropic.models import MessagesRequest
+from orbitdeck.core.gemini import GeminiRequest
+from orbitdeck.core.gemini.replay import decode_bundle
+from orbitdeck.core.history_replay import ReplayOrigin
+from orbitdeck.core.openai_responses import OpenAIResponsesRequest
+from orbitdeck.providers.endpoint_types import HttpEndpoint
+from orbitdeck.providers.google_openai.provider import GoogleChatBehavior
+from orbitdeck.providers.google_openai.thought_signatures import (
     GOOGLE_SKIP_THOUGHT_SIGNATURE_VALIDATOR,
 )
-from gravityroute.providers.history_replay import replay_origin
-from gravityroute.providers.openai_chat.transport import OpenAIChatTransport
+from orbitdeck.providers.history_replay import replay_origin
+from orbitdeck.providers.openai_chat.transport import OpenAIChatTransport
 from tests.provider_calls import provider_call
 from tests.providers.test_gemini_review_regressions import (
     CALL,

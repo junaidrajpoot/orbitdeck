@@ -1,4 +1,4 @@
-"""The Chat SDK must be able to send its own streamed answer back to GravityRoute."""
+"""The Chat SDK must be able to send its own streamed answer back to OrbitDeck."""
 
 import json
 from collections.abc import Sequence
@@ -17,11 +17,11 @@ from openai.types.chat import (
     ChatCompletionUserMessageParam,
 )
 
-from gravityroute.core.anthropic.sse import parse_sse_text
-from gravityroute.core.chat_completions.response import ChatOutput
-from gravityroute.core.json_types import JsonObject
-from gravityroute.core.stream_delivery import current_stream_delivery
-from gravityroute.core.stream_output import completed_output
+from orbitdeck.core.anthropic.sse import parse_sse_text
+from orbitdeck.core.chat_completions.response import ChatOutput
+from orbitdeck.core.json_types import JsonObject
+from orbitdeck.core.stream_delivery import current_stream_delivery
+from orbitdeck.core.stream_output import completed_output
 from tests.api.test_delivered_stream_recovery import text_events
 from tests.api.test_four_protocol_matrix import (
     GEMINI_PARTS,

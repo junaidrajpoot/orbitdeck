@@ -5,8 +5,8 @@ import json
 import httpx
 import pytest
 
-from gravityroute.application.errors import InvalidRequestError
-from gravityroute.core.reasoning import ReasoningEffort, ReasoningPolicy
+from orbitdeck.application.errors import InvalidRequestError
+from orbitdeck.core.reasoning import ReasoningEffort, ReasoningPolicy
 from tests.providers.support import without_empty_reasoning
 from tests.providers.test_anthropic_native_transport import collect
 from tests.providers.test_anthropic_provider import native_body, provider

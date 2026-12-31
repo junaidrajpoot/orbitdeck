@@ -2,8 +2,8 @@
 
 import pytest
 
-from gravityroute.core.continuation_stream import ContinuationStream
-from gravityroute.core.delivered_response import DeliveredResponse
+from orbitdeck.core.continuation_stream import ContinuationStream
+from orbitdeck.core.delivered_response import DeliveredResponse
 from tests.wire_payload import object_array, object_payload
 
 
@@ -199,9 +199,7 @@ def test_handoff_fallback_preserves_already_closed_item_status(
     )
     continuation = ContinuationStream(response)
     continuation.begin(handoff=True)
-    monkeypatch.setattr(
-        "gravityroute.core.delivered_response.RECOVERY_RETENTION_BYTES", 1
-    )
+    monkeypatch.setattr("orbitdeck.core.delivered_response.RECOVERY_RETENTION_BYTES", 1)
     for event in continuation.boundary():
         response.observe(event)
     result = continuation.finalize(

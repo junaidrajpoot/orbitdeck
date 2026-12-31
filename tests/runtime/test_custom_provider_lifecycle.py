@@ -2,15 +2,15 @@ import asyncio
 
 import pytest
 
-from gravityroute.application.model_catalog import read_model_catalog
-from gravityroute.application.model_metadata import ProviderModelInfo
-from gravityroute.config.custom_providers import CustomProviderDefinition
-from gravityroute.config.settings import Settings
-from gravityroute.providers.admission_policy import ProviderAdmissionLimits
-from gravityroute.providers.admission_registry import ProviderAdmissionRegistry
-from gravityroute.providers.custom import CustomProvider
-from gravityroute.providers.runtime import ProviderRuntime
-from gravityroute.runtime.provider_manager import ProviderRuntimeManager
+from orbitdeck.application.model_catalog import read_model_catalog
+from orbitdeck.application.model_metadata import ProviderModelInfo
+from orbitdeck.config.custom_providers import CustomProviderDefinition
+from orbitdeck.config.settings import Settings
+from orbitdeck.providers.admission_policy import ProviderAdmissionLimits
+from orbitdeck.providers.admission_registry import ProviderAdmissionRegistry
+from orbitdeck.providers.custom import CustomProvider
+from orbitdeck.providers.runtime import ProviderRuntime
+from orbitdeck.runtime.provider_manager import ProviderRuntimeManager
 from tests.runtime.test_provider_manager import FakeRuntime, RuntimeFactory
 
 pytestmark = pytest.mark.asyncio

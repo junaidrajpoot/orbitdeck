@@ -3,7 +3,7 @@ from dataclasses import dataclass
 import httpx
 import pytest
 
-from gravityroute.core.json_types import JsonObject
+from orbitdeck.core.json_types import JsonObject
 from smoke.lib.local_providers import first_local_provider_model_id
 
 

@@ -14,34 +14,34 @@ from playwright.sync_api import Page, expect
 
 from e2e.artifacts import failure_artifacts_recorder as failure_artifacts_recorder
 from e2e.server_shutdown import ServerLoop, join_server
-from gravityroute.api.app import create_app
-from gravityroute.api.ports import ApiServices
-from gravityroute.application.model_metadata import ProviderModelInfo
-from gravityroute.application.ports import ProviderCall
-from gravityroute.config import env_migrations, paths
-from gravityroute.config.admin.credentials import CredentialSubmission
-from gravityroute.config.env_migrations import recognized_env_keys
-from gravityroute.config.loader import (
+from orbitdeck.api.app import create_app
+from orbitdeck.api.ports import ApiServices
+from orbitdeck.application.model_metadata import ProviderModelInfo
+from orbitdeck.application.ports import ProviderCall
+from orbitdeck.config import env_migrations, paths
+from orbitdeck.config.admin.credentials import CredentialSubmission
+from orbitdeck.config.env_migrations import recognized_env_keys
+from orbitdeck.config.loader import (
     ManagedConfigStore,
     clear_settings_cache,
     get_settings,
 )
-from gravityroute.config.settings import Settings
-from gravityroute.core.anthropic.models import MessagesRequest
-from gravityroute.core.openai_responses import OpenAIResponsesRequest
-from gravityroute.core.reasoning import DEFAULT_REASONING_POLICY, ReasoningPolicy
-from gravityroute.core.stream_output import StreamOutput
-from gravityroute.harnesses import antigravity_app, antigravity_integration
-from gravityroute.providers.base import BaseProvider, ProviderConfig
-from gravityroute.providers.credential_validation import (
+from orbitdeck.config.settings import Settings
+from orbitdeck.core.anthropic.models import MessagesRequest
+from orbitdeck.core.openai_responses import OpenAIResponsesRequest
+from orbitdeck.core.reasoning import DEFAULT_REASONING_POLICY, ReasoningPolicy
+from orbitdeck.core.stream_output import StreamOutput
+from orbitdeck.harnesses import antigravity_app, antigravity_integration
+from orbitdeck.providers.base import BaseProvider, ProviderConfig
+from orbitdeck.providers.credential_validation import (
     CredentialCheck,
     CredentialStatus,
 )
-from gravityroute.providers.runtime import ProviderRuntime
-from gravityroute.runtime.application import ApplicationRuntime
-from gravityroute.runtime.asgi import RuntimeASGIApp
-from gravityroute.runtime.configuration import ConfigurationService
-from gravityroute.runtime.provider_manager import ProviderRuntimeManager
+from orbitdeck.providers.runtime import ProviderRuntime
+from orbitdeck.runtime.application import ApplicationRuntime
+from orbitdeck.runtime.asgi import RuntimeASGIApp
+from orbitdeck.runtime.configuration import ConfigurationService
+from orbitdeck.runtime.provider_manager import ProviderRuntimeManager
 from tests.web_tools_support import StubWebToolsClient
 
 
@@ -130,7 +130,7 @@ def provider_load_guard(monkeypatch: pytest.MonkeyPatch) -> Iterator[None]:
         raise AssertionError(f"Browser fixture loaded real provider: {provider_id}")
 
     monkeypatch.setattr(
-        "gravityroute.providers.runtime.runtime._load_constructor", forbidden
+        "orbitdeck.providers.runtime.runtime._load_constructor", forbidden
     )
     yield
     assert attempted == [], f"Browser fixture loaded real providers: {attempted}"
@@ -147,7 +147,7 @@ def admin_base_url(
 ) -> Iterator[str]:
     """Serve one fully isolated Admin application on an OS-assigned port."""
 
-    config_dir = tmp_path / ".gravityroute"
+    config_dir = tmp_path / ".orbitdeck"
     # Never let a test see, quit or reopen the developer's own Antigravity.
     monkeypatch.setattr(antigravity_app, "running_apps", lambda: ())
     monkeypatch.setattr(
@@ -159,12 +159,12 @@ def admin_base_url(
     monkeypatch.setenv("USERPROFILE", str(tmp_path))
     for key in recognized_env_keys():
         monkeypatch.delenv(key, raising=False)
-    monkeypatch.delenv("GR_ENV_FILE", raising=False)
+    monkeypatch.delenv("OD_ENV_FILE", raising=False)
     monkeypatch.setenv("MODEL", "open_router/e2e-default")
     monkeypatch.setenv("OPENROUTER_API_KEY", "e2e-openrouter-key")
     monkeypatch.setenv("GROQ_API_KEY", "e2e-groq-key")
     monkeypatch.setenv("CLOUDFLARE_API_TOKEN", "e2e-cloudflare-token")
-    monkeypatch.setenv("GR_OPEN_BROWSER", "false")
+    monkeypatch.setenv("OD_OPEN_BROWSER", "false")
     monkeypatch.setenv("PROXY_AUTH_ENABLED", "false")
     overrides: dict[str, str] = getattr(request, "param", {})
     for key, value in overrides.items():
@@ -190,7 +190,7 @@ def admin_base_url(
         )
 
     monkeypatch.setattr(
-        "gravityroute.runtime.application.check_credentials", verified_credentials
+        "orbitdeck.runtime.application.check_credentials", verified_credentials
     )
 
     store = ManagedConfigStore()
@@ -286,7 +286,7 @@ def admin_base_url(
         }
 
     monkeypatch.setattr(
-        "gravityroute.api.admin_routes._check_local_provider",
+        "orbitdeck.api.admin_routes._check_local_provider",
         local_provider_result,
     )
 
@@ -323,7 +323,7 @@ def admin_base_url(
 
     thread = threading.Thread(
         target=run_server,
-        name="gr-admin-playwright",
+        name="od-admin-playwright",
         daemon=True,
     )
     thread.start()

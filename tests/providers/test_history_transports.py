@@ -19,17 +19,17 @@ import httpx2
 import pytest
 from openai import AsyncOpenAI
 
-from gravityroute.application.execution import ProviderExecutor
-from gravityroute.application.ports import ProviderCall
-from gravityroute.application.response_collection import (
+from orbitdeck.application.execution import ProviderExecutor
+from orbitdeck.application.ports import ProviderCall
+from orbitdeck.application.response_collection import (
     WireProtocol,
     collected_frames,
 )
-from gravityroute.core.anthropic import aggregate_anthropic_sse_to_message
-from gravityroute.core.anthropic.models import MessagesRequest
-from gravityroute.core.anthropic.sse import parse_sse_text
-from gravityroute.core.failures import ExecutionFailure, FailureKind
-from gravityroute.core.history_replay import (
+from orbitdeck.core.anthropic import aggregate_anthropic_sse_to_message
+from orbitdeck.core.anthropic.models import MessagesRequest
+from orbitdeck.core.anthropic.sse import parse_sse_text
+from orbitdeck.core.failures import ExecutionFailure, FailureKind
+from orbitdeck.core.history_replay import (
     HistoryProtocol,
     ReplayRecord,
     decode_replay,
@@ -37,20 +37,20 @@ from gravityroute.core.history_replay import (
     readable_reasoning,
     resolve_messages_replay,
 )
-from gravityroute.core.json_types import JsonObject, JsonValue, load_json_value
-from gravityroute.core.openai_responses import OpenAIResponsesRequest
-from gravityroute.core.reasoning import ReasoningPolicy
-from gravityroute.core.stream_output import StreamOutput
-from gravityroute.core.stream_recovery import ContinuationSeed
-from gravityroute.providers.admission import ProviderAdmission
-from gravityroute.providers.anthropic_messages.transport import (
+from orbitdeck.core.json_types import JsonObject, JsonValue, load_json_value
+from orbitdeck.core.openai_responses import OpenAIResponsesRequest
+from orbitdeck.core.reasoning import ReasoningPolicy
+from orbitdeck.core.stream_output import StreamOutput
+from orbitdeck.core.stream_recovery import ContinuationSeed
+from orbitdeck.providers.admission import ProviderAdmission
+from orbitdeck.providers.anthropic_messages.transport import (
     AnthropicMessagesTransport,
 )
-from gravityroute.providers.endpoint_types import EndpointContext
-from gravityroute.providers.history_replay import replay_origin
-from gravityroute.providers.open_router import OpenRouterProvider
-from gravityroute.providers.openai_chat.provider import OpenAIChatProvider
-from gravityroute.providers.openai_responses.transport import (
+from orbitdeck.providers.endpoint_types import EndpointContext
+from orbitdeck.providers.history_replay import replay_origin
+from orbitdeck.providers.open_router import OpenRouterProvider
+from orbitdeck.providers.openai_chat.provider import OpenAIChatProvider
+from orbitdeck.providers.openai_responses.transport import (
     OpenAIResponsesTransport,
 )
 from tests.application.test_execution import (
@@ -333,7 +333,7 @@ async def _harness(
             )
         else:
             with patch(
-                "gravityroute.providers.openai_chat.client.AsyncOpenAI",
+                "orbitdeck.providers.openai_chat.client.AsyncOpenAI",
                 return_value=client,
             ):
                 provider = (
@@ -892,7 +892,7 @@ async def test_successful_fallback_preserves_raw_state_and_gets_unmodified_input
         )
 
     with patch(
-        "gravityroute.providers.openai_chat.client.AsyncOpenAI",
+        "orbitdeck.providers.openai_chat.client.AsyncOpenAI",
         return_value=_client(reply),
     ):
         provider = OpenRouterProvider(

@@ -8,16 +8,16 @@ from types import SimpleNamespace
 
 import pytest
 
-from gravityroute.config.constants import PROVIDER_MAX_ATTEMPTS_DEFAULT
-from gravityroute.providers import admission
-from gravityroute.providers.admission import (
+from orbitdeck.config.constants import PROVIDER_MAX_ATTEMPTS_DEFAULT
+from orbitdeck.providers import admission
+from orbitdeck.providers.admission import (
     ProviderAdmissionController,
     ProviderOperationKind,
 )
-from gravityroute.providers.admission_policy import ProviderAdmissionLimits
-from gravityroute.providers.admission_registry import ProviderAdmissionRegistry
-from gravityroute.providers.http import ProviderAttemptScope
-from gravityroute.providers.recovery_errors import ProviderRecoveryExhausted
+from orbitdeck.providers.admission_policy import ProviderAdmissionLimits
+from orbitdeck.providers.admission_registry import ProviderAdmissionRegistry
+from orbitdeck.providers.http import ProviderAttemptScope
+from orbitdeck.providers.recovery_errors import ProviderRecoveryExhausted
 from tests.providers.test_provider_admission import _controller, _open, _status_error
 
 

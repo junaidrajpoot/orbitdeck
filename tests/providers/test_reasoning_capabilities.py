@@ -1,8 +1,8 @@
 import pytest
 from typing_extensions import TypedDict
 
-from gravityroute.core.json_types import JsonObject
-from gravityroute.providers.model_listing import (
+from orbitdeck.core.json_types import JsonObject
+from orbitdeck.providers.model_listing import (
     extract_openai_model_infos,
     extract_tool_capable_model_infos,
 )

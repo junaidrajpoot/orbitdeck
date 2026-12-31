@@ -6,15 +6,15 @@ import httpx2
 import pytest
 from openai import AsyncOpenAI
 
-from gravityroute.config.constants import PROVIDER_MAX_ATTEMPTS_DEFAULT
-from gravityroute.config.loader import settings_from_env
-from gravityroute.core.anthropic.sse import parse_sse_text
-from gravityroute.core.json_types import JsonObject, load_json_value
-from gravityroute.core.openai_responses import OpenAIResponsesRequest
-from gravityroute.providers.admission_policy import ProviderAdmissionLimits
-from gravityroute.providers.admission_registry import ProviderAdmissionRegistry
-from gravityroute.providers.openai_chat import OpenAIChatProvider
-from gravityroute.providers.runtime.runtime import create_provider
+from orbitdeck.config.constants import PROVIDER_MAX_ATTEMPTS_DEFAULT
+from orbitdeck.config.loader import settings_from_env
+from orbitdeck.core.anthropic.sse import parse_sse_text
+from orbitdeck.core.json_types import JsonObject, load_json_value
+from orbitdeck.core.openai_responses import OpenAIResponsesRequest
+from orbitdeck.providers.admission_policy import ProviderAdmissionLimits
+from orbitdeck.providers.admission_registry import ProviderAdmissionRegistry
+from orbitdeck.providers.openai_chat import OpenAIChatProvider
+from orbitdeck.providers.runtime.runtime import create_provider
 from tests.core.openai_responses.test_client_tool_discovery import AGENTS, SEARCH
 from tests.provider_calls import provider_call
 from tests.providers.test_opencode import (
@@ -90,7 +90,7 @@ async def test_provider_discovery_call_and_result_round_trip(
             args = '{"query":"agent"}'
         elif step == 2:
             name = string_payload(
-                next(name for name in functions if name != "gr_tool_search")
+                next(name for name in functions if name != "od_tool_search")
             )
             if not native:
                 assert len(string_payload(name)) <= 64
@@ -286,7 +286,7 @@ async def test_provider_discovery_call_and_result_round_trip(
             max_retries=0,
         )
         with patch(
-            "gravityroute.providers.openai_chat.client.AsyncOpenAI",
+            "orbitdeck.providers.openai_chat.client.AsyncOpenAI",
             return_value=client,
         ):
             provider = cast(

@@ -8,31 +8,31 @@ from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
 
-from gravityroute.application.connected_accounts import (
+from orbitdeck.application.connected_accounts import (
     ConnectedAccountState,
     ConnectedAccountStatus,
 )
-from gravityroute.application.errors import ApplicationUnavailableError
-from gravityroute.application.model_metadata import ProviderModelInfo
-from gravityroute.application.ports import ProviderCall
-from gravityroute.config.admin.credentials import CredentialSubmission
-from gravityroute.config.admin.persistence import PreparedAdminUpdate
-from gravityroute.config.api_keys import normalize_api_keys
-from gravityroute.config.loader import ManagedConfigSnapshot, settings_from_env
-from gravityroute.config.settings import Settings
-from gravityroute.core.anthropic.models import MessagesRequest
-from gravityroute.core.openai_responses import OpenAIResponsesRequest
-from gravityroute.core.stream_output import StreamOutput
-from gravityroute.providers.admission_registry import ProviderAdmissionRegistry
-from gravityroute.providers.base import BaseProvider
-from gravityroute.providers.credential_validation import (
+from orbitdeck.application.errors import ApplicationUnavailableError
+from orbitdeck.application.model_metadata import ProviderModelInfo
+from orbitdeck.application.ports import ProviderCall
+from orbitdeck.config.admin.credentials import CredentialSubmission
+from orbitdeck.config.admin.persistence import PreparedAdminUpdate
+from orbitdeck.config.api_keys import normalize_api_keys
+from orbitdeck.config.loader import ManagedConfigSnapshot, settings_from_env
+from orbitdeck.config.settings import Settings
+from orbitdeck.core.anthropic.models import MessagesRequest
+from orbitdeck.core.openai_responses import OpenAIResponsesRequest
+from orbitdeck.core.stream_output import StreamOutput
+from orbitdeck.providers.admission_registry import ProviderAdmissionRegistry
+from orbitdeck.providers.base import BaseProvider
+from orbitdeck.providers.credential_validation import (
     CredentialCheck,
     CredentialStatus,
 )
-from gravityroute.providers.runtime import ProviderRuntime
-from gravityroute.runtime.application import ApplicationRuntime
-from gravityroute.runtime.configuration import ConfigurationService
-from gravityroute.runtime.provider_manager import ProviderRuntimeManager
+from orbitdeck.providers.runtime import ProviderRuntime
+from orbitdeck.runtime.application import ApplicationRuntime
+from orbitdeck.runtime.configuration import ConfigurationService
+from orbitdeck.runtime.provider_manager import ProviderRuntimeManager
 from tests.providers.support import make_provider_config
 
 
@@ -429,7 +429,7 @@ async def test_credential_checks_gate_both_apply_paths(
             return_value=prepared,
         ),
         patch(
-            "gravityroute.runtime.application.check_credentials",
+            "orbitdeck.runtime.application.check_credentials",
             AsyncMock(return_value=checks),
         ) as check,
         patch.object(
@@ -476,7 +476,7 @@ async def test_cancelled_credential_check_never_commits(tmp_path: Path) -> None:
             return_value=prepared,
         ),
         patch(
-            "gravityroute.runtime.application.check_credentials",
+            "orbitdeck.runtime.application.check_credentials",
             AsyncMock(side_effect=asyncio.CancelledError),
         ),
         patch.object(runtime._configuration, "commit") as commit,

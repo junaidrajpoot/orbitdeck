@@ -3,18 +3,18 @@
 import subprocess
 import sys
 
-from gravityroute.core.anthropic import (
+from orbitdeck.core.anthropic import (
     MessagesRequest as PublicMessagesRequest,
 )
-from gravityroute.core.anthropic import (
+from orbitdeck.core.anthropic import (
     MessagesResponse,
     TokenCountResponse,
 )
-from gravityroute.core.anthropic.models import MessagesRequest
-from gravityroute.core.openai_responses import (
+from orbitdeck.core.anthropic.models import MessagesRequest
+from orbitdeck.core.openai_responses import (
     OpenAIResponsesRequest as PublicOpenAIResponsesRequest,
 )
-from gravityroute.core.openai_responses.models import OpenAIResponsesRequest
+from orbitdeck.core.openai_responses.models import OpenAIResponsesRequest
 
 
 def test_anthropic_request_model_is_core_owned_and_permissive() -> None:
@@ -26,7 +26,7 @@ def test_anthropic_request_model_is_core_owned_and_permissive() -> None:
         }
     )
 
-    assert MessagesRequest.__module__ == "gravityroute.core.anthropic.models"
+    assert MessagesRequest.__module__ == "orbitdeck.core.anthropic.models"
     assert PublicMessagesRequest is MessagesRequest
     assert request.model_extra == {"provider_extension": {"enabled": True}}
 
@@ -40,27 +40,25 @@ def test_responses_request_model_is_core_owned_and_permissive() -> None:
         }
     )
 
-    assert (
-        OpenAIResponsesRequest.__module__ == "gravityroute.core.openai_responses.models"
-    )
+    assert OpenAIResponsesRequest.__module__ == "orbitdeck.core.openai_responses.models"
     assert PublicOpenAIResponsesRequest is OpenAIResponsesRequest
     assert request.model_extra == {"provider_extension": {"enabled": True}}
 
 
 def test_anthropic_response_models_are_protocol_owned() -> None:
-    assert MessagesResponse.__module__ == "gravityroute.core.anthropic.models"
-    assert TokenCountResponse.__module__ == "gravityroute.core.anthropic.models"
+    assert MessagesResponse.__module__ == "orbitdeck.core.anthropic.models"
+    assert TokenCountResponse.__module__ == "orbitdeck.core.anthropic.models"
 
 
 def test_protocol_facades_are_import_order_independent() -> None:
     import_orders = (
         (
-            "gravityroute.core.anthropic",
-            "gravityroute.core.openai_responses",
+            "orbitdeck.core.anthropic",
+            "orbitdeck.core.openai_responses",
         ),
         (
-            "gravityroute.core.openai_responses",
-            "gravityroute.core.anthropic",
+            "orbitdeck.core.openai_responses",
+            "orbitdeck.core.anthropic",
         ),
     )
 

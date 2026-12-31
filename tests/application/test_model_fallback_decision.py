@@ -2,14 +2,14 @@
 
 import pytest
 
-from gravityroute.application.model_fallback.decision import (
+from orbitdeck.application.model_fallback.decision import (
     CandidateFailure,
     Fail,
     Fallback,
     Handoff,
     next_step,
 )
-from gravityroute.core.stream_recovery import (
+from orbitdeck.core.stream_recovery import (
     ContinuationSeed,
     DeliveredPrefix,
     RecoveryAction,

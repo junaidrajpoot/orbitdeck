@@ -7,11 +7,11 @@ import pytest
 from fastapi import HTTPException
 from fastapi.responses import JSONResponse
 
-from gravityroute.api import request_errors
-from gravityroute.api.handlers import MessagesHandler, TokenCountHandler
-from gravityroute.config.settings import Settings
-from gravityroute.core.anthropic import AnthropicStreamLedger
-from gravityroute.core.anthropic.models import Message, MessagesRequest
+from orbitdeck.api import request_errors
+from orbitdeck.api.handlers import MessagesHandler, TokenCountHandler
+from orbitdeck.config.settings import Settings
+from orbitdeck.core.anthropic import AnthropicStreamLedger
+from orbitdeck.core.anthropic.models import Message, MessagesRequest
 from tests.mock_calls import positional_arguments
 from tests.web_tools_support import StubWebToolsClient
 
@@ -91,9 +91,7 @@ async def test_create_message_logs_full_payload_when_opt_in(
 
 
 def test_stream_ledger_default_debug_has_no_serialized_json_content() -> None:
-    with patch(
-        "gravityroute.core.anthropic.streaming.emitter.logger.debug"
-    ) as mock_debug:
+    with patch("orbitdeck.core.anthropic.streaming.emitter.logger.debug") as mock_debug:
         ledger = AnthropicStreamLedger("msg_x", "m", 1, log_raw_events=False)
         ledger.message_start()
 
@@ -101,9 +99,7 @@ def test_stream_ledger_default_debug_has_no_serialized_json_content() -> None:
 
 
 def test_stream_ledger_raw_logging_includes_event_body_when_enabled() -> None:
-    with patch(
-        "gravityroute.core.anthropic.streaming.emitter.logger.debug"
-    ) as mock_debug:
+    with patch("orbitdeck.core.anthropic.streaming.emitter.logger.debug") as mock_debug:
         ledger = AnthropicStreamLedger("msg_x", "m", 1, log_raw_events=True)
         ledger.message_start()
 
@@ -215,7 +211,7 @@ def test_count_tokens_unexpected_error_default_logs_exclude_exception_text() -> 
         settings,
         token_counter=boom,
     )
-    from gravityroute.core.anthropic.models import TokenCountRequest
+    from orbitdeck.core.anthropic.models import TokenCountRequest
 
     req = TokenCountRequest(
         model="claude-3-haiku-20240307",

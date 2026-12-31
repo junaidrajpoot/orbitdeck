@@ -10,9 +10,9 @@ import pytest
 from copilot import CopilotClient, CopilotSession
 from copilot.rpc import Model, PermissionDecisionReject, ProviderEndpoint
 
-from gravityroute.core.json_types import JsonObject, JsonValue
-from gravityroute.providers.github_copilot import native_cli, sdk
-from gravityroute.providers.github_copilot.types import (
+from orbitdeck.core.json_types import JsonObject, JsonValue
+from orbitdeck.providers.github_copilot import native_cli, sdk
+from orbitdeck.providers.github_copilot.types import (
     CopilotEgress,
     CopilotUnavailable,
 )

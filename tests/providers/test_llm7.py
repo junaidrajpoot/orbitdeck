@@ -6,15 +6,15 @@ import httpx2
 import pytest
 from openai import AsyncOpenAI
 
-from gravityroute.application.model_metadata import ProviderModelInfo
-from gravityroute.config.constants import ANTHROPIC_DEFAULT_MAX_OUTPUT_TOKENS
-from gravityroute.config.provider_catalog import LLM7_DEFAULT_BASE
-from gravityroute.core.anthropic.models import MessagesRequest
-from gravityroute.core.json_types import JsonObject, JsonValue
-from gravityroute.core.model_capabilities import ModelInputModality
-from gravityroute.core.reasoning import ReasoningCapability, ReasoningPolicy
-from gravityroute.providers.model_listing import ModelListResponseError
-from gravityroute.providers.openai_chat import OpenAIChatProvider
+from orbitdeck.application.model_metadata import ProviderModelInfo
+from orbitdeck.config.constants import ANTHROPIC_DEFAULT_MAX_OUTPUT_TOKENS
+from orbitdeck.config.provider_catalog import LLM7_DEFAULT_BASE
+from orbitdeck.core.anthropic.models import MessagesRequest
+from orbitdeck.core.json_types import JsonObject, JsonValue
+from orbitdeck.core.model_capabilities import ModelInputModality
+from orbitdeck.core.reasoning import ReasoningCapability, ReasoningPolicy
+from orbitdeck.providers.model_listing import ModelListResponseError
+from orbitdeck.providers.openai_chat import OpenAIChatProvider
 from tests.providers.support import (
     REASONING_DEFAULT,
     REASONING_OFF,

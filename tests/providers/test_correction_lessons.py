@@ -10,12 +10,12 @@ from unittest.mock import AsyncMock, patch
 
 import pytest
 
-from gravityroute.config.provider_catalog import GROQ_DEFAULT_BASE
-from gravityroute.core.failures import ExecutionFailure
-from gravityroute.core.json_types import JsonObject
-from gravityroute.providers.groq import GroqProvider
-from gravityroute.providers.history_negotiation import HistoryModeCache
-from gravityroute.providers.open_router import OpenRouterProvider
+from orbitdeck.config.provider_catalog import GROQ_DEFAULT_BASE
+from orbitdeck.core.failures import ExecutionFailure
+from orbitdeck.core.json_types import JsonObject
+from orbitdeck.providers.groq import GroqProvider
+from orbitdeck.providers.history_negotiation import HistoryModeCache
+from orbitdeck.providers.open_router import OpenRouterProvider
 from tests.providers.support import immediate_admission, make_provider_config
 from tests.providers.test_history_transports import _events_for, _harness, _saved_reply
 from tests.providers.test_openai_chat_output_cap import (

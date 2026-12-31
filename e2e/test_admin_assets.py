@@ -9,7 +9,7 @@ from playwright.sync_api import Error, Page, Request, expect
 from e2e.form_support import assert_autofill_opt_out
 from e2e.layout import visible_bounds
 from e2e.provider_support import api_key_input, open_provider
-from gravityroute.core.version import package_version
+from orbitdeck.core.version import package_version
 
 
 class _Measurements(TypedDict):
@@ -166,10 +166,10 @@ def test_admin_loads_current_release_assets_before_rendering_dynamic_content(
 
     expect(page.locator('[data-provider="nvidia_nim"]')).to_be_visible()
     expect(page.locator(".brand p")).to_have_text(f"Version {package_version()}")
-    logo_link = page.get_by_role("link", name="Open GravityRoute on GitHub")
+    logo_link = page.get_by_role("link", name="Open OrbitDeck on GitHub")
     expect(logo_link).to_be_visible()
     expect(logo_link).to_have_attribute(
-        "href", "https://github.com/junaidrajpoot/gravityroute"
+        "href", "https://github.com/junaidrajpoot/orbitdeck"
     )
     expect(logo_link).to_have_attribute("target", "_blank")
 

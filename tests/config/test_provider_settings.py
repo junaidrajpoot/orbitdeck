@@ -5,8 +5,8 @@ from collections.abc import MutableMapping
 import pytest
 from pydantic import SecretStr, ValidationError
 
-from gravityroute.config.admin.manifest import FIELDS
-from gravityroute.config.loader import (
+from orbitdeck.config.admin.manifest import FIELDS
+from orbitdeck.config.loader import (
     ConfigSource,
     InvalidConfigurationError,
     ManagedConfigStore,
@@ -14,8 +14,8 @@ from gravityroute.config.loader import (
     format_validation_errors,
     settings_from_env,
 )
-from gravityroute.config.provider_catalog import PROVIDER_CATALOG
-from gravityroute.config.settings import Settings
+from orbitdeck.config.provider_catalog import PROVIDER_CATALOG
+from orbitdeck.config.settings import Settings
 
 
 def _keys(settings: Settings, provider_id: str) -> list[str]:

@@ -11,28 +11,28 @@ import httpx2
 import pytest
 from openai import AsyncOpenAI
 
-from gravityroute.application.errors import InvalidRequestError
-from gravityroute.application.response_collection import collect_response
-from gravityroute.core.anthropic import ReasoningReplayMode
-from gravityroute.core.anthropic.models import MessagesRequest
-from gravityroute.core.anthropic.sse import parse_sse_text
-from gravityroute.core.chat_completions.request import ChatRequest
-from gravityroute.core.failures import ExecutionFailure, FailureKind
-from gravityroute.core.gemini import GeminiRequest
-from gravityroute.core.json_types import JsonObject, load_json_value
-from gravityroute.core.openai_responses import (
+from orbitdeck.application.errors import InvalidRequestError
+from orbitdeck.application.response_collection import collect_response
+from orbitdeck.core.anthropic import ReasoningReplayMode
+from orbitdeck.core.anthropic.models import MessagesRequest
+from orbitdeck.core.anthropic.sse import parse_sse_text
+from orbitdeck.core.chat_completions.request import ChatRequest
+from orbitdeck.core.failures import ExecutionFailure, FailureKind
+from orbitdeck.core.gemini import GeminiRequest
+from orbitdeck.core.json_types import JsonObject, load_json_value
+from orbitdeck.core.openai_responses import (
     OpenAIResponsesRequest,
     ResponsesToolPolicy,
     build_responses_chat_request,
 )
-from gravityroute.core.reasoning import DEFAULT_REASONING_POLICY, ReasoningPolicy
-from gravityroute.providers.admission import ProviderAdmission
-from gravityroute.providers.openai_chat.stream_output import (
+from orbitdeck.core.reasoning import DEFAULT_REASONING_POLICY, ReasoningPolicy
+from orbitdeck.providers.admission import ProviderAdmission
+from orbitdeck.providers.openai_chat.stream_output import (
     ChatStreamUsage,
     CompletedToolCall,
     ResponsesChatStreamOutput,
 )
-from gravityroute.providers.openai_responses import OpenAIResponsesTransport
+from orbitdeck.providers.openai_responses import OpenAIResponsesTransport
 from tests.core.openai_responses.test_client_tool_discovery import AGENTS, SEARCH
 from tests.provider_calls import provider_call
 from tests.providers.support import (
@@ -937,7 +937,7 @@ async def test_interrupted_discovery_can_continue_through_native_transport() -> 
             "type": "function_call",
             "id": "fc_search",
             "call_id": "search",
-            "name": "gr_tool_search",
+            "name": "od_tool_search",
             "status": "incomplete",
             "arguments": '{"query":',
         }

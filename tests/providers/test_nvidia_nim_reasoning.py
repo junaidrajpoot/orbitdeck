@@ -4,10 +4,10 @@ from typing import Literal
 
 import pytest
 
-from gravityroute.core.anthropic.models import MessagesRequest
-from gravityroute.core.failures import ExecutionFailure
-from gravityroute.core.json_types import JsonObject
-from gravityroute.core.reasoning import ReasoningEffort, ReasoningPolicy
+from orbitdeck.core.anthropic.models import MessagesRequest
+from orbitdeck.core.failures import ExecutionFailure
+from orbitdeck.core.json_types import JsonObject
+from orbitdeck.core.reasoning import ReasoningEffort, ReasoningPolicy
 from tests.provider_calls import provider_call
 from tests.providers.test_history_transports import _harness, _saved_reply
 from tests.providers.test_nvidia_nim import _alias_provider, _alias_request

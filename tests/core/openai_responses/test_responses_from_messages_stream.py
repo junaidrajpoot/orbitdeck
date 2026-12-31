@@ -5,14 +5,14 @@ from typing import cast
 
 import pytest
 
-from gravityroute.core.anthropic.native import (
+from orbitdeck.core.anthropic.native import (
     NativeMessagesError,
     NativeMessagesOptions,
 )
-from gravityroute.core.anthropic.sse import parse_sse_lines
-from gravityroute.core.failures import ExecutionFailure, FailureKind
-from gravityroute.core.json_types import JsonObject, JsonValue
-from gravityroute.core.openai_responses import (
+from orbitdeck.core.anthropic.sse import parse_sse_lines
+from orbitdeck.core.failures import ExecutionFailure, FailureKind
+from orbitdeck.core.json_types import JsonObject, JsonValue
+from orbitdeck.core.openai_responses import (
     AnthropicToResponsesStream,
     OpenAIResponsesRequest,
     build_responses_messages_request,

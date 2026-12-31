@@ -7,20 +7,20 @@ from typing import override
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
-from gravityroute.api.app import create_app
-from gravityroute.api.dependencies import app_services
-from gravityroute.api.ports import ApiServices
-from gravityroute.application.connected_accounts import ConnectedAccountPort
-from gravityroute.application.model_metadata import ProviderModelRefreshResult
-from gravityroute.config.loader import ManagedConfigStore
-from gravityroute.config.provider_catalog import PROVIDER_CATALOG
-from gravityroute.config.settings import Settings
-from gravityroute.core.json_types import JsonValue
-from gravityroute.providers.base import BaseProvider
-from gravityroute.providers.runtime import ProviderRuntime
-from gravityroute.runtime.application import ApplicationRuntime, RestartCallback
-from gravityroute.runtime.configuration import ConfigurationService
-from gravityroute.runtime.provider_manager import (
+from orbitdeck.api.app import create_app
+from orbitdeck.api.dependencies import app_services
+from orbitdeck.api.ports import ApiServices
+from orbitdeck.application.connected_accounts import ConnectedAccountPort
+from orbitdeck.application.model_metadata import ProviderModelRefreshResult
+from orbitdeck.config.loader import ManagedConfigStore
+from orbitdeck.config.provider_catalog import PROVIDER_CATALOG
+from orbitdeck.config.settings import Settings
+from orbitdeck.core.json_types import JsonValue
+from orbitdeck.providers.base import BaseProvider
+from orbitdeck.providers.runtime import ProviderRuntime
+from orbitdeck.runtime.application import ApplicationRuntime, RestartCallback
+from orbitdeck.runtime.configuration import ConfigurationService
+from orbitdeck.runtime.provider_manager import (
     ProviderRuntimeManager,
     _ProviderGeneration,
 )

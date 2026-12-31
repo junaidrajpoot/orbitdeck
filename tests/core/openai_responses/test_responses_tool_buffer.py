@@ -2,9 +2,9 @@
 
 import pytest
 
-from gravityroute.core.failures import ExecutionFailure
-from gravityroute.core.json_types import JsonObject
-from gravityroute.core.openai_responses.tool_calls import ResponsesToolCallBuffer
+from orbitdeck.core.failures import ExecutionFailure
+from orbitdeck.core.json_types import JsonObject
+from orbitdeck.core.openai_responses.tool_calls import ResponsesToolCallBuffer
 from tests.wire_payload import object_payload
 
 

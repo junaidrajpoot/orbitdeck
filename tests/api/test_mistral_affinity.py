@@ -11,9 +11,9 @@ import httpx2
 import pytest
 from openai import AsyncOpenAI
 
-from gravityroute.config.loader import settings_from_env
-from gravityroute.core.json_types import JsonObject
-from gravityroute.providers.mistral import MistralProvider
+from orbitdeck.config.loader import settings_from_env
+from orbitdeck.core.json_types import JsonObject
+from orbitdeck.providers.mistral import MistralProvider
 from tests.api.support import create_test_app, provider_manager_for_app
 from tests.providers.support import immediate_admission, make_provider_config
 from tests.providers.test_opencode import _chat_event_stream
@@ -55,9 +55,7 @@ async def mistral_wire(
             http_client=httpx2.AsyncClient(transport=httpx2.MockTransport(generation)),
         )
 
-    with patch(
-        "gravityroute.providers.openai_chat.client.AsyncOpenAI", side_effect=sdk
-    ):
+    with patch("orbitdeck.providers.openai_chat.client.AsyncOpenAI", side_effect=sdk):
         provider = MistralProvider(
             make_provider_config(
                 api_key="test-mistral-key", base_url="https://api.mistral.ai/v1"
@@ -95,7 +93,7 @@ async def mistral_wire(
         "x-grok-session-id",
         "x-meta-ai-gateway-session-id",
         "x-tbh-session-id",
-        "x-gr-launch-id",
+        "x-od-launch-id",
     ],
 )
 async def test_affinity_for_existing_harness_identity(

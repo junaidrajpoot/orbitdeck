@@ -1,6 +1,6 @@
 """Tests for Anthropic protocol response models."""
 
-from gravityroute.core.anthropic.models import (
+from orbitdeck.core.anthropic.models import (
     ContentBlockText,
     ContentBlockThinking,
     ContentBlockToolUse,

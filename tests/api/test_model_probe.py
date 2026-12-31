@@ -6,14 +6,14 @@ from unittest.mock import patch
 
 import pytest
 
-from gravityroute.api import model_probe
-from gravityroute.api.model_probe import probe_models
-from gravityroute.application.ports import ProviderCall
-from gravityroute.config.loader import settings_from_env
-from gravityroute.core.anthropic import MessagesRequest
-from gravityroute.core.failures import ExecutionFailure, FailureKind
-from gravityroute.core.fallback_scope import next_model_waiting
-from gravityroute.core.stream_output import StreamOutput
+from orbitdeck.api import model_probe
+from orbitdeck.api.model_probe import probe_models
+from orbitdeck.application.ports import ProviderCall
+from orbitdeck.config.loader import settings_from_env
+from orbitdeck.core.anthropic import MessagesRequest
+from orbitdeck.core.failures import ExecutionFailure, FailureKind
+from orbitdeck.core.fallback_scope import next_model_waiting
+from orbitdeck.core.stream_output import StreamOutput
 from tests.api.model_fallback_support import ControlledFallbackProvider
 from tests.api.support import create_test_app, provider_manager_for_app
 
@@ -59,9 +59,7 @@ async def test_probe_reads_payment_and_busy_failures(
     app = create_test_app(settings_from_env({"GROQ_API_KEY": "key", "MODEL": REF}))
     lease = await provider_manager_for_app(app).acquire()
     try:
-        with patch(
-            "gravityroute.api.model_probe.resolve_provider", return_value=failing
-        ):
+        with patch("orbitdeck.api.model_probe.resolve_provider", return_value=failing):
             results = await probe_models([REF], lease)
     finally:
         await lease.release()
@@ -88,7 +86,7 @@ async def test_probe_does_not_wait_out_a_providers_own_retries() -> None:
     lease = await provider_manager_for_app(app).acquire()
     try:
         with patch(
-            "gravityroute.api.model_probe.resolve_provider",
+            "orbitdeck.api.model_probe.resolve_provider",
             return_value=Watching(text="OK"),
         ):
             results = await probe_models([REF], lease)

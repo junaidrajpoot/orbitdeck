@@ -12,44 +12,44 @@ import httpx
 import httpx2
 import pytest
 
-from gravityroute.application.errors import InvalidRequestError
-from gravityroute.application.model_metadata import ProviderModelInfo
-from gravityroute.core.anthropic.models import MessagesRequest
-from gravityroute.core.anthropic.sse import parse_sse_text
-from gravityroute.core.failures import ExecutionFailure
-from gravityroute.core.history_replay import (
+from orbitdeck.application.errors import InvalidRequestError
+from orbitdeck.application.model_metadata import ProviderModelInfo
+from orbitdeck.core.anthropic.models import MessagesRequest
+from orbitdeck.core.anthropic.sse import parse_sse_text
+from orbitdeck.core.failures import ExecutionFailure
+from orbitdeck.core.history_replay import (
     ReplayOrigin,
     ReplayRecord,
     encode_replay,
 )
-from gravityroute.core.json_types import JsonObject, load_json_value
-from gravityroute.core.openai_responses import (
+from orbitdeck.core.json_types import JsonObject, load_json_value
+from orbitdeck.core.openai_responses import (
     OpenAIResponsesRequest,
 )
-from gravityroute.core.reasoning import (
+from orbitdeck.core.reasoning import (
     DEFAULT_REASONING_POLICY,
     ReasoningCapability,
     ReasoningEffort,
     ReasoningPolicy,
 )
-from gravityroute.core.stream_output import StreamOutput
-from gravityroute.core.stream_recovery import ContinuationSeed
-from gravityroute.providers.anthropic_messages.request_policy import (
+from orbitdeck.core.stream_output import StreamOutput
+from orbitdeck.core.stream_recovery import ContinuationSeed
+from orbitdeck.providers.anthropic_messages.request_policy import (
     MessagesModelCapabilities,
 )
-from gravityroute.providers.anthropic_messages.transport import (
+from orbitdeck.providers.anthropic_messages.transport import (
     AnthropicMessagesTransport,
 )
-from gravityroute.providers.endpoint_types import HttpEndpoint
-from gravityroute.providers.github_copilot.auth import CopilotAuthManager
-from gravityroute.providers.github_copilot.provider import GitHubCopilotProvider
-from gravityroute.providers.github_copilot.types import (
+from orbitdeck.providers.endpoint_types import HttpEndpoint
+from orbitdeck.providers.github_copilot.auth import CopilotAuthManager
+from orbitdeck.providers.github_copilot.provider import GitHubCopilotProvider
+from orbitdeck.providers.github_copilot.types import (
     CopilotEgress,
     CopilotEndpoint,
     CopilotModel,
 )
-from gravityroute.providers.openai_chat import OpenAIChatTransport
-from gravityroute.providers.openai_responses.transport import (
+from orbitdeck.providers.openai_chat import OpenAIChatTransport
+from orbitdeck.providers.openai_responses.transport import (
     OpenAIResponsesTransport,
 )
 from tests.provider_calls import provider_call

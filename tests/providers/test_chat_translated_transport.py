@@ -6,17 +6,17 @@ from typing import Any
 
 import pytest
 
-from gravityroute.core.anthropic.sse import SSEEvent, parse_sse_text
-from gravityroute.core.chat_completions.request import ChatRequest
-from gravityroute.core.chat_completions.response import ChatResponseAccumulator
-from gravityroute.core.json_types import JsonValue
-from gravityroute.core.reasoning import ReasoningPolicy
-from gravityroute.core.stream_output import StreamOutput
-from gravityroute.providers.anthropic_messages.transport import (
+from orbitdeck.core.anthropic.sse import SSEEvent, parse_sse_text
+from orbitdeck.core.chat_completions.request import ChatRequest
+from orbitdeck.core.chat_completions.response import ChatResponseAccumulator
+from orbitdeck.core.json_types import JsonValue
+from orbitdeck.core.reasoning import ReasoningPolicy
+from orbitdeck.core.stream_output import StreamOutput
+from orbitdeck.providers.anthropic_messages.transport import (
     AnthropicMessagesTransport,
 )
-from gravityroute.providers.openai_chat.provider import OpenAIChatProvider
-from gravityroute.providers.openai_responses.transport import (
+from orbitdeck.providers.openai_chat.provider import OpenAIChatProvider
+from orbitdeck.providers.openai_responses.transport import (
     OpenAIResponsesTransport,
 )
 from tests.provider_calls import provider_call

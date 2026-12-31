@@ -4,16 +4,16 @@ import asyncio
 
 import pytest
 
-from gravityroute.application.errors import ApplicationUnavailableError
-from gravityroute.config.custom_providers import CustomProviderDefinition
-from gravityroute.config.loader import settings_from_env
-from gravityroute.config.provider_catalog import PROVIDER_CATALOG
-from gravityroute.config.settings import Settings
-from gravityroute.providers.admission_policy import ProviderAdmissionLimits
-from gravityroute.providers.admission_registry import ProviderAdmissionRegistry
-from gravityroute.providers.groq import GroqProvider
-from gravityroute.providers.runtime import ProviderRuntime
-from gravityroute.providers.runtime.config import (
+from orbitdeck.application.errors import ApplicationUnavailableError
+from orbitdeck.config.custom_providers import CustomProviderDefinition
+from orbitdeck.config.loader import settings_from_env
+from orbitdeck.config.provider_catalog import PROVIDER_CATALOG
+from orbitdeck.config.settings import Settings
+from orbitdeck.providers.admission_policy import ProviderAdmissionLimits
+from orbitdeck.providers.admission_registry import ProviderAdmissionRegistry
+from orbitdeck.providers.groq import GroqProvider
+from orbitdeck.providers.runtime import ProviderRuntime
+from orbitdeck.providers.runtime.config import (
     build_custom_provider_config,
     build_provider_config,
 )

@@ -1,26 +1,26 @@
 import re
 from pathlib import Path
 
-from gravityroute.config.provider_catalog import PROVIDER_CATALOG
-from gravityroute.providers.base import BaseProvider
-from gravityroute.providers.cloudflare import CloudflareProvider
-from gravityroute.providers.deepseek import DeepSeekProvider
-from gravityroute.providers.gemini import GeminiProvider
-from gravityroute.providers.github_copilot.provider import GitHubCopilotProvider
-from gravityroute.providers.groq import GroqProvider
-from gravityroute.providers.kilo import KiloProvider
-from gravityroute.providers.lmstudio import LMStudioProvider
-from gravityroute.providers.mistral import MistralProvider
-from gravityroute.providers.nvidia_nim import NvidiaNimProvider
-from gravityroute.providers.open_router import OpenRouterProvider
-from gravityroute.providers.openai_api import OpenAIAPIProvider
-from gravityroute.providers.openai_chat import (
+from orbitdeck.config.provider_catalog import PROVIDER_CATALOG
+from orbitdeck.providers.base import BaseProvider
+from orbitdeck.providers.cloudflare import CloudflareProvider
+from orbitdeck.providers.deepseek import DeepSeekProvider
+from orbitdeck.providers.gemini import GeminiProvider
+from orbitdeck.providers.github_copilot.provider import GitHubCopilotProvider
+from orbitdeck.providers.groq import GroqProvider
+from orbitdeck.providers.kilo import KiloProvider
+from orbitdeck.providers.lmstudio import LMStudioProvider
+from orbitdeck.providers.mistral import MistralProvider
+from orbitdeck.providers.nvidia_nim import NvidiaNimProvider
+from orbitdeck.providers.open_router import OpenRouterProvider
+from orbitdeck.providers.openai_api import OpenAIAPIProvider
+from orbitdeck.providers.openai_chat import (
     OPENAI_CHAT_PROFILES,
     OpenAIChatProvider,
 )
-from gravityroute.providers.openai_codex.provider import OpenAICodexProvider
-from gravityroute.providers.opencode import OpenCodeProvider
-from gravityroute.providers.vertex import VertexProvider
+from orbitdeck.providers.openai_codex.provider import OpenAICodexProvider
+from orbitdeck.providers.opencode import OpenCodeProvider
+from orbitdeck.providers.vertex import VertexProvider
 from smoke.features import FEATURE_INVENTORY
 
 
@@ -64,8 +64,8 @@ def test_product_coverage_is_not_satisfied_by_prereq_probes() -> None:
 
 
 def test_provider_registry_includes_builtins() -> None:
-    from gravityroute.providers.alibaba_cloud import AlibabaCloudProvider
-    from gravityroute.providers.anthropic import AnthropicProvider
+    from orbitdeck.providers.alibaba_cloud import AlibabaCloudProvider
+    from orbitdeck.providers.anthropic import AnthropicProvider
 
     specialized_provider_classes = {
         "alibaba_cloud": AlibabaCloudProvider,

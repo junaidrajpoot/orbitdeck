@@ -1,9 +1,9 @@
 """Anthropic settings share the standard masked configuration boundary."""
 
-from gravityroute.config.admin.manifest import FIELD_BY_KEY
-from gravityroute.config.loader import ManagedConfigStore, settings_from_env
-from gravityroute.config.provider_catalog import PROVIDER_CATALOG
-from gravityroute.providers.runtime.config import (
+from orbitdeck.config.admin.manifest import FIELD_BY_KEY
+from orbitdeck.config.loader import ManagedConfigStore, settings_from_env
+from orbitdeck.config.provider_catalog import PROVIDER_CATALOG
+from orbitdeck.providers.runtime.config import (
     build_provider_config,
     has_provider_configuration,
 )

@@ -7,10 +7,10 @@ import httpx
 import pytest
 from pydantic import SecretStr
 
-from gravityroute.config.admin.credentials import CredentialSubmission
-from gravityroute.config.loader import settings_from_env
-from gravityroute.config.settings import Settings
-from gravityroute.providers import credential_validation as validation
+from orbitdeck.config.admin.credentials import CredentialSubmission
+from orbitdeck.config.loader import settings_from_env
+from orbitdeck.config.settings import Settings
+from orbitdeck.providers import credential_validation as validation
 
 
 def mock_http(

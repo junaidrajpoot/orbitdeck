@@ -8,8 +8,8 @@ from urllib.request import Request
 
 import pytest
 
-from gravityroute.cli import local_http
-from gravityroute.config.loader import ManagedConfigStore
+from orbitdeck.cli import local_http
+from orbitdeck.config.loader import ManagedConfigStore
 
 
 class JsonResponse(io.BytesIO):
@@ -58,7 +58,7 @@ class LaunchCapture:
 
 @pytest.fixture
 def launch_capture(monkeypatch: pytest.MonkeyPatch) -> LaunchCapture:
-    from gravityroute.cli.launchers import common
+    from orbitdeck.cli.launchers import common
 
     capture = LaunchCapture()
     store = ManagedConfigStore()

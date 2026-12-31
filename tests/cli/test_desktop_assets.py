@@ -8,8 +8,8 @@ from types import SimpleNamespace
 
 import pytest
 
-from gravityroute.cli import desktop_entrypoint
-from gravityroute.cli.desktop_assets import app_icon_bytes, export_app_icon
+from orbitdeck.cli import desktop_entrypoint
+from orbitdeck.cli.desktop_assets import app_icon_bytes, export_app_icon
 
 
 def test_packaged_icons_have_native_container_headers() -> None:
@@ -57,13 +57,13 @@ def test_desktop_entrypoint_rejects_unknown_arguments(
         desktop_entrypoint.launch(["--unknown"])
 
     assert exc_info.value.code == 2
-    assert "Usage: gr-desktop" in capsys.readouterr().err
+    assert "Usage: od-desktop" in capsys.readouterr().err
 
 
 def test_macos_installer_mode_does_not_import_tray(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    from gravityroute.cli import macos_app
+    from orbitdeck.cli import macos_app
 
     installed = []
     monkeypatch.setattr(desktop_entrypoint.sys, "platform", "darwin")
@@ -77,7 +77,7 @@ def test_macos_installer_mode_does_not_import_tray(
         fromlist: Sequence[str] | None = (),
         level: int = 0,
     ):
-        assert name not in {"pystray", "gravityroute.cli.desktop_tray"}
+        assert name not in {"pystray", "orbitdeck.cli.desktop_tray"}
         return original_import(name, globals, locals, fromlist, level)
 
     monkeypatch.setattr(builtins, "__import__", checked_import)
@@ -114,7 +114,7 @@ def test_desktop_sets_scaling_before_importing_native_tray(
         fromlist: Sequence[str] | None = (),
         level: int = 0,
     ):
-        if name == "gravityroute.cli.desktop_tray":
+        if name == "orbitdeck.cli.desktop_tray":
             assert calls == ["scaling"]
 
             def launch(**kwargs: object):

@@ -7,8 +7,8 @@ import httpx
 import pytest
 from fastapi.testclient import TestClient
 
-from gravityroute.api import admin_routes
-from gravityroute.config.provider_catalog import PROVIDER_CATALOG
+from orbitdeck.api import admin_routes
+from orbitdeck.config.provider_catalog import PROVIDER_CATALOG
 from tests.api.support import create_test_app, runtime_for_app
 from tests.wire_payload import response_object
 

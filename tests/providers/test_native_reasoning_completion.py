@@ -1,4 +1,4 @@
-"""Native reasoning survives conversion without trailing GravityRoute replay records."""
+"""Native reasoning survives conversion without trailing OrbitDeck replay records."""
 
 import asyncio
 import json
@@ -9,27 +9,27 @@ from typing import override
 import httpx2
 import pytest
 
-from gravityroute.application.response_collection import WireProtocol
-from gravityroute.core.anthropic import ReasoningReplayMode
-from gravityroute.core.anthropic.models import MessagesRequest
-from gravityroute.core.anthropic.sse import parse_sse_text
-from gravityroute.core.history_replay import ReplayOrigin, decode_replay
-from gravityroute.core.json_types import JsonObject, JsonValue
-from gravityroute.core.openai_responses.chat_request import (
+from orbitdeck.application.response_collection import WireProtocol
+from orbitdeck.core.anthropic import ReasoningReplayMode
+from orbitdeck.core.anthropic.models import MessagesRequest
+from orbitdeck.core.anthropic.sse import parse_sse_text
+from orbitdeck.core.history_replay import ReplayOrigin, decode_replay
+from orbitdeck.core.json_types import JsonObject, JsonValue
+from orbitdeck.core.openai_responses.chat_request import (
     build_responses_chat_request,
 )
-from gravityroute.core.openai_responses.models import OpenAIResponsesRequest
-from gravityroute.core.openai_responses.provider_input import (
+from orbitdeck.core.openai_responses.models import OpenAIResponsesRequest
+from orbitdeck.core.openai_responses.provider_input import (
     build_responses_provider_request,
 )
-from gravityroute.core.openai_responses.provider_stream import (
+from orbitdeck.core.openai_responses.provider_stream import (
     ResponsesProviderStream,
 )
-from gravityroute.core.reasoning import ReasoningPolicy
-from gravityroute.core.stream_output import StreamOutput
-from gravityroute.providers.google_openai import GoogleOpenAIProvider
-from gravityroute.providers.openai_chat.provider import OpenAIChatProvider
-from gravityroute.providers.vertex.client import _PROFILE as GOOGLE_PROFILE
+from orbitdeck.core.reasoning import ReasoningPolicy
+from orbitdeck.core.stream_output import StreamOutput
+from orbitdeck.providers.google_openai import GoogleOpenAIProvider
+from orbitdeck.providers.openai_chat.provider import OpenAIChatProvider
+from orbitdeck.providers.vertex.client import _PROFILE as GOOGLE_PROFILE
 from tests.api.test_hidden_stream_retries import delivered
 from tests.provider_calls import provider_call
 from tests.providers.support import immediate_admission, make_provider_config
@@ -366,7 +366,7 @@ async def test_public_failure_after_partial_answer_withholds_unfinished_cipher(
         and (delta := object_payload(event.data["delta"])).get("type") == "text_delta"
     ]
     assert len(bodies) == 1
-    # GravityRoute replay records are base64, so check their prefix as well as the raw cipher.
+    # OrbitDeck replay records are base64, so check their prefix as well as the raw cipher.
     assert "partial-cipher" not in raw
     assert "ar:history" not in raw
     assert names[-1] == failure

@@ -4,7 +4,7 @@ from unittest.mock import MagicMock, patch
 
 import pytest
 
-from gravityroute.core import token_estimation
+from orbitdeck.core import token_estimation
 
 
 class _RecordingEncoder:

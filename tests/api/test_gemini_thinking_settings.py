@@ -4,10 +4,10 @@ import httpx
 import pytest
 from fastapi.testclient import TestClient
 
-from gravityroute.config.provider_catalog import GEMINI_DEFAULT_BASE
-from gravityroute.config.settings import Settings
-from gravityroute.core.json_types import JsonObject
-from gravityroute.providers.gemini import GeminiProvider
+from orbitdeck.config.provider_catalog import GEMINI_DEFAULT_BASE
+from orbitdeck.config.settings import Settings
+from orbitdeck.core.json_types import JsonObject
+from orbitdeck.providers.gemini import GeminiProvider
 from tests.api.support import create_test_app
 from tests.providers.support import immediate_admission, make_provider_config
 from tests.providers.test_gemini import _sse

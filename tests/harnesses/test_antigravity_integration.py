@@ -1,4 +1,4 @@
-"""Antigravity's shared config file keeps everything GravityRoute does not own."""
+"""Antigravity's shared config file keeps everything OrbitDeck does not own."""
 
 import json
 import os
@@ -6,13 +6,13 @@ from pathlib import Path
 
 import pytest
 
-from gravityroute.core.json_types import JsonObject
-from gravityroute.harnesses import antigravity_integration as antigravity
+from orbitdeck.core.json_types import JsonObject
+from orbitdeck.harnesses import antigravity_integration as antigravity
 from tests.wire_payload import decode_object, object_payload
 
-URL = "http://127.0.0.1:8790"
+URL = "http://127.0.0.1:8917"
 TOKEN = "local-token"
-MODELS: JsonObject = {"defaultModelId": "gr-default", "list": [], "tiers": {}}
+MODELS: JsonObject = {"defaultModelId": "od-default", "list": [], "tiers": {}}
 USER_SETTINGS: JsonObject = {
     "plugins": {"swarm": {"enabled": True}},
     "userSettings": {"permissionPreset": "kept"},
@@ -98,7 +98,7 @@ def test_refresh_updates_only_a_live_connection(files: tuple[Path, Path]) -> Non
     assert not antigravity.refresh_connected(path, record, URL, TOKEN, MODELS)
     assert path.stat().st_mtime_ns == before
 
-    changed: JsonObject = {**MODELS, "defaultModelId": "gr-opus"}
+    changed: JsonObject = {**MODELS, "defaultModelId": "od-opus"}
     new_url = "http://127.0.0.1:9000"
     assert antigravity.refresh_connected(path, record, new_url, "new", changed)
     assert object_payload(read(path)["gateway"])["url"] == new_url

@@ -4,13 +4,13 @@ from dataclasses import FrozenInstanceError, fields, is_dataclass, replace
 
 import pytest
 
-from gravityroute.core.failures import (
+from orbitdeck.core.failures import (
     ExecutionFailure,
     FailureKind,
     find_execution_failure,
 )
-from gravityroute.core.json_types import JsonObject
-from gravityroute.core.stream_recovery import (
+from orbitdeck.core.json_types import JsonObject
+from orbitdeck.core.stream_recovery import (
     SourceRecoverySnapshot,
     StreamFailureContext,
 )

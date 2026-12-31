@@ -7,14 +7,14 @@ from unittest.mock import AsyncMock, patch
 import httpx
 import pytest
 
-from gravityroute.config.constants import PROVIDER_MAX_ATTEMPTS_DEFAULT
-from gravityroute.config.loader import settings_from_env
-from gravityroute.config.settings import Settings
-from gravityroute.providers.admission import ProviderOperationKind
-from gravityroute.providers.admission_policy import ProviderAdmissionLimits
-from gravityroute.providers.admission_registry import ProviderAdmissionRegistry
-from gravityroute.providers.nvidia_nim import NvidiaNimProvider
-from gravityroute.runtime.provider_manager import ProviderRuntimeManager
+from orbitdeck.config.constants import PROVIDER_MAX_ATTEMPTS_DEFAULT
+from orbitdeck.config.loader import settings_from_env
+from orbitdeck.config.settings import Settings
+from orbitdeck.providers.admission import ProviderOperationKind
+from orbitdeck.providers.admission_policy import ProviderAdmissionLimits
+from orbitdeck.providers.admission_registry import ProviderAdmissionRegistry
+from orbitdeck.providers.nvidia_nim import NvidiaNimProvider
+from orbitdeck.runtime.provider_manager import ProviderRuntimeManager
 from tests.providers.test_provider_admission import _open, _status_error
 from tests.runtime.test_provider_manager import RuntimeFactory
 
@@ -247,7 +247,7 @@ async def test_separate_provider_ids_and_managers_have_independent_capacity() ->
 async def test_custom_registry_entry_lives_until_retired_generation_cleanup_succeeds() -> (
     None
 ):
-    from gravityroute.config.custom_providers import CustomProviderDefinition
+    from orbitdeck.config.custom_providers import CustomProviderDefinition
 
     custom_id = "custom_12345678123412341234123456789abc"
     settings = Settings(
@@ -293,8 +293,8 @@ async def test_custom_registry_entry_lives_until_retired_generation_cleanup_succ
 async def test_history_cache_survives_settings_and_key_replacement_but_clears_on_close() -> (
     None
 ):
-    from gravityroute.core.history_replay import HistoryMode, ReplayOrigin
-    from gravityroute.providers.history_negotiation import HistoryNegotiation
+    from orbitdeck.core.history_replay import HistoryMode, ReplayOrigin
+    from orbitdeck.providers.history_negotiation import HistoryNegotiation
 
     settings = settings_from_env(
         {"NVIDIA_NIM_API_KEY": "first-key", "PROVIDER_RATE_LIMIT": 1000000}
@@ -353,7 +353,7 @@ async def test_history_cache_survives_settings_and_key_replacement_but_clears_on
 async def test_exceptional_factories_retain_history_cache_across_replacement(
     kind: str,
 ) -> None:
-    from gravityroute.core.history_replay import HistoryMode
+    from orbitdeck.core.history_replay import HistoryMode
     from tests.config.test_custom_providers import definition
 
     custom = definition(
@@ -362,7 +362,7 @@ async def test_exceptional_factories_retain_history_cache_across_replacement(
     settings = settings_from_env(
         {
             "ANTHROPIC_API_KEY": "first",
-            "GR_CUSTOM_PROVIDERS": () if kind == "anthropic" else (custom,),
+            "OD_CUSTOM_PROVIDERS": () if kind == "anthropic" else (custom,),
         }
     )
     provider_id = "anthropic" if kind == "anthropic" else custom.provider_id
@@ -377,7 +377,7 @@ async def test_exceptional_factories_retain_history_cache_across_replacement(
         replacement = settings_from_env(
             {
                 "ANTHROPIC_API_KEY": "second",
-                "GR_CUSTOM_PROVIDERS": ()
+                "OD_CUSTOM_PROVIDERS": ()
                 if kind == "anthropic"
                 else (definition(api_format=kind, api_key="second"),),
             }

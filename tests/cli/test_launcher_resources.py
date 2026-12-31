@@ -6,9 +6,9 @@ from unittest.mock import Mock, patch
 
 import pytest
 
-from gravityroute.cli.launchers import common
-from gravityroute.config.paths import launcher_temp_dir_path
-from gravityroute.harnesses.resources import LaunchResources
+from orbitdeck.cli.launchers import common
+from orbitdeck.config.paths import launcher_temp_dir_path
+from orbitdeck.harnesses.resources import LaunchResources
 from tests.cli.conftest import LaunchCapture
 from tests.cli.test_launcher_workflow import launch, launcher
 
