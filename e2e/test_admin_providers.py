@@ -23,7 +23,7 @@ def test_retired_provider_is_absent_and_default_setup_remains_available(
     card.locator("[data-provider-settings]").click()
     expect(page.get_by_role("button", name="Add key", exact=True)).to_be_focused()
     close_provider(page)
-    page.get_by_role("button", name="Models", exact=True).click()
+    page.get_by_role("button", name="Backups", exact=True).click()
     expect(page.locator("#field-MODEL")).to_have_value(
         "nvidia_nim/nvidia/nemotron-3-ultra-550b-a55b"
     )
@@ -36,7 +36,7 @@ def _open_admin(
 ) -> None:
     page.set_viewport_size(viewport)
     page.emulate_media(reduced_motion="reduce")
-    page.goto(f"{admin_base_url}/admin/providers")
+    page.goto(f"{admin_base_url}/admin/keys")
     expect(page.locator("#messageArea")).to_have_text("")
 
 
@@ -72,28 +72,15 @@ def test_missing_provider_configuration_opens_modal_and_focuses_exact_field(
 
     expect(key_input).to_be_in_viewport()
     expect(key_input).to_be_focused()
-    if desktop:
-        sidebar = page.locator(".sidebar")
-        expect(sidebar).to_have_css("position", "sticky")
-        sidebar_top: float = sidebar.evaluate(
-            "element => element.getBoundingClientRect().top"
-        )
-        assert round(sidebar_top) == 0
 
 
-def test_desktop_sidebar_stays_pinned_at_document_bottom(
+def test_page_menu_stays_at_the_top_while_scrolling(
     page: Page,
     admin_base_url: str,
 ) -> None:
     _open_admin(page, admin_base_url, {"width": 1280, "height": 720})
-    sidebar = page.locator(".sidebar")
-
     page.evaluate("window.scrollTo(0, document.documentElement.scrollHeight)")
-
-    sidebar_top: float = sidebar.evaluate(
-        "element => element.getBoundingClientRect().top"
-    )
-    assert sidebar_top == pytest.approx(0, abs=0.5)
+    expect(page.locator("#sectionNav")).to_be_in_viewport()
 
 
 def test_configured_provider_check_keeps_readiness_and_adds_models(
@@ -121,16 +108,16 @@ def test_configured_provider_check_keeps_readiness_and_adds_models(
     )
 
     close_provider(page)
-    page.get_by_role("button", name="Models", exact=True).click()
-    fable = page.get_by_role(
+    page.get_by_role("button", name="Backups", exact=True).click()
+    image = page.get_by_role(
         "combobox",
-        name="Architect model default",
+        name="Image model default",
         exact=True,
     )
-    page.get_by_role("button", name="Show Architect model options", exact=True).click()
+    page.get_by_role("button", name="Show Image model options", exact=True).click()
     expect(page.get_by_role("listbox").get_by_role("option")).to_have_count(1)
     expect(page.get_by_role("option", name="None", exact=True)).to_be_visible()
-    fable.fill("vendor/model-a")
+    image.fill("vendor/model-a")
     expect(
         page.get_by_role("option", name="open_router/vendor/model-a", exact=True)
     ).to_be_visible()
@@ -391,7 +378,7 @@ def test_local_availability_failure_does_not_fail_admin_loading(
         lambda route: pending.append(route),
     )
     with page.expect_request("**/admin/api/providers/lmstudio/local-status"):
-        page.goto(f"{admin_base_url}/admin/providers")
+        page.goto(f"{admin_base_url}/admin/keys")
     open_provider(page, "nvidia_nim")
     expect(api_key_input(page, "NVIDIA_NIM_API_KEY")).to_be_editable()
     close_provider(page)

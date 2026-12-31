@@ -54,7 +54,7 @@ def notice(page: Page, admin_base_url: str, request: pytest.FixtureRequest) -> N
 
     page.route("**/admin/api/status", startup)
     page.route(f"**/admin/api/integrations/{integration}", status)
-    page.goto(f"{admin_base_url}/admin/integrations")
+    page.goto(f"{admin_base_url}/admin/lineup")
     button = page.locator(f"#{button_id}")
     message = page.locator(f"#{message_id}")
     # Initial page readiness can exceed five seconds on shared Windows runners.
@@ -85,8 +85,8 @@ def test_notices_require_a_live_changed_completion(page: Page, notice: Notice):
     expect(message).to_be_visible()
     expect(message).not_to_have_class("message-area error")
     expect(button).to_be_enabled()
-    page.get_by_role("button", name="Providers", exact=True).click()
-    page.get_by_role("button", name="Antigravity", exact=True).click()
+    page.get_by_role("button", name="Keys", exact=True).click()
+    page.get_by_role("button", name="Lineup", exact=True).click()
     expect(button).to_be_enabled()
     expect(message).to_be_hidden()
     observe("ready", changed=True)
@@ -183,15 +183,15 @@ def test_busy_status_recovery_preserves_notice_without_replaying_it(
         page.evaluate("window.integrationStatusIntercepted = true")
 
     page.route(f"**/admin/api/integrations/{integration}", hold_status)
-    page.get_by_role("button", name="Providers", exact=True).click()
+    page.get_by_role("button", name="Keys", exact=True).click()
     with page.expect_request(f"**/admin/api/integrations/{integration}"):
-        page.get_by_role("button", name="Antigravity", exact=True).click()
+        page.get_by_role("button", name="Lineup", exact=True).click()
     page.wait_for_function("window.integrationStatusIntercepted === true")
     observe("ready", changed=True)
     expect(message).to_be_visible()
     if revisit_while_busy:
-        page.get_by_role("button", name="Providers", exact=True).click()
-        page.get_by_role("button", name="Antigravity", exact=True).click()
+        page.get_by_role("button", name="Keys", exact=True).click()
+        page.get_by_role("button", name="Lineup", exact=True).click()
         expect(message).to_be_hidden()
     # Release a stale read after the completion poll. The subsequent recovery GET
     # must restore the button without erasing or replaying the completion notice.
@@ -221,8 +221,8 @@ def test_busy_status_recovery_preserves_notice_without_replaying_it(
         expect(message).to_be_hidden()
     else:
         expect(message).to_be_visible()
-    page.get_by_role("button", name="Providers", exact=True).click()
-    page.get_by_role("button", name="Antigravity", exact=True).click()
+    page.get_by_role("button", name="Keys", exact=True).click()
+    page.get_by_role("button", name="Lineup", exact=True).click()
     expect(message).to_be_hidden()
 
 
@@ -233,9 +233,9 @@ def test_new_server_and_off_page_completions_stay_quiet(page: Page, notice: Noti
     expect(button).to_be_enabled()
     expect(message).to_be_hidden()
     observe("starting", instance="second")
-    page.get_by_role("button", name="Providers", exact=True).click()
+    page.get_by_role("button", name="Keys", exact=True).click()
     observe("ready", changed=True, instance="second")
-    page.get_by_role("button", name="Antigravity", exact=True).click()
+    page.get_by_role("button", name="Lineup", exact=True).click()
     expect(button).to_be_enabled()
     expect(message).to_be_hidden()
 
@@ -249,9 +249,9 @@ def test_missed_transition_during_status_read_is_reconciled(page: Page, notice: 
 
     pattern = f"**/admin/api/integrations/{integration}"
     page.route(pattern, hold_status)
-    page.get_by_role("button", name="Providers", exact=True).click()
+    page.get_by_role("button", name="Keys", exact=True).click()
     with page.expect_request(pattern):
-        page.get_by_role("button", name="Antigravity", exact=True).click()
+        page.get_by_role("button", name="Lineup", exact=True).click()
     expect(button).to_be_disabled()
     page.wait_for_function("!state.startupRequest && state.startupTimer === null")
     observe("failed")

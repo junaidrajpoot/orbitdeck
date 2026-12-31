@@ -7,6 +7,7 @@ from typing import Any, Literal
 
 from orbitdeck.application.errors import InvalidRequestError
 from orbitdeck.config.constants import ANTHROPIC_DEFAULT_MAX_OUTPUT_TOKENS
+from orbitdeck.config.free_providers import FREE_PROVIDERS, FreeProvider
 from orbitdeck.core.anthropic import ReasoningReplayMode
 from orbitdeck.core.anthropic.models import MessagesRequest
 from orbitdeck.core.json_types import wire_field
@@ -128,6 +129,8 @@ class OpenAIChatProfile:
     )
     structured_reasoning_details: bool = False
     user_agent: str | None = None
+    # Models that answer an error unless parallel tool calls are switched off.
+    single_tool_calls: bool = False
 
     @property
     def provider_name(self) -> str:
@@ -161,6 +164,8 @@ class OpenAIChatProfile:
     ) -> None:
         """Encode resolved reasoning policy after either client translation."""
         self.reasoning.encode(body, policy)
+        if self.single_tool_calls and body.get("tools"):
+            body["parallel_tool_calls"] = False
 
     @property
     def request_postprocessors(self) -> tuple[OpenAIChatPostprocessor, ...]:
@@ -230,7 +235,23 @@ def _zai_profile(provider_name: str) -> OpenAIChatProfile:
     )
 
 
+def _free_profile(item: FreeProvider) -> OpenAIChatProfile:
+    """Plain Chat Completions: these gateways document no reasoning control."""
+    return OpenAIChatProfile(
+        _policy(
+            item.provider_id.upper(),
+            ReasoningReplayMode.REASONING_CONTENT,
+            default_max_tokens=ANTHROPIC_DEFAULT_MAX_OUTPUT_TOKENS,
+        ),
+        NO_REASONING,
+        model_listing=OpenAIModelListing(path="/models"),
+        reasoning_delta_fallback_field="reasoning",
+        single_tool_calls=item.single_tool_calls,
+    )
+
+
 OPENAI_CHAT_PROFILES: dict[str, OpenAIChatProfile] = {
+    **{item.provider_id: _free_profile(item) for item in FREE_PROVIDERS},
     "cline_pass": OpenAIChatProfile(
         _policy("CLINE_PASS", ReasoningReplayMode.REASONING),
         NO_REASONING,

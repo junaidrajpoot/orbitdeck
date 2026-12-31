@@ -74,6 +74,7 @@ def build_asgi_app(
         requests=provider_manager,
         admin=runtime,
         integrations=runtime.integrations,
+        extensions=runtime.extensions,
         web_tools=HTTPWebToolsClient(),
     )
     return RuntimeASGIApp(create_app(services), runtime)

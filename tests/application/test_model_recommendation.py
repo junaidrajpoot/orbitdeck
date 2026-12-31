@@ -51,17 +51,14 @@ def _provider(ref: str) -> str:
 def test_all_four_providers_spread_every_chain() -> None:
     rec, plans = _plan(NIM + OPENROUTER + GEMINI + CLOUDFLARE)
     assert rec.providers == ("cloudflare", "gemini", "nvidia_nim", "open_router")
-    opus = plans["Pro"]
+    opus = plans["Opus"]
     assert opus.model == "nvidia_nim/nvidia/nemotron-3-ultra-550b-a55b"
     providers = [_provider(ref) for ref in opus.fallbacks]
     assert {"open_router", "gemini", "nvidia_nim"} <= set(providers)
     assert providers[-1] == "cloudflare"  # Last resort, always last.
     assert rec.values["REASONING_OPUS"] == "low"
     assert rec.values["REASONING_HAIKU"] == "off"
-    assert (
-        plans["Flash Lite"].model is not None
-        and "lightning" in plans["Flash Lite"].model
-    )
+    assert plans["Haiku"].model is not None and "lightning" in plans["Haiku"].model
     assert plans["Vision"].model is not None and "vl" in plans["Vision"].model
 
 
@@ -71,7 +68,7 @@ def test_only_openrouter_and_gemini() -> None:
     for plan in plans.values():
         refs = [plan.model, *plan.fallbacks]
         assert all(_provider(ref) in {"open_router", "gemini"} for ref in refs if ref)
-    assert {_provider(ref) for ref in plans["Flash"].fallbacks} == {
+    assert {_provider(ref) for ref in plans["Sonnet"].fallbacks} == {
         "open_router",
         "gemini",
     }
@@ -79,7 +76,7 @@ def test_only_openrouter_and_gemini() -> None:
 
 def test_only_gemini_still_fills_every_text_slot() -> None:
     _rec, plans = _plan(GEMINI)
-    for label in ("Default", "Pro", "Flash", "Flash Lite", "Planner"):
+    for label in ("Default", "Opus", "Sonnet", "Haiku", "GPT-6.3 Astra"):
         model = plans[label].model
         assert model is not None and model.startswith("gemini/")
 
@@ -91,7 +88,7 @@ def test_non_chat_models_are_never_picked() -> None:
 
 def test_newest_version_and_one_per_family() -> None:
     _rec, plans = _plan(GEMINI)
-    chain = [plans["Pro"].model, *plans["Pro"].fallbacks]
+    chain = [plans["Opus"].model, *plans["Opus"].fallbacks]
     assert chain[0] == "gemini/models/gemini-flash-latest"
     assert "gemini/models/gemini-3.5-flash" not in chain[:2]
 
@@ -103,7 +100,7 @@ def test_failed_models_are_dropped_and_slow_ones_move_back() -> None:
     }
     rec, plans = _plan(NIM + OPENROUTER + GEMINI, health)
     assert "nvidia_nim/nvidia/nemotron-3-ultra-550b-a55b" not in rec.refs()
-    assert plans["Pro"].model != "nvidia_nim/moonshotai/kimi-k3.1-pro"
+    assert plans["Opus"].model != "nvidia_nim/moonshotai/kimi-k3.1-pro"
     assert rec.skipped == {
         "nvidia_nim/nvidia/nemotron-3-ultra-550b-a55b": "broken",
         "nvidia_nim/moonshotai/kimi-k3.1-pro": "busy",
@@ -112,7 +109,7 @@ def test_failed_models_are_dropped_and_slow_ones_move_back() -> None:
 
 def test_long_context_slot_only_uses_known_huge_windows() -> None:
     _rec, plans = _plan(NIM + OPENROUTER + GEMINI + CLOUDFLARE)
-    luna = plans["Long Context"]
+    luna = plans["GPT-6 Luna"]
     assert luna.model is not None
     assert not any(_provider(ref) == "cloudflare" for ref in luna.fallbacks)
     assert not any(
@@ -163,11 +160,11 @@ def test_screenshot_case_quick_models_lead_every_slot_and_chain() -> None:
     _rec, plans = _plan(models, health)
     for label in (
         "Default",
-        "Pro",
-        "Architect",
-        "Flash",
-        "Planner",
-        "Builder",
+        "Opus",
+        "Fable",
+        "Sonnet",
+        "GPT-6.3 Astra",
+        "GPT-6.2 Astra",
     ):
         plan = plans[label]
         assert plan.model not in slow, label
@@ -195,10 +192,10 @@ def test_small_quick_models_never_lead_planning_or_coding_slots() -> None:
     models = [OfferedModel(ref, 1_048_576) for ref in [nano, lightning, *capable]]
     health = dict.fromkeys(capable, Health.BUSY)
     _rec, plans = _plan(models, health)
-    for label in ("Default", "Pro", "Architect", "Flash", "Planner"):
+    for label in ("Default", "Opus", "Fable", "Sonnet", "GPT-6.3 Astra"):
         assert plans[label].model in capable, (label, plans[label].model)
     # Small models still help: they stay in the chains as fallbacks.
-    assert nano in plans["Planner"].fallbacks + plans["Vision"].fallbacks + (
+    assert nano in plans["GPT-6.3 Astra"].fallbacks + plans["Vision"].fallbacks + (
         plans["Vision"].model,
     )
 
@@ -211,13 +208,13 @@ def test_model_that_did_not_answer_never_leads_while_another_answered() -> None:
     models = [OfferedModel(ref, 1_048_576) for ref in [*refused, small, slow]]
     health = dict.fromkeys(refused, Health.REFUSED) | {slow: Health.BUSY}
     _rec, plans = _plan(models, health)
-    for label in ("Default", "Pro", "Architect", "Flash", "Planner"):
+    for label in ("Default", "Opus", "Fable", "Sonnet", "GPT-6.3 Astra"):
         chain = [plans[label].model, *plans[label].fallbacks]
         assert chain[0] == slow, (label, chain)
         assert chain[1] == small, (label, chain)
     # Only the small model answered: it leads instead of a refusing big one.
     _rec, plans = _plan(models[:3], dict.fromkeys(refused, Health.REFUSED))
-    assert plans["Planner"].model == small
+    assert plans["GPT-6.3 Astra"].model == small
 
 
 def test_model_that_rejects_claude_code_sized_prompts_is_never_suggested() -> None:

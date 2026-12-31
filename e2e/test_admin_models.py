@@ -18,19 +18,19 @@ from tests.wire_payload import (
 
 def _open_models(page: Page, admin_base_url: str) -> None:
     page.emulate_media(reduced_motion="reduce")
-    page.goto(f"{admin_base_url}/admin/providers")
+    page.goto(f"{admin_base_url}/admin/keys")
     expect(page.locator("#messageArea")).to_have_text("")
-    page.get_by_role("button", name="Models", exact=True).click()
+    page.get_by_role("button", name="Backups", exact=True).click()
 
 
 def _refresh_openrouter_models(page: Page) -> None:
-    page.get_by_role("button", name="Providers", exact=True).click()
+    page.get_by_role("button", name="Keys", exact=True).click()
     card = page.locator('[data-provider="open_router"]')
     dialog = open_provider(page, "open_router")
     dialog.get_by_role("button", name="Refresh models", exact=True).click()
     expect(card.locator(".provider-check-result")).to_have_text("3 models available")
     close_provider(page)
-    page.get_by_role("button", name="Models", exact=True).click()
+    page.get_by_role("button", name="Backups", exact=True).click()
 
 
 def _fallbacks(editor: Locator) -> list[dict[str, str | int]]:
@@ -38,53 +38,24 @@ def _fallbacks(editor: Locator) -> list[dict[str, str | int]]:
     return json.loads(value) if value else []
 
 
-def test_model_routing_pairs_five_models_with_effort_and_defaults(
-    page: Page, admin_base_url: str
-) -> None:
-    page.set_viewport_size({"width": 1280, "height": 900})
+def test_backups_page_has_no_models_by_job(page: Page, admin_base_url: str) -> None:
     _open_models(page, admin_base_url)
-    expect(page.locator("#section-reasoning")).to_have_count(0)
-    routes = ("Default", "Pro", "Flash", "Flash Lite", "Architect")
-    previous_bottom = 0.0
-    for route in routes:
-        group = page.get_by_role("group", name=f"{route} model and effort", exact=True)
-        key = {"Pro": "OPUS", "Flash": "SONNET", "Flash Lite": "HAIKU"}.get(route)
-        key = key or "FABLE"
-        model_key = "MODEL" if route == "Default" else f"MODEL_{key}"
-        effort_key = "REASONING_POLICY" if route == "Default" else f"REASONING_{key}"
-        model = group.locator(f"#field-{model_key}")
-        effort = group.locator(f"#field-{effort_key}")
-        expect(model).to_be_visible()
-        expect(effort).to_have_value("client" if route == "Default" else "inherit")
-        if route != "Default":
-            expect(model).to_have_value("None")
-            expect(effort).to_be_enabled()
-        model_box, effort_box = model.bounding_box(), effort.bounding_box()
-        assert model_box is not None and effort_box is not None
-        assert abs(model_box["width"] - effort_box["width"]) <= 1
-        assert abs(model_box["height"] - effort_box["height"]) <= 1
-        assert abs(model_box["y"] - effort_box["y"]) <= 1
-        assert model_box["x"] < effort_box["x"]
-        assert model_box["y"] > previous_bottom
-        previous_bottom = model_box["y"] + model_box["height"]
-    expect(page.locator("#field-REASONING_POLICY option[value=inherit]")).to_have_count(
-        0
+    headings = page.locator("#modelConfigSections h3")
+    expect(headings).to_have_text(
+        ["Shared backups", "Images", "When a model fails", "Thinking"]
     )
-    fallback_box = page.locator('.field[data-key="MODEL_FALLBACKS"]').bounding_box()
-    assert fallback_box is not None and fallback_box["y"] > previous_bottom
+    expect(page.locator("#field-REASONING_POLICY")).to_have_value("client")
+    for hidden in ("MODEL_OPUS", "REASONING_SONNET", "MODEL_FALLBACKS_HAIKU"):
+        expect(page.locator(f"#field-{hidden}")).to_have_count(0)
 
 
-def test_model_routing_saves_independent_model_and_effort_choices(
+def test_image_model_and_backups_are_saved_together(
     page: Page, admin_base_url: str
 ) -> None:
     _open_models(page, admin_base_url)
     page.locator("#field-REASONING_POLICY").select_option("medium")
-    opus = page.get_by_role("group", name="Pro model and effort", exact=True)
-    expect(opus.locator("#field-MODEL_OPUS")).to_have_value("None")
-    opus.locator("#field-REASONING_OPUS").select_option("high")
-    sonnet = page.get_by_role("group", name="Flash model and effort", exact=True)
-    sonnet.locator("#field-MODEL_SONNET").fill("open_router/vendor/model-b")
-    sonnet.locator("#field-REASONING_SONNET").select_option("low")
+    page.locator("#field-MODEL_VISION").fill("open_router/vendor/model-b")
+    page.locator("#field-REASONING_VISION").select_option("low")
     fallback = page.locator('.field[data-key="MODEL_FALLBACKS"]')
     fallback.locator("#field-MODEL_FALLBACKS-add").fill("open_router/vendor/model-a")
     fallback.get_by_label("Fallback reasoning effort", exact=True).select_option("off")
@@ -92,27 +63,13 @@ def test_model_routing_saves_independent_model_and_effort_choices(
     with page.expect_response("**/admin/api/config/apply") as saved:
         page.locator("#applyButton").click()
     assert saved.value.json()["applied"] is True
-    payload = saved.value.request.post_data_json
-    assert isinstance(payload, dict)
-    values = payload["values"]
-    assert values["REASONING_POLICY"] == "medium"
-    assert values["REASONING_OPUS"] == "high"
-    assert "MODEL_OPUS" not in values
-    assert values["MODEL_SONNET"] == "open_router/vendor/model-b"
-    assert values["REASONING_SONNET"] == "low"
-    assert json.loads(values["MODEL_FALLBACKS"]) == [
-        {"model": "open_router/vendor/model-a", "reasoning": "off", "api_key_number": 1}
-    ]
-    expect(page.locator("#dirtyState")).to_have_text("No changes")
     page.reload()
     expect(page.locator("#messageArea")).to_have_text("")
     expect(page.locator("#field-REASONING_POLICY")).to_have_value("medium")
-    expect(opus.locator("#field-MODEL_OPUS")).to_have_value("None")
-    expect(opus.locator("#field-REASONING_OPUS")).to_have_value("high")
-    expect(sonnet.locator("#field-MODEL_SONNET")).to_have_value(
+    expect(page.locator("#field-MODEL_VISION")).to_have_value(
         "open_router/vendor/model-b"
     )
-    expect(sonnet.locator("#field-REASONING_SONNET")).to_have_value("low")
+    expect(page.locator("#field-REASONING_VISION")).to_have_value("low")
     assert _fallbacks(fallback) == [
         {"model": "open_router/vendor/model-a", "reasoning": "off", "api_key_number": 1}
     ]
@@ -121,27 +78,16 @@ def test_model_routing_saves_independent_model_and_effort_choices(
 
 @pytest.mark.parametrize(
     "admin_base_url",
-    [
-        {
-            "MODEL_OPUS": "groq/locked-model",
-            "REASONING_SONNET": "off",
-            "REASONING_POLICY": "client",
-        }
-    ],
+    [{"MODEL_VISION": "groq/locked-model", "REASONING_POLICY": "client"}],
     indirect=True,
 )
-def test_process_owned_route_controls_lock_independently(
+def test_process_owned_controls_lock_independently(
     page: Page, admin_base_url: str
 ) -> None:
     _open_models(page, admin_base_url)
-    expect(page.locator("#field-REASONING_POLICY")).to_have_value("client")
     expect(page.locator("#field-REASONING_POLICY")).to_be_disabled()
-    opus = page.get_by_role("group", name="Pro model and effort", exact=True)
-    expect(opus.locator("#field-MODEL_OPUS")).to_be_disabled()
-    expect(opus.locator("#field-REASONING_OPUS")).to_be_enabled()
-    sonnet = page.get_by_role("group", name="Flash model and effort", exact=True)
-    expect(sonnet.locator("#field-MODEL_SONNET")).to_be_enabled()
-    expect(sonnet.locator("#field-REASONING_SONNET")).to_be_disabled()
+    expect(page.locator("#field-MODEL_VISION")).to_be_disabled()
+    expect(page.locator("#field-REASONING_VISION")).to_be_enabled()
 
 
 def test_fallback_editor_adds_filters_reorders_and_removes_models(
@@ -326,7 +272,7 @@ def test_fallback_editor_pairs_match_existing_controls_and_save_effort(
     assert saved.value.json()["applied"] is True
     expect(page.locator("#dirtyState")).to_have_text("No changes")
     page.reload()
-    page.get_by_role("button", name="Models", exact=True).click()
+    page.get_by_role("button", name="Backups", exact=True).click()
     expect(
         editor.get_by_label(
             "Reasoning effort for open_router/vendor/model-b", exact=True
@@ -371,7 +317,7 @@ def test_fallback_drag_and_keyboard_reordering_save_model_effort_pairs(
     handle.press("ArrowDown")
     handle.press("ArrowDown")  # The last row stays in place.
     assert _fallbacks(editor) == [entries[1], entries[2], entries[3], entries[0]]
-    expect(page.locator("#field-MODEL_SONNET")).to_have_value("None")
+    expect(page.locator("#field-MODEL_VISION")).to_have_value("None")
     with page.expect_response("**/admin/api/config/apply") as saved:
         page.locator("#applyButton").click()
     assert saved.value.json()["applied"] is True
@@ -602,7 +548,7 @@ def test_model_suggestions_keep_server_order_after_provider_check_and_late_respo
     )
     _open_models(page, admin_base_url)
     page.wait_for_function("!state.startupRequest && !state.startupTimer")
-    field = page.locator('.field[data-key="MODEL_SONNET"]')
+    field = page.locator('.field[data-key="MODEL_VISION"]')
     field.locator("input").fill("")
     expect(field.get_by_role("option")).to_have_text(["None", *models])
     field.locator("input").fill("open_router/custom-unsaved")
@@ -613,18 +559,18 @@ def test_model_suggestions_keep_server_order_after_provider_check_and_late_respo
         "**/admin/api/providers/open_router/test",
         lambda route: route.fulfill(json={"ok": True, "models": ["new-model"]}),
     )
-    page.get_by_role("button", name="Providers", exact=True).click()
+    page.get_by_role("button", name="Keys", exact=True).click()
     dialog = open_provider(page, "open_router")
     with page.expect_request("**/admin/api/models"):
         dialog.get_by_role("button", name="Refresh models", exact=True).click()
     close_provider(page)
-    page.get_by_role("button", name="Models", exact=True).click()
+    page.get_by_role("button", name="Backups", exact=True).click()
     expect(field.locator("input")).to_have_value("open_router/custom-unsaved")
     field.locator("input").fill("")
     expect(field.get_by_role("option")).to_have_text(["None", *models])
     field.locator("input").press("Escape")
-    optional = page.locator('.field[data-key="MODEL_OPUS"]')
-    optional.locator("input").fill("")
+    optional = page.locator('.field[data-key="MODEL_VISION"]')
+    optional.locator("input").click()
     expect(optional.get_by_role("option")).to_have_text(["None", *models])
 
     page.wait_for_function("!state.startupRequest && !state.startupTimer")

@@ -1,6 +1,5 @@
-"""Home shows what is mapped and leads to the page that changes it."""
+"""The dashboard shows what is set up and leads to the page that changes it."""
 
-import re
 from pathlib import Path
 
 import pytest
@@ -9,81 +8,34 @@ from playwright.sync_api import Page, expect
 from orbitdeck.harnesses import antigravity_app
 
 
-def test_home_reflects_saved_slots_and_opens_them(page: Page, admin_base_url: str):
+def test_dashboard_steps_lead_to_the_page_that_does_them(
+    page: Page, admin_base_url: str
+):
     page.goto(f"{admin_base_url}/admin")
-    expect(page.locator("#pageTitle")).to_have_text("Home")
-    default = page.locator("#homeRoutes tr").first
-    expect(default).to_contain_text("e2e-default")
-    expect(default).to_contain_text("OpenRouter")
-    flash = page.locator('[data-orbit-slot="MODEL_SONNET"]')
-    expect(flash).not_to_have_class(re.compile("mapped"))
-    flash.click()
-    expect(page.locator("#pageTitle")).to_have_text("Models")
-    model = page.locator("#field-MODEL_SONNET")
-    expect(model).to_be_focused()
-
-    model.fill("open_router/vendor/model-a")
-    page.locator("#applyButton").click()
-    expect(page.locator("#messageArea")).to_have_text("Applied")
-    page.get_by_role("button", name="Home", exact=True).click()
-    expect(flash).to_have_class(re.compile("mapped"))
-    expect(page.locator("#homeRoutes")).to_contain_text("vendor/model-a")
-
-
-def test_home_shows_the_antigravity_connection(page: Page, admin_base_url: str):
-    page.goto(f"{admin_base_url}/admin")
-    expect(page.locator(".orbit-core")).to_contain_text("Not connected")
+    steps = page.locator(".home-step")
+    expect(steps.nth(1)).to_contain_text("e2e-default")
+    page.get_by_role("button", name="Choose models: Models").click()
+    expect(page.locator("#pageTitle")).to_have_text("Lineup")
+    page.get_by_role("button", name="Dashboard", exact=True).click()
     page.get_by_role("button", name="Connect: Antigravity").click()
     page.locator("#openAntigravity").click()
     page.locator("#confirmAntigravity").click()
     expect(page.locator("#antigravityStatus")).to_have_text("Connected")
-    page.get_by_role("button", name="Home", exact=True).click()
-    expect(page.locator(".orbit-core.linked")).to_have_count(1)
+    page.get_by_role("button", name="Dashboard", exact=True).click()
+    expect(steps.nth(2)).to_have_class("home-step done")
 
 
 def test_appearance_choice_survives_a_reload(page: Page, admin_base_url: str):
     page.emulate_media(color_scheme="light")
     page.goto(f"{admin_base_url}/admin")
     body = page.locator("body")
-    expect(body).to_have_css("background-color", "rgb(232, 237, 240)")
+    expect(body).to_have_css("background-color", "rgb(241, 241, 244)")
     page.get_by_role("button", name="Dark", exact=True).click()
-    expect(body).to_have_css("background-color", "rgb(10, 19, 26)")
+    expect(body).to_have_css("background-color", "rgb(19, 19, 22)")
     page.reload()
-    expect(body).to_have_css("background-color", "rgb(10, 19, 26)")
+    expect(body).to_have_css("background-color", "rgb(19, 19, 22)")
     page.get_by_role("button", name="Auto", exact=True).click()
-    expect(body).to_have_css("background-color", "rgb(232, 237, 240)")
-
-
-def test_free_gemini_models_are_shown_before_a_key_exists(
-    page: Page, admin_base_url: str
-):
-    page.goto(f"{admin_base_url}/admin")
-    rows = page.locator(".free-model")
-    expect(rows.first).to_contain_text("Gemini 4 Hydrogen")
-    expect(rows.first.locator("select")).to_be_disabled()
-    page.get_by_role("button", name="Add Gemini key", exact=True).click()
-    expect(page.get_by_role("dialog")).to_contain_text("Gemini")
-
-
-@pytest.mark.parametrize("admin_base_url", [{"GEMINI_API_KEY": "k"}], indirect=True)
-def test_free_models_fill_the_form_without_saving(page: Page, admin_base_url: str):
-    page.goto(f"{admin_base_url}/admin")
-    pick = page.get_by_label("Use Gemini Helium in a slot")
-    pick.select_option("MODEL_SONNET")
-    expect(page.locator("#pageTitle")).to_have_text("Models")
-    expect(page.locator("#field-MODEL_SONNET")).to_have_value(
-        "gemini/models/gemini-helium"
-    )
-    expect(page.locator("#dirtyState")).to_have_text("2 unsaved changes")
-    backups = page.locator('.field[data-key="MODEL_FALLBACKS_SONNET"]')
-    first = backups.get_by_role("combobox", name="Fallback model 1", exact=True)
-    expect(first).to_have_value("open_router/e2e-default")
-    page.get_by_role("button", name="Home", exact=True).click()
-    page.get_by_role("button", name="Fill my slots", exact=True).click()
-    expect(page.locator("#dirtyState")).to_have_text("16 unsaved changes")
-    expect(page.locator("#field-MODEL_OPUS")).to_have_value(
-        "gemini/models/gemini-4-hydrogen"
-    )
+    expect(body).to_have_css("background-color", "rgb(241, 241, 244)")
 
 
 def test_switch_between_orbitdeck_and_built_in_models(

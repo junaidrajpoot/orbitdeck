@@ -77,6 +77,12 @@ def server_startup_log_path() -> Path:
     return config_dir_path() / OD_LOGS_DIRNAME / SERVER_STARTUP_LOG_FILENAME
 
 
+def usage_path() -> Path:
+    """Return the file that keeps token totals per day and provider."""
+
+    return config_dir_path() / "usage.json"
+
+
 def antigravity_connection_path() -> Path:
     """Return the record of what Antigravity's config held before connecting."""
 

@@ -523,8 +523,9 @@ def test_default_view_lists_antigravity_models() -> None:
         }
     )
     payload = response_object(TestClient(create_test_app(settings)).get("/v1/models"))
-    assert [object_payload(row)["id"] for row in object_array(payload["data"])] == [
-        "od-default",
-        "od-pro",
-    ]
+    ids = [object_payload(row)["id"] for row in object_array(payload["data"])]
+    assert ids[:2] == ["od-default", "od-gemini-hydrogen"]
+    assert "od-claude-opus-5-6" in ids
+    # A model saved for a kind of work is still a model people can pick.
+    assert ids[-1] == "deepseek/opus-target"
     assert payload["default_model_id"] == "od-default"

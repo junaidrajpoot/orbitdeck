@@ -219,6 +219,12 @@ def test_admin_option_fields_sit_between_credentials_and_base_urls() -> None:
         "NARAROUTE_MODEL_FILTER",
         "ORCAROUTER_MODEL_FILTER",
         "XKIRO_MODEL_FILTER",
+        "ZHIPU_MODEL_FILTER",
+        "REQUESTY_MODEL_FILTER",
+        "ANYAPI_MODEL_FILTER",
+        "BAZAARLINK_MODEL_FILTER",
+        "UNOROUTER_MODEL_FILTER",
+        "POWERTOKENS_MODEL_FILTER",
     ]
     positions = [keys.index(key) for key in options]
     assert positions == sorted(positions)

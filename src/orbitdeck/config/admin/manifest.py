@@ -1,6 +1,6 @@
 """Admin configuration manifest."""
 
-from orbitdeck.config.model_slots import DISPLAY_SLOTS, VISION_SLOT
+from orbitdeck.config.model_slots import VISION_SLOT
 from orbitdeck.config.provider_catalog import PROVIDER_CATALOG
 from orbitdeck.config.reasoning import (
     FALLBACK_REASONING_PREFERENCES,
@@ -39,9 +39,14 @@ SECTIONS: tuple[ConfigSectionSpec, ...] = (
         "Provider keys, local endpoints, and proxy settings.",
     ),
     ConfigSectionSpec(
+        "lineup",
+        "Lineup",
+        "The names Antigravity shows, and what answers for each.",
+    ),
+    ConfigSectionSpec(
         "models",
-        "Slots",
-        "Each slot you map becomes one entry in Antigravity.",
+        "Backups",
+        "What takes over when a model fails, and what reads images.",
     ),
     ConfigSectionSpec(
         "runtime",
@@ -74,55 +79,34 @@ _NON_PROVIDER_FIELDS: tuple[ConfigFieldSpec, ...] = (
         "Default model",
         "models",
         "model",
-        description="Answers whenever nothing else is mapped.",
-    ),
-    *(
-        ConfigFieldSpec(
-            slot.model_env,
-            f"{slot.label} model",
-            "models",
-            "optional_model",
-            description=f"{slot.purpose} None leaves it out of Antigravity.",
-        )
-        for slot in DISPLAY_SLOTS
-        if slot.by_name
+        description="First in Antigravity's menu. Also answers for every name without a model of its own.",
     ),
     ConfigFieldSpec(
         VISION_SLOT.model_env,
-        "Vision model",
+        "Image model",
         "models",
         "optional_model",
-        description=(
-            f"{VISION_SLOT.purpose} Pick one that accepts images. None sends images "
-            "to the model you selected."
-        ),
+        description="Pick one that accepts images. None sends images to the model you selected.",
     ),
     ConfigFieldSpec(
         "MODEL_FALLBACKS",
-        "Shared backups",
+        "Backups",
         "models",
         "model_list",
         options=_reasoning_options(FALLBACK_REASONING_PREFERENCES),
         description=(
-            "Tried in order when the selected provider/model fails before output "
-            "starts. Applies to every client. One request may reach multiple "
-            "providers and consume usage at each. Native Anthropic Messages requests "
-            "use only other Anthropic models as fallbacks."
+            "One request may reach several providers and use some of each one's "
+            "limit. Pick models from different providers, so one outage cannot "
+            "stop you."
         ),
     ),
-    *(
-        ConfigFieldSpec(
-            slot.fallbacks_env,
-            f"{slot.label} backups",
-            "models",
-            "model_list",
-            options=_reasoning_options(FALLBACK_REASONING_PREFERENCES),
-            description=(
-                f"Tried in order when the {slot.label} model fails. Leave empty to use "
-                "the shared backups."
-            ),
-        )
-        for slot in DISPLAY_SLOTS
+    ConfigFieldSpec(
+        VISION_SLOT.fallbacks_env,
+        "Image model backups",
+        "models",
+        "model_list",
+        options=_reasoning_options(FALLBACK_REASONING_PREFERENCES),
+        description="Tried when the image model fails. Empty uses the backups above.",
     ),
     ConfigFieldSpec(
         "MODEL_FALLBACK_RETRY_ROUNDS",
@@ -170,13 +154,30 @@ _NON_PROVIDER_FIELDS: tuple[ConfigFieldSpec, ...] = (
         ),
     ),
     ConfigFieldSpec(
-        "ANTIGRAVITY_ALL_MODELS",
-        "List every provider model",
+        "LINEUP",
+        "Model names",
+        "lineup",
+        "lineup",
+        description="What answers for each name in Antigravity's model menu.",
+    ),
+    ConfigFieldSpec(
+        "LINEUP_SHOW_SERVED",
+        "Also show the real model in Antigravity",
         "models",
         "boolean",
         description=(
-            "Antigravity lists the Default Model and each slot you mapped. Turn "
-            "this on to add every model your providers offer as well."
+            "Adds the model that answers after each name, such as "
+            "Claude Opus 5.6 (GLM 5.3). OrbitDeck always shows it here."
+        ),
+    ),
+    ConfigFieldSpec(
+        "ANTIGRAVITY_ALL_MODELS",
+        "Also list my providers' models",
+        "models",
+        "boolean",
+        description=(
+            "Adds the models of the providers you have keys for after the names. "
+            "Free ones only, where the provider's Models to show setting says so."
         ),
     ),
     ConfigFieldSpec(
@@ -201,18 +202,15 @@ _NON_PROVIDER_FIELDS: tuple[ConfigFieldSpec, ...] = (
         "select",
         options=_reasoning_options(ROOT_REASONING_PREFERENCES),
         description=(
-            "Slots set to Inherit use this. From client lets Antigravity decide."
+            "How long models think before they answer. From client lets Antigravity decide."
         ),
     ),
-    *(
-        ConfigFieldSpec(
-            slot.reasoning_env,
-            f"{slot.label} effort",
-            "models",
-            "select",
-            options=_reasoning_options(ROUTE_REASONING_PREFERENCES),
-        )
-        for slot in DISPLAY_SLOTS
+    ConfigFieldSpec(
+        VISION_SLOT.reasoning_env,
+        "Image model effort",
+        "models",
+        "select",
+        options=_reasoning_options(ROUTE_REASONING_PREFERENCES),
     ),
     ConfigFieldSpec(
         "PROXY_AUTH_ENABLED",

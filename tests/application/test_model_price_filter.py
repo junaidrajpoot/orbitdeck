@@ -7,7 +7,6 @@ from orbitdeck.application.model_metadata import ProviderModelInfo
 from orbitdeck.config.admin.manifest import FIELD_BY_KEY
 from orbitdeck.config.free_models import GEMINI_FREE_MODELS
 from orbitdeck.config.loader import settings_from_env
-from orbitdeck.config.model_slots import DISPLAY_SLOTS
 from orbitdeck.config.settings import Settings
 from orbitdeck.providers.model_listing import (
     extract_tool_capable_model_infos,
@@ -136,9 +135,3 @@ def test_gemini_shows_only_models_google_offers_free() -> None:
         assert not shown_by_filter(settings, _info(f"gemini/models/{paid}", None))
     everything = settings_from_env({"GEMINI_MODEL_FILTER": "all"})
     assert shown_by_filter(everything, _info("gemini/models/gemini-4-carbon", None))
-
-
-def test_free_gemini_models_fill_each_slot_once() -> None:
-    slots = [slot for model in GEMINI_FREE_MODELS for slot in model.slots]
-    named = {slot.model_env for slot in DISPLAY_SLOTS if slot.by_name}
-    assert len(slots) == len(named) and set(slots) == named

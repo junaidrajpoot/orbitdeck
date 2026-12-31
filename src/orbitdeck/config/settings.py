@@ -25,6 +25,7 @@ from .constants import (
     PROVIDER_MAX_ATTEMPTS_DEFAULT,
 )
 from .custom_providers import CustomProviderDefinition, decode_custom_providers
+from .lineup import LINEUP_ENV, LineupSetting, lineup_model_refs
 from .model_refs import ModelFallback, ModelFallbacks
 from .model_slots import MODEL_SLOTS
 from .provider_catalog import (
@@ -210,6 +211,9 @@ class Settings(BaseModel):
         names = [item.display_name.casefold() for item in self.custom_providers]
         if len(ids) != len(set(ids)) or len(names) != len(set(names)):
             raise ValueError("Custom provider names and IDs must be unique")
+        for ref in lineup_model_refs(self.lineup):
+            if ref.partition("/")[0] not in self.provider_ids:
+                raise ValueError(f"{LINEUP_ENV}: Invalid provider in model reference")
         for field in (
             "model",
             *(slot.model_field for slot in MODEL_SLOTS),
@@ -353,9 +357,16 @@ class Settings(BaseModel):
         le=1_000_000,
         validation_alias="ANTIGRAVITY_CONTEXT_WINDOW",
     )
-    # Also list every provider model in Antigravity, not only the slots.
+    # What answers for each model name in Antigravity's picker; names left out
+    # use the Default model.
+    lineup: LineupSetting = Field(default=None, validation_alias=LINEUP_ENV)
+    # Add the model that really answers to each name in Antigravity's picker.
+    lineup_show_served: bool = Field(
+        default=False, validation_alias="LINEUP_SHOW_SERVED"
+    )
+    # After the names, also list the models the saved providers offer.
     antigravity_all_models: bool = Field(
-        default=False, validation_alias="ANTIGRAVITY_ALL_MODELS"
+        default=True, validation_alias="ANTIGRAVITY_ALL_MODELS"
     )
 
     # ==================== Provider Rate Limiting ====================

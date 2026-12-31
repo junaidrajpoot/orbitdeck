@@ -47,6 +47,7 @@ from .routing import (
     RoutedResponsesRequest,
 )
 from .slot_identity import retarget_identity_note
+from .usage import record_usage
 
 ResponsesTokenCounter = Callable[[OpenAIResponsesRequest], int]
 
@@ -491,10 +492,18 @@ class ProviderExecutor:
         if self._generation_id is not None:
             stream_trace["generation_id"] = self._generation_id
 
+        async def open_counted(
+            index: int,
+            candidate: ProviderModelCandidate,
+            continuation: ContinuationSeed | None,
+        ) -> AsyncIterator[StreamOutput]:
+            stream = await open_candidate(index, candidate, continuation)
+            return record_usage(stream, candidate.target.provider_id, input_tokens)
+
         return traced_async_stream(
             stream_model_candidates(
                 candidates,
-                open_candidate,
+                open_counted,
                 get_delivery=current_stream_delivery,
                 request_id=request_id,
                 wire_api=wire_api,

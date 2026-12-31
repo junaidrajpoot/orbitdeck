@@ -1,32 +1,35 @@
-"""The model list OrbitDeck gives Antigravity, built from the saved mapping.
+"""The model list OrbitDeck gives Antigravity, built from the saved lineup.
 
-Every mapped slot becomes one picker entry named after the model that really
-serves it. Entry ids stay the same when a mapping changes, so the choice made
-in Antigravity keeps working.
+Default comes first, then every visible name, then the saved providers' models. Entry ids stay the same when
+the model behind a name changes, so the choice made in Antigravity keeps working.
 """
 
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
 from orbitdeck.config.model_refs import split_provider_model_ref
-from orbitdeck.config.model_slots import DISPLAY_SLOTS
 from orbitdeck.core.json_types import JsonObject
 from orbitdeck.core.model_capabilities import ModelInputModality
 
-from .model_catalog import CatalogModel, context_window_for_client, read_model_catalog
-from .slot_identity import served_by
+from .lineup import DEFAULT_MODEL_ID, LineupChoice, lineup_choices
+from .model_catalog import (
+    CatalogModel,
+    ModelCatalog,
+    context_window_for_client,
+    read_model_catalog,
+)
+from .model_recommendation import is_chat_model
+from .slot_identity import model_name, provider_name
 
 if TYPE_CHECKING:
     from orbitdeck.config.settings import Settings
 
     from .ports import ModelCatalogPort
 
-# The default id matches no slot and therefore uses the Default Model.
-DEFAULT_MODEL_ID = "od-default"
 # Antigravity caps the output of models it does not know unless told otherwise.
 _DEFAULT_OUTPUT_TOKENS = 65_536
 # Antigravity uses these tiers for background work such as titles and subagents.
-_TIER_SLOTS = {"pro": "opus", "flash": "sonnet", "flashLite": "haiku"}
+_TIER_ENGINES = {"pro": "opus", "flash": "sonnet", "flashLite": "haiku"}
 
 
 @dataclass(frozen=True, slots=True)
@@ -37,6 +40,7 @@ class AntigravityModel:
     output_tokens: int
     supports_images: bool
     supports_thinking: bool
+    engine: str = ""
 
     def as_dict(self) -> JsonObject:
         return {
@@ -49,14 +53,21 @@ class AntigravityModel:
         }
 
 
+def served_ref(settings: Settings, choice: LineupChoice) -> str:
+    """The provider model that answers first for one lineup name."""
+    return choice.model_ref or settings.model
+
+
 def antigravity_models(
     settings: Settings, runtime: ModelCatalogPort
 ) -> tuple[AntigravityModel, ...]:
-    """Return the default model, each mapped slot and, if asked, every model."""
+    """Return each visible lineup name and, if asked, every provider model."""
     catalog = read_model_catalog(runtime, settings)
     by_ref = {model.provider_model_ref: model for model in catalog.models}
 
-    def entry(model_id: str, label: str, model: CatalogModel) -> AntigravityModel:
+    def entry(
+        model_id: str, label: str, model: CatalogModel, engine: str = ""
+    ) -> AntigravityModel:
         context = min(
             context_window_for_client(model), settings.antigravity_context_window
         )
@@ -73,41 +84,111 @@ def antigravity_models(
             supports_images=settings.model_vision is not None
             or ModelInputModality.IMAGE in modalities,
             supports_thinking=model.supports_reasoning is not False,
+            engine=engine,
         )
 
-    def label(name: str, ref: str) -> str:
-        provider_id, model_id = split_provider_model_ref(ref)
-        custom = settings.custom_provider(provider_id)
-        served = f"{model_id} on {custom.display_name}" if custom else served_by(ref)
-        return f"{name}: {served}"
-
-    models = [
-        entry(
-            DEFAULT_MODEL_ID, label("Default", settings.model), by_ref[settings.model]
+    models = [entry(DEFAULT_MODEL_ID, "Default", by_ref[settings.model])]
+    for choice in lineup_choices(settings):
+        if not choice.visible:
+            continue
+        ref = served_ref(settings, choice)
+        label = choice.name.label
+        if settings.lineup_show_served:
+            label = f"{label} ({model_name(ref)})"
+        models.append(
+            entry(choice.name.public_id, label, by_ref[ref], choice.engine.key)
         )
-    ]
-    for slot in DISPLAY_SLOTS:
-        ref: str | None = getattr(settings, slot.model_field)
-        if slot.by_name and ref is not None:
-            models.append(entry(slot.public_id, label(slot.label, ref), by_ref[ref]))
-    if settings.antigravity_all_models:
-        models.extend(
-            entry(model.wire_slug, model.display_name, model)
-            for model in catalog.models
-        )
+    models.extend(
+        entry(model.wire_slug, provider_model_label(settings, model), model)
+        for model in listed_provider_models(settings, catalog)
+    )
     return tuple(models)
+
+
+def listed_provider_models(
+    settings: Settings, catalog: ModelCatalog
+) -> tuple[CatalogModel, ...]:
+    """Provider models worth a menu entry: chat models no visible name repeats."""
+    if not settings.antigravity_all_models:
+        return ()
+    named = {
+        choice.name.genuine for choice in lineup_choices(settings) if choice.visible
+    }
+    return tuple(
+        model
+        for model in catalog.models
+        if model.provider_model_ref not in named
+        and is_chat_model(model.provider_model_ref)
+    )
+
+
+def provider_model_label(settings: Settings, model: CatalogModel) -> str:
+    """``Qwen3 Coder (OpenRouter)``: many providers offer the same model."""
+    provider_id, model_id = split_provider_model_ref(model.provider_model_ref)
+    custom = settings.custom_provider(provider_id)
+    if custom is not None:
+        return f"{model_id} ({custom.display_name})"
+    ref = model.provider_model_ref
+    return f"{model_name(ref)} ({provider_name(ref)})"
 
 
 def antigravity_model_config(models: tuple[AntigravityModel, ...]) -> JsonObject:
     """Return the ``models`` section of Antigravity's shared config file."""
-    ids = {model.model_id for model in models}
-    slots = {slot.key: slot.public_id for slot in DISPLAY_SLOTS if slot.by_name}
+    first = models[0].model_id
 
-    def tier(key: str) -> str:
-        return slots[key] if slots[key] in ids else DEFAULT_MODEL_ID
+    def tier(engine: str) -> str:
+        return next(
+            (model.model_id for model in models if model.engine == engine), first
+        )
 
     return {
-        "defaultModelId": DEFAULT_MODEL_ID,
+        "defaultModelId": first,
         "list": [model.as_dict() for model in models],
-        "tiers": {name: [tier(key)] for name, key in _TIER_SLOTS.items()},
+        "tiers": {name: [tier(key)] for name, key in _TIER_ENGINES.items()},
     }
+
+
+def describe_provider_models(
+    settings: Settings, runtime: ModelCatalogPort
+) -> list[JsonObject]:
+    """The rest of the menu, for the preview on OrbitDeck's Lineup page."""
+    return [
+        {
+            "ref": model.provider_model_ref,
+            "label": provider_model_label(settings, model),
+            "provider": split_provider_model_ref(model.provider_model_ref)[0],
+        }
+        for model in listed_provider_models(
+            settings, read_model_catalog(runtime, settings)
+        )
+    ]
+
+
+def describe_lineup(settings: Settings, runtime: ModelCatalogPort) -> list[JsonObject]:
+    """Every name with the model that really answers, for OrbitDeck's own pages."""
+    known = {
+        model.provider_model_ref
+        for model in read_model_catalog(runtime, settings).models
+    }
+    rows: list[JsonObject] = []
+    for choice in lineup_choices(settings):
+        ref = served_ref(settings, choice)
+        provider_id, model_id = split_provider_model_ref(ref)
+        custom = settings.custom_provider(provider_id)
+        rows.append(
+            {
+                "id": choice.name.name_id,
+                "label": choice.name.label,
+                "maker": choice.name.maker,
+                "visible": choice.visible,
+                "genuine": choice.name.genuine
+                if choice.name.genuine in known
+                else None,
+                "served_ref": ref,
+                "served_model": model_id if custom else model_name(ref),
+                "served_provider": custom.display_name
+                if custom
+                else provider_name(ref),
+            }
+        )
+    return rows

@@ -8,6 +8,8 @@ from collections.abc import Mapping
 from dataclasses import dataclass
 from enum import StrEnum
 
+from .free_providers import FREE_PROVIDERS, FreeProvider
+
 # Default upstream base URLs are owned here with the provider catalog.
 NVIDIA_NIM_DEFAULT_BASE = "https://integrate.api.nvidia.com/v1"
 # Moonshot Kimi OpenAI-compatible Chat Completions API.
@@ -145,6 +147,11 @@ MODEL_FILTER_CHOICES = (
 # are known to answer without credit; everything else there counts as paid.
 KNOWN_FREE_MODELS: Mapping[str, frozenset[str]] = {
     "clod": frozenset({"clod/qwen3p5-9b"}),
+    **{
+        item.provider_id: item.free_models
+        for item in FREE_PROVIDERS
+        if item.free_models
+    },
 }
 
 
@@ -205,6 +212,22 @@ class ProviderDescriptor:
         if not envs and self.local and self.base_url_env:
             envs.append(self.base_url_env)
         return tuple(envs)
+
+
+def _free_descriptor(item: FreeProvider) -> ProviderDescriptor:
+    return ProviderDescriptor(
+        provider_id=item.provider_id,
+        display_name=item.display_name,
+        website_url=item.website_url,
+        logo_filename=item.logo_filename,
+        credential_env=f"{item.env_prefix}_API_KEY",
+        credential_url=item.credential_url,
+        default_base_url=item.base_url,
+        proxy_env=f"{item.env_prefix}_PROXY",
+        options=(model_filter_option(item.env_prefix, "free"),)
+        if item.filtered
+        else (),
+    )
 
 
 PROVIDER_CATALOG: dict[str, ProviderDescriptor] = {
@@ -864,6 +887,7 @@ PROVIDER_CATALOG: dict[str, ProviderDescriptor] = {
         default_base_url=OVHCLOUD_DEFAULT_BASE,
         proxy_env="OVHCLOUD_PROXY",
     ),
+    **{item.provider_id: _free_descriptor(item) for item in FREE_PROVIDERS},
     "lmstudio": ProviderDescriptor(
         provider_id="lmstudio",
         display_name="LM Studio",

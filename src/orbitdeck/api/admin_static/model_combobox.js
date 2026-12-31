@@ -11,6 +11,8 @@
         displayValue = (value) => value,
         onSelect = null,
         onClose = null,
+        // Show every option on a click, not only those matching the current one.
+        browse = false,
       },
     ) {
       this.input = input;
@@ -44,13 +46,13 @@
         control.setAttribute("aria-expanded", "false");
       }
 
-      input.addEventListener("click", () => this.open());
+      input.addEventListener("click", () => this.open(browse ? "" : input.value));
       input.addEventListener("input", () => this.open(input.value));
       input.addEventListener("keydown", (event) => this.handleKeydown(event));
       this.toggle.addEventListener("mousedown", (event) => event.preventDefault());
       this.toggle.addEventListener("click", () => {
         if (this.isOpen) this.close();
-        else this.open();
+        else this.open(browse ? "" : input.value);
         input.focus();
       });
       this.listbox.addEventListener("mousedown", (event) => event.preventDefault());

@@ -6,7 +6,7 @@ from e2e.provider_support import api_key_input, open_provider
 def test_saved_settings_finish_before_unrelated_account_check(
     page: Page, admin_base_url: str
 ):
-    page.goto(f"{admin_base_url}/admin/providers")
+    page.goto(f"{admin_base_url}/admin/keys")
     expect(page.locator("#messageArea")).to_have_text("")
     open_provider(page, "nvidia_nim")
     api_key_input(page, "NVIDIA_NIM_API_KEY").fill("test-new-key")
@@ -36,7 +36,7 @@ def test_saved_settings_finish_before_unrelated_account_check(
 def test_provider_refresh_finishes_before_optional_model_suggestions(
     page: Page, admin_base_url: str
 ):
-    page.goto(f"{admin_base_url}/admin/providers")
+    page.goto(f"{admin_base_url}/admin/keys")
     dialog = open_provider(page, "open_router")
     button = dialog.get_by_role("button", name="Refresh models", exact=True)
     expect(button).to_be_enabled()
@@ -89,7 +89,7 @@ def test_local_cards_render_before_slowest_check(page: Page, admin_base_url: str
             "**/admin/api/providers/llamacpp/local-status"
         ) as llamacpp_response,
     ):
-        page.goto(f"{admin_base_url}/admin/providers")
+        page.goto(f"{admin_base_url}/admin/keys")
         page.wait_for_function("window.heldLocalCheck === true")
     lmstudio_response.value.finished()
     llamacpp_response.value.finished()
@@ -123,7 +123,7 @@ def test_integration_check_from_previous_config_cannot_overwrite_new_result(
         page.evaluate("window.statusChecks = (window.statusChecks || 0) + 1")
 
     page.route("**/admin/api/integrations/antigravity", hold)
-    page.goto(f"{admin_base_url}/admin/integrations")
+    page.goto(f"{admin_base_url}/admin/lineup")
     page.wait_for_function("window.statusChecks === 1")
     page.evaluate("void load()")
     page.wait_for_function("window.statusChecks === 2", timeout=2000)

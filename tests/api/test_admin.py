@@ -42,6 +42,7 @@ from tests.api.support import (
 )
 from tests.wire_payload import (
     array_payload,
+    decode_object,
     object_array,
     object_payload,
     response_object,
@@ -164,10 +165,10 @@ def test_admin_super_migration_preview_apply_and_runtime_agree(
     submission = {
         "values": {
             "MODEL": old,
-            "MODEL_SONNET": old,
+            "MODEL_VISION": old,
             "MODEL_OPUS": "deepseek/cannot-unlock",
             "MODEL_FALLBACKS": f"{old},{new},groq/backup",
-            "REASONING_SONNET": "off",
+            "REASONING_VISION": "off",
         }
     }
     response = post_config(client, "/admin/api/config/apply", json=submission)
@@ -177,12 +178,12 @@ def test_admin_super_migration_preview_apply_and_runtime_agree(
     assert old not in string_payload(body["env_preview"])
     assert "PRIVATE=********" in string_payload(body["env_preview"])
     values = dotenv_values_from_file(env_file)
-    assert values["MODEL"] == values["MODEL_SONNET"] == new
+    assert values["MODEL"] == values["MODEL_VISION"] == new
     assert values["MODEL_OPUS"] == "groq/managed"
-    assert values["REASONING_SONNET"] == "off"
+    assert values["REASONING_VISION"] == "off"
     assert values["PRIVATE"] == "hidden"
     effective = provider_manager_for_app(app).current_settings()
-    assert effective.model == effective.model_sonnet == effective.model_opus == new
+    assert effective.model == effective.model_vision == effective.model_opus == new
     assert effective.model_fallbacks == (
         ModelFallback(model=new),
         ModelFallback(model="groq/backup"),
@@ -247,9 +248,10 @@ def _catalog_proxy_env_keys() -> tuple[str, ...]:
     "path",
     [
         "/admin",
-        "/admin/providers",
-        "/admin/model_config",
-        "/admin/integrations",
+        "/admin/keys",
+        "/admin/backups",
+        "/admin/lineup",
+        "/admin/plugins",
         "/admin/settings",
     ],
 )
@@ -756,7 +758,10 @@ def test_admin_static_model_combobox_owns_dropdown_and_search_behavior() -> None
     assert 'this.listbox.setAttribute("role", "listbox")' in combobox_script
     assert 'this.toggle.className = "model-combobox-toggle"' in combobox_script
     assert "class ArModelCombobox" in combobox_script
-    assert 'input.addEventListener("click", () => this.open())' in combobox_script
+    assert (
+        'input.addEventListener("click", () => this.open(browse ? "" : input.value))'
+        in combobox_script
+    )
     assert 'event.key === "ArrowDown" || event.key === "ArrowUp"' in combobox_script
     assert "this.setActive(this.visibleOptions.length - 1)" in combobox_script
     assert 'event.key === "Enter"' in combobox_script
@@ -794,8 +799,10 @@ def test_admin_config_masks_secrets_and_exposes_manifest(
     assert response.status_code == 200
     body = response_object(response)
     keys = {object_payload(field)["key"] for field in array_payload(body["fields"])}
-    assert "MODEL_FABLE" in keys
-    assert "REASONING_FABLE" in keys
+    assert "MODEL_FABLE" not in keys
+    assert "REASONING_FABLE" not in keys
+    assert "MODEL_VISION" in keys
+    assert "LINEUP" in keys
     assert "ANTHROPIC_AUTH_TOKEN" in keys
     assert "PROXY_AUTH_ENABLED" in keys
     assert "LOG_LEVEL" in keys
@@ -865,19 +872,13 @@ def test_admin_config_masks_secrets_and_exposes_manifest(
         if object_payload(field)["key"]
         in {
             "MODEL",
-            "MODEL_FABLE",
-            "MODEL_OPUS",
-            "MODEL_SONNET",
-            "MODEL_HAIKU",
+            "MODEL_VISION",
             "MODEL_FALLBACKS",
         }
     }
     assert model_field_types == {
         "MODEL": "model",
-        "MODEL_FABLE": "optional_model",
-        "MODEL_OPUS": "optional_model",
-        "MODEL_SONNET": "optional_model",
-        "MODEL_HAIKU": "optional_model",
+        "MODEL_VISION": "optional_model",
         "MODEL_FALLBACKS": "model_list",
     }
     fallback_field = next(
@@ -885,19 +886,10 @@ def test_admin_config_masks_secrets_and_exposes_manifest(
         for field in array_payload(body["fields"])
         if object_payload(field)["key"] == "MODEL_FALLBACKS"
     )
-    assert object_payload(fallback_field)["label"] == "Shared backups"
+    assert object_payload(fallback_field)["label"] == "Backups"
     assert object_payload(fallback_field)["value"] is None
     assert object_payload(fallback_field)["nullable"] is True
     assert object_payload(fallback_field)["restart_required"] is False
-    assert "fails before output" in string_payload(
-        object_payload(fallback_field)["description"]
-    )
-    assert "every client" in string_payload(
-        object_payload(fallback_field)["description"]
-    )
-    assert "multiple providers" in string_payload(
-        object_payload(fallback_field)["description"]
-    )
     reasoning_policy = next(
         field
         for field in array_payload(body["fields"])
@@ -918,7 +910,7 @@ def test_admin_config_masks_secrets_and_exposes_manifest(
     route_reasoning = next(
         field
         for field in array_payload(body["fields"])
-        if object_payload(field)["key"] == "REASONING_FABLE"
+        if object_payload(field)["key"] == "REASONING_VISION"
     )
     assert object_payload(route_reasoning)["options"] == [
         {"value": "inherit", "label": "Inherit"},
@@ -2713,7 +2705,8 @@ def test_admin_recommend_tests_models_and_drops_failures(
     assert body["tested"] is True
     values = object_payload(body["values"])
     # The failed model is gone; the paid one was never offered (Free only).
-    assert values["MODEL_OPUS"] == "open_router/prime-intellect/intellect-4:free"
+    lineup = decode_object(string_payload(values["LINEUP"]))
+    assert lineup["claude-opus-5-6"] == "open_router/prime-intellect/intellect-4:free"
     assert "open_router/z-ai/glm-5.3:free" in probed
     assert "open_router/vendor/paid-model" not in probed
     results = object_payload(body["results"])

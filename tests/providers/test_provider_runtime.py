@@ -10,6 +10,7 @@ from orbitdeck.application.errors import (
     ApplicationUnavailableError,
     UnknownProviderError,
 )
+from orbitdeck.config.free_providers import FREE_PROVIDERS
 from orbitdeck.config.loader import settings_from_env
 from orbitdeck.config.provider_catalog import (
     AGNES_DEFAULT_BASE,
@@ -130,6 +131,10 @@ _BASE_ENV: dict[str, object] = {
     "ORCAROUTER_API_KEY": "test_orcarouter_key",
     "ATLASCLOUD_API_KEY": "test_atlascloud_key",
     "XKIRO_API_KEY": "test_xkiro_key",
+    **{
+        f"{provider.env_prefix}_API_KEY": f"test_{provider.provider_id}_key"
+        for provider in FREE_PROVIDERS
+    },
     "KIMI_API_KEY": "test_kimi_key",
     "KIMI_CODE_API_KEY": "test_kimi_code_key",
     "FIREWORKS_API_KEY": "test_fireworks_key",
@@ -1140,6 +1145,20 @@ async def test_create_provider_instantiates_each_builtin() -> None:
         "orcarouter": OpenAIChatProvider,
         "atlascloud": OpenAIChatProvider,
         "xkiro": OpenAIChatProvider,
+        "zhipu": OpenAIChatProvider,
+        "modelscope": OpenAIChatProvider,
+        "modelscope_intl": OpenAIChatProvider,
+        "volcengine": OpenAIChatProvider,
+        "longcat": OpenAIChatProvider,
+        "radeon": OpenAIChatProvider,
+        "sealion": OpenAIChatProvider,
+        "typhoon": OpenAIChatProvider,
+        "pollinations": OpenAIChatProvider,
+        "requesty": OpenAIChatProvider,
+        "anyapi": OpenAIChatProvider,
+        "bazaarlink": OpenAIChatProvider,
+        "unorouter": OpenAIChatProvider,
+        "powertokens": OpenAIChatProvider,
         "opencode_go": OpenCodeProvider,
         "vercel": OpenAIChatProvider,
         "bedrock": OpenAIChatProvider,

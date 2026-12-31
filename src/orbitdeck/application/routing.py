@@ -8,6 +8,7 @@ from orbitdeck.application.errors import (
     InvalidRequestError,
     UnknownProviderError,
 )
+from orbitdeck.config.lineup import LineupName, match_lineup_name
 from orbitdeck.config.model_refs import (
     is_retired_model_ref,
     parse_model_name,
@@ -41,6 +42,7 @@ from orbitdeck.core.openai_responses import OpenAIResponsesRequest
 from orbitdeck.core.reasoning import ReasoningPolicy
 from orbitdeck.core.trace import trace_event
 
+from .lineup import DEFAULT_MODEL_ID, lineup_choice
 from .reasoning import (
     resolve_chat_reasoning_policy,
     resolve_gemini_reasoning_policy,
@@ -192,7 +194,30 @@ class ModelRouter:
             ),
         )
 
+    def _resolve_lineup_name(
+        self, requested: str, name: LineupName
+    ) -> ResolvedModelRoute:
+        """Follow a menu name to its exact model, or else to Default."""
+        choice = lineup_choice(self._settings, name)
+        route = self._resolve_by_name(DEFAULT_MODEL_ID)
+        if choice.model_ref is None:
+            return replace(route, original_model=requested)
+        primary = self._target_from_ref(choice.model_ref)
+        # Default is the natural first backup for an exact model.
+        backups = (
+            ProviderModelCandidate(route.primary, route.reasoning_preference),
+            *route.fallbacks,
+        )
+        return replace(
+            route,
+            original_model=requested,
+            primary=primary,
+            fallbacks=tuple(item for item in backups if item.target != primary),
+        )
+
     def _resolve_by_name(self, claude_model_name: str) -> ResolvedModelRoute:
+        if (name := match_lineup_name(claude_model_name)) is not None:
+            return self._resolve_lineup_name(claude_model_name, name)
         (
             direct_provider_id,
             direct_provider_model,
@@ -505,16 +530,16 @@ def newest_message_has_image(messages: object) -> bool:
 
 def _add_slot_identity(request: MessagesRequest, resolved: ResolvedModelRoute) -> None:
     """Tell the model which slot it answers for and what really serves it."""
-    slot = match_model_slot(
-        decode_slot_alias(resolved.original_model) or resolved.original_model
-    )
-    # Only the GPT slots; Fable, Opus, Sonnet and Haiku stay untouched.
-    if slot is None or slot not in GPT_SLOTS:
+    requested = decode_slot_alias(resolved.original_model) or resolved.original_model
+    name, slot = match_lineup_name(requested), match_model_slot(requested)
+    # Picker names and the GPT slots; plain Claude ids stay untouched.
+    if name is None and (slot is None or slot not in GPT_SLOTS):
         return
+    label = name.label if name is not None else slot.label if slot is not None else ""
     set_identity_note(
         request,
         identity_note(
-            slot.label,
+            label,
             resolved.primary.provider_model_ref,
             [candidate.target.provider_model_ref for candidate in resolved.fallbacks],
         ),

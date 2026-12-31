@@ -3,6 +3,7 @@
 from dataclasses import replace
 from typing import TypedDict
 
+from orbitdeck.config.free_providers import FREE_PROVIDERS
 from orbitdeck.config.provider_catalog import PROVIDER_CATALOG
 
 from .specs import ConfigFieldSpec, ConfigOptionSpec
@@ -17,6 +18,10 @@ class ProviderFieldOverride(TypedDict, total=False):
 
 
 _PROVIDER_FIELD_OVERRIDES: dict[str, ProviderFieldOverride] = {
+    **{
+        f"{item.env_prefix}_API_KEY": ProviderFieldOverride(description=item.note)
+        for item in FREE_PROVIDERS
+    },
     "ANTHROPIC_API_KEY": {
         "description": "Anthropic API access with separate usage billing. Messages requests use Anthropic tools and client thinking controls. Native fallback uses other Anthropic models. OrbitDeck local web tools apply to compatibility routes.",
     },

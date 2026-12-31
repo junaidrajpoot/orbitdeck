@@ -1,15 +1,21 @@
 """The model list Antigravity receives follows the saved mapping."""
 
+import json
+
 from orbitdeck.application.antigravity_models import (
     antigravity_model_config,
     antigravity_models,
 )
+from orbitdeck.application.lineup import recommended_lineup
 from orbitdeck.application.model_metadata import ProviderModelInfo
+from orbitdeck.application.model_recommendation import OfferedModel, recommend
 from orbitdeck.application.ports import ModelCatalogSnapshot
 from orbitdeck.application.routing import ModelRouter
 from orbitdeck.config.loader import settings_from_env
 from orbitdeck.config.settings import Settings
+from orbitdeck.core.json_types import json_object
 from orbitdeck.core.model_capabilities import ModelInputModality
+from tests.wire_payload import decode_object
 
 
 def _settings(**values: str) -> Settings:
@@ -20,47 +26,100 @@ def _models(settings: Settings, *infos: ProviderModelInfo):
     return antigravity_models(settings, ModelCatalogSnapshot(settings, infos))
 
 
-def test_lists_default_and_mapped_slots_named_after_the_serving_model() -> None:
-    settings = _settings(
-        MODEL_OPUS="open_router/z-ai/glm-5.3:free",
-        MODEL_GPT_6_ASTRA="nvidia_nim/qwen/qwen4-35b",
-    )
-    assert [(m.model_id, m.display_name) for m in _models(settings)] == [
-        ("od-default", "Default: Kimi K3.1 Pro on NVIDIA NIM"),
-        ("od-pro", "Pro: GLM 5.3 on OpenRouter"),
-        ("od-coder", "Coder: Qwen4 35B on NVIDIA NIM"),
+def _labels(settings: Settings, *infos: ProviderModelInfo) -> list[str]:
+    return [model.display_name for model in _models(settings, *infos)]
+
+
+def test_menu_order_is_default_then_names_then_provider_models() -> None:
+    labels = _labels(_settings(), ProviderModelInfo("open_router/z-ai/glm-5.3:free"))
+    assert labels == [
+        "Default",
+        "Gemini Hydrogen",
+        "Gemini Helium",
+        "Gemini Carbon",
+        "Gemini Neon",
+        "Gemini 3.8 Flash",
+        "Gemini 3.6 Flash",
+        "Gemini 3.5 Flash-Lite",
+        "Claude Opus 5.6",
+        "Claude Opus 5.5",
+        "Claude Sonnet 5.6",
+        "Claude Sonnet 5.5",
+        "Claude Fable 5.2",
+        "Claude Fable 5.1",
+        "GPT-6.3 Astra",
+        "GPT-6.2 Astra",
+        "GPT-6 Astra",
+        "Kimi K3.1 Pro (NVIDIA NIM)",
+        "GLM 5.3 (OpenRouter)",
     ]
 
 
 def test_every_listed_id_routes_to_the_model_it_names() -> None:
-    refs = {
-        "MODEL_FABLE": "open_router/a/fable",
-        "MODEL_OPUS": "open_router/a/one",
-        "MODEL_SONNET": "open_router/a/two",
-        "MODEL_HAIKU": "open_router/a/three",
-        "MODEL_GPT_6_3_ASTRA": "open_router/a/four",
-        "MODEL_GPT_6_2_ASTRA": "open_router/a/five",
-        "MODEL_GPT_6_ASTRA": "open_router/a/six",
-        "MODEL_GPT_6_LUNA": "open_router/a/seven",
+    chosen = {
+        "claude-opus-5-6": "open_router/a/one",
+        "gpt-6-astra": "groq/b/two",
+        "gemini-carbon": "off",
     }
-    settings = _settings(**refs)
+    # A model saved for a kind of work must not change what a name runs on.
+    settings = _settings(LINEUP=json.dumps(chosen), MODEL_SONNET="groq/hidden")
     router = ModelRouter(settings)
-    routed = [
-        router.resolve(model.model_id).primary.provider_model_ref
+    routed = {
+        model.model_id: router.resolve(model.model_id).primary.provider_model_ref
         for model in _models(settings)
+    }
+    assert routed["od-claude-opus-5-6"] == "open_router/a/one"
+    assert routed["od-gpt-6-astra"] == "groq/b/two"
+    assert routed["od-claude-sonnet-5-6"] == settings.model
+    assert routed["od-default"] == settings.model
+    assert "od-gemini-carbon" not in routed
+    assert routed["open_router/a/one"] == "open_router/a/one"
+
+
+def test_an_exact_model_falls_back_to_default_first() -> None:
+    settings = _settings(
+        LINEUP='{"claude-opus-5-6": "open_router/a/one"}',
+        MODEL_FALLBACKS="groq/b/two",
+    )
+    route = ModelRouter(settings).resolve("od-claude-opus-5-6")
+    assert [item.target.provider_model_ref for item in route.fallbacks] == [
+        settings.model,
+        "groq/b/two",
     ]
-    assert routed[0] == settings.model
-    assert sorted(routed[1:]) == sorted(refs.values())
+
+
+def test_gemini_names_run_on_the_real_model_with_a_key() -> None:
+    settings = _settings(GEMINI_API_KEY="k")
+    genuine = "gemini/models/gemini-helium"
+    router = ModelRouter(settings)
+    assert router.resolve("od-gemini-helium").primary.provider_model_ref == genuine
+    # The same model is not repeated among the provider models.
+    assert genuine not in [model.model_id for model in _models(settings)]
+    without = ModelRouter(_settings()).resolve("od-gemini-helium")
+    assert without.primary.provider_model_ref == settings.model
+
+
+def test_the_real_model_can_be_shown_beside_each_name() -> None:
+    labels = _labels(_settings(LINEUP_SHOW_SERVED="true"))
+    assert any(
+        label.startswith("Claude Opus 5.6") and "Kimi K3.1 Pro" in label
+        for label in labels
+    )
 
 
 def test_limits_follow_the_provider_and_the_chosen_maximum() -> None:
     settings = _settings(
-        MODEL_OPUS="open_router/a/big",
-        MODEL_SONNET="open_router/a/small",
+        LINEUP=json.dumps(
+            {
+                "claude-opus-5-6": "open_router/a/big",
+                "claude-opus-5-5": "open_router/a/small",
+            }
+        ),
         ANTIGRAVITY_CONTEXT_WINDOW="400000",
     )
-    default, opus, sonnet = sorted(
-        _models(
+    by_id = {
+        model.model_id: model
+        for model in _models(
             settings,
             ProviderModelInfo("open_router/a/big", context_window_tokens=2_000_000),
             ProviderModelInfo(
@@ -69,13 +128,15 @@ def test_limits_follow_the_provider_and_the_chosen_maximum() -> None:
                 max_output_tokens=64_000,
                 supports_thinking=False,
             ),
-        ),
-        key=lambda model: ["od-default", "od-pro", "od-flash"].index(model.model_id),
-    )
+        )
+    }
+    default = by_id["od-default"]
+    big = by_id["od-claude-opus-5-6"]
+    small = by_id["od-claude-opus-5-5"]
     assert (default.context_tokens, default.output_tokens) == (200_000, 65_536)
-    assert opus.context_tokens == 400_000
-    assert (sonnet.context_tokens, sonnet.output_tokens) == (32_000, 16_000)
-    assert opus.supports_thinking and not sonnet.supports_thinking
+    assert big.context_tokens == 400_000
+    assert (small.context_tokens, small.output_tokens) == (32_000, 16_000)
+    assert big.supports_thinking and not small.supports_thinking
 
 
 def test_images_need_a_vision_model_or_an_image_capable_one() -> None:
@@ -88,21 +149,59 @@ def test_images_need_a_vision_model_or_an_image_capable_one() -> None:
     assert _models(_settings(MODEL_VISION="gemini/vision"))[0].supports_images
 
 
-def test_every_provider_model_is_listed_only_when_asked() -> None:
-    info = ProviderModelInfo("nvidia_nim/other/model")
-    assert len(_models(_settings(), info)) == 1
-    models = _models(_settings(ANTIGRAVITY_ALL_MODELS="true"), info)
-    assert "nvidia_nim/other/model" in [model.model_id for model in models]
-    assert len({model.model_id for model in models}) == len(models)
+def test_provider_models_can_be_left_out_and_must_be_chat_models() -> None:
+    chat = ProviderModelInfo("nvidia_nim/other/model")
+    speech = ProviderModelInfo("nvidia_nim/other/whisper-large")
+    ids = [model.model_id for model in _models(_settings(), chat, speech)]
+    assert "nvidia_nim/other/model" in ids
+    assert "nvidia_nim/other/whisper-large" not in ids
+    assert len(set(ids)) == len(ids)
+    off = _models(_settings(ANTIGRAVITY_ALL_MODELS="false"), chat)
+    assert "nvidia_nim/other/model" not in [model.model_id for model in off]
 
 
-def test_background_tiers_use_mapped_slots_or_the_default() -> None:
-    config = antigravity_model_config(
-        _models(_settings(MODEL_HAIKU="open_router/a/fast"))
-    )
+def test_background_tiers_use_visible_names_or_the_default() -> None:
+    config = antigravity_model_config(_models(_settings()))
     assert config["defaultModelId"] == "od-default"
     assert config["tiers"] == {
-        "pro": ["od-default"],
-        "flash": ["od-default"],
-        "flashLite": ["od-flash-lite"],
+        "pro": ["od-gemini-hydrogen"],
+        "flash": ["od-gemini-helium"],
+        "flashLite": ["od-gemini-3-5-flash-lite"],
     }
+    hidden = json.dumps({"gemini-3-5-flash-lite": "off"})
+    config = antigravity_model_config(_models(_settings(LINEUP=hidden)))
+    assert json_object(config["tiers"])["flashLite"] == ["od-default"]
+
+
+def test_automatic_setup_fills_names_and_keeps_hidden_ones() -> None:
+    settings = _settings(LINEUP='{"gpt-6-astra": "off"}', GEMINI_API_KEY="k")
+    plan = recommend(
+        [
+            OfferedModel("open_router/z-ai/glm-5.3:free", 1_000_000),
+            OfferedModel("nvidia_nim/nvidia/nemotron-3-ultra", 1_000_000),
+        ]
+    )
+    values, rows = recommended_lineup(settings, plan)
+    targets = decode_object(str(values["LINEUP"]))
+    assert targets["gpt-6-astra"] == "off"
+    assert "gemini-helium" not in targets  # Google's own model stays.
+    assert str(targets["claude-opus-5-6"]).partition("/")[0] in {
+        "open_router",
+        "nvidia_nim",
+    }
+    assert rows[0]["label"] == "Default"
+    # Nothing is saved under a setting the pages do not show.
+    assert set(values) <= {
+        "MODEL",
+        "MODEL_FALLBACKS",
+        "MODEL_VISION",
+        "MODEL_FALLBACKS_VISION",
+        "REASONING_VISION",
+        "LINEUP",
+    }
+    assert settings_from_env(
+        {
+            key: value if isinstance(value, str) else json.dumps(value)
+            for key, value in values.items()
+        }
+    )

@@ -1,6 +1,5 @@
 """Rendered contracts for Admin asset generation consistency."""
 
-from typing import TypedDict
 from urllib.parse import urlsplit
 
 import pytest
@@ -12,90 +11,32 @@ from e2e.provider_support import api_key_input, open_provider
 from orbitdeck.core.version import package_version
 
 
-class _Measurements(TypedDict):
-    top: float
-    bottom: float
-    bar: float
-    endGap: float | None
-    headingGap: float
-
-
-@pytest.mark.parametrize("width", [1280, 900, 390])
-def test_admin_page_spacing_matches_visible_action_bar(
+@pytest.mark.parametrize("width", [1280, 390])
+def test_save_bar_never_covers_the_end_of_a_page(
     page: Page, admin_base_url: str, width: int
 ):
     page.set_viewport_size({"width": width, "height": 720})
-    page.goto(f"{admin_base_url}/admin/providers")
+    page.goto(f"{admin_base_url}/admin/backups")
     expect(page.locator("#messageArea")).to_have_text("")
-
-    def assert_spacing():
-        page.wait_for_function("""() => !document.querySelector('.action-bar')
-          .getAnimations({subtree: true}).some(animation => animation.playState === 'running')""")
-        # Wait for layout/ResizeObserver delivery, then inspect rendered geometry.
-        page.evaluate(
-            "() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))"
-        )
-        measurements: _Measurements = page.evaluate("""() => {
-          const main = document.querySelector('.main');
-          const style = getComputedStyle(main);
-          const bar = document.querySelector('.action-bar');
-          const last = document.querySelector('.admin-view:not([hidden]) .form-sections > :last-child');
-          const heading = document.querySelector('#pageTitle');
-          const range = document.createRange();
-          range.selectNodeContents(heading);
-          const text = range.getBoundingClientRect();
-          const context = document.createElement('canvas').getContext('2d');
-          context.font = getComputedStyle(heading).font;
-          const metrics = context.measureText(heading.textContent);
-          const inkTop = text.top + (text.height - metrics.fontBoundingBoxAscent - metrics.fontBoundingBoxDescent) / 2
-            + metrics.fontBoundingBoxAscent - metrics.actualBoundingBoxAscent;
-          return {
-            top: parseFloat(style.paddingTop),
-            bottom: parseFloat(style.paddingBottom),
-            bar: bar.getBoundingClientRect().height,
-            endGap: last ? main.getBoundingClientRect().bottom - last.getBoundingClientRect().bottom : null,
-            headingGap: inkTop - main.getBoundingClientRect().top,
-          };
-        }""")
-        assert measurements["bottom"] - measurements["bar"] == pytest.approx(
-            measurements["top"], abs=1
-        )
-        # Ink can overshoot the font's cap metric; allow pixel rounding as well.
-        assert measurements["headingGap"] == pytest.approx(measurements["top"], abs=2)
-        if measurements["endGap"] is not None:
-            assert measurements["endGap"] - measurements["bar"] == pytest.approx(
-                measurements["top"], abs=1
-            )
-
-    for title in ("Providers", "Models", "Settings"):
-        page.get_by_role("button", name=title, exact=True).click()
-        expect(page.locator("#pageTitle")).to_have_text(title)
-        assert_spacing()
-
-    original_height = visible_bounds(page.locator(".action-bar"))["height"]
-    page.locator("#messageArea").evaluate(
-        "node => node.textContent = 'A longer validation message that wraps onto multiple lines. '.repeat(20)"
-    )
-    assert_spacing()
-    assert visible_bounds(page.locator(".action-bar"))["height"] > original_height
-    page.set_viewport_size({"width": 700 if width > 900 else 1200, "height": 720})
-    assert_spacing()
-
-    page.get_by_role("button", name="Antigravity", exact=True).click()
-    expect(page.locator(".action-bar")).to_be_hidden()
-    assert_spacing()
-    page.get_by_role("button", name="Providers", exact=True).click()
-    expect(page.locator(".action-bar")).to_be_visible()
-    assert_spacing()
+    page.locator("#field-REASONING_POLICY").select_option("high")
+    bar = page.locator(".action-bar")
+    expect(bar).to_be_visible()
+    page.evaluate("window.scrollTo(0, document.documentElement.scrollHeight)")
+    page.wait_for_function("""() => !document.querySelector('.action-bar')
+      .getAnimations({subtree: true}).some(animation => animation.playState === 'running')""")
+    last = visible_bounds(page.locator("#modelConfigSections > :last-child"))
+    assert last["y"] + last["height"] <= visible_bounds(bar)["y"]
+    page.get_by_role("button", name="Dashboard", exact=True).click()
+    expect(bar).to_be_hidden()
 
 
 def test_settings_text_fields_opt_out_of_autofill(page: Page, admin_base_url: str):
-    page.goto(f"{admin_base_url}/admin/providers")
+    page.goto(f"{admin_base_url}/admin/keys")
     expect(page.locator("#messageArea")).to_have_text("")
-    for title in ("Providers", "Models", "Antigravity", "Settings"):
+    for title in ("Keys", "Backups", "Lineup", "Settings"):
         page.get_by_role("button", name=title, exact=True).click()
         assert_autofill_opt_out(page)
-    page.get_by_role("button", name="Providers", exact=True).click()
+    page.get_by_role("button", name="Keys", exact=True).click()
     open_provider(page, "nvidia_nim")
     assert_autofill_opt_out(page)
     key = api_key_input(page, "NVIDIA_NIM_API_KEY")
@@ -113,13 +54,13 @@ def test_settings_text_fields_opt_out_of_autofill(page: Page, admin_base_url: st
 def test_selected_admin_tab_survives_refresh_and_browser_navigation(
     page: Page, admin_base_url: str
 ):
-    page.goto(f"{admin_base_url}/admin/providers")
+    page.goto(f"{admin_base_url}/admin/keys")
     for title, path in (
-        ("Models", "/admin/model_config"),
-        ("Antigravity", "/admin/integrations"),
+        ("Backups", "/admin/backups"),
+        ("Lineup", "/admin/lineup"),
         ("Settings", "/admin/settings"),
-        ("Home", "/admin"),
-        ("Providers", "/admin/providers"),
+        ("Dashboard", "/admin"),
+        ("Keys", "/admin/keys"),
     ):
         page.get_by_role("button", name=title, exact=True).click()
         expect(page).to_have_url(f"{admin_base_url}{path}")
@@ -129,9 +70,9 @@ def test_selected_admin_tab_survives_refresh_and_browser_navigation(
             "aria-current", "page"
         )
     page.go_back()
-    expect(page.locator("#pageTitle")).to_have_text("Home")
+    expect(page.locator("#pageTitle")).to_have_text("Dashboard")
     page.go_forward()
-    expect(page.locator("#pageTitle")).to_have_text("Providers")
+    expect(page.locator("#pageTitle")).to_have_text("Keys")
 
 
 def test_admin_storage_denial_keeps_admin_usable(page: Page, admin_base_url: str):
@@ -140,9 +81,9 @@ def test_admin_storage_denial_keeps_admin_usable(page: Page, admin_base_url: str
     page.add_init_script("""Object.defineProperty(window, 'sessionStorage', {
       get() { throw new DOMException('Storage is denied', 'SecurityError'); }
     });""")
-    page.goto(f"{admin_base_url}/admin/providers")
+    page.goto(f"{admin_base_url}/admin/keys")
     expect(page.locator('[data-provider="nvidia_nim"]')).to_be_visible()
-    page.get_by_role("button", name="Antigravity", exact=True).click()
+    page.get_by_role("button", name="Lineup", exact=True).click()
     expect(page.locator("#openAntigravity")).to_be_enabled()
     assert errors == []
 
@@ -162,10 +103,10 @@ def test_admin_loads_current_release_assets_before_rendering_dynamic_content(
 
     page.on("request", record_request)
     page.on("pageerror", record_page_error)
-    page.goto(f"{admin_base_url}/admin/providers")
+    page.goto(f"{admin_base_url}/admin/keys")
 
     expect(page.locator('[data-provider="nvidia_nim"]')).to_be_visible()
-    expect(page.locator(".brand p")).to_have_text(f"Version {package_version()}")
+    expect(page.locator(".version")).to_have_text(f"Version {package_version()}")
     logo_link = page.get_by_role("link", name="Open OrbitDeck on GitHub")
     expect(logo_link).to_be_visible()
     expect(logo_link).to_have_attribute(

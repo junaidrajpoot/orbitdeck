@@ -20,100 +20,114 @@
 </div>
 
 <p align="center">
-  <em>Independent open-source project. Not affiliated with or endorsed by Google. Google Antigravity and Gemini are trademarks of Google LLC.</em>
+  <em>Independent open-source project. Not affiliated with or endorsed by Google, Anthropic or OpenAI. Antigravity, Gemini, Claude and GPT are trademarks of their owners.</em>
 </p>
 
 <!-- rebrand:attribution:start -->
-> **OrbitDeck** is a fork of [AnyRoute CC](https://github.com/junaidrajpoot/anyroute), which is itself a fork of [free-claude-code](https://github.com/Alishahryar1/free-claude-code) by Ali Khokhar and contributors. All are licensed under the GNU AGPL v3. OrbitDeck connects Google Antigravity instead of Claude Code. See [LICENSE](LICENSE); the source of every release is available in this repository.
+> **OrbitDeck** is a fork of [GravityRoute](https://github.com/junaidrajpoot/gravityroute), which comes from [AnyRoute CC](https://github.com/junaidrajpoot/anyroute), itself a fork of [free-claude-code](https://github.com/Alishahryar1/free-claude-code) by Ali Khokhar and contributors. All are licensed under the GNU AGPL v3. The list of free providers was compared with the MIT-licensed [FreeLLMAPI](https://github.com/tashfeenahmed/freellmapi). See [LICENSE](LICENSE); the source of every release is available in this repository.
 <!-- rebrand:attribution:end -->
 
-**OrbitDeck** lets you use **Google Antigravity** with models from OpenRouter,
-NVIDIA NIM, Gemini and 60+ other providers. You manage keys, models and fallbacks
-on one page in your browser, press **Connect** once, and the models appear in
-Antigravity's own model picker.
+**OrbitDeck** gives **Google Antigravity** a model menu you control. Add keys from
+free or paid providers, choose which model stands behind each name, press
+**Connect** once, and the menu appears in Antigravity.
 
-Requests go to the provider models you configure, and each provider's own limits
-and prices apply.
+> **The names are labels.** "Claude Opus 5.6" or "GPT-6 Astra" in the menu runs on
+> the model *you* put behind it, such as a strong free model from OpenRouter or
+> NVIDIA. OrbitDeck does not give access to Claude or GPT. Its Lineup page always
+> shows which model really answers, and a model asked for its name says so too.
+> Gemini names run on Google's own model once you add a free Gemini key, where
+> Google offers that model for free.
 
 ## Features
 
-- Use your own models in the Antigravity app, the Antigravity IDE and the `agy` CLI. One connection covers all three.
-- Nothing in Antigravity is patched. OrbitDeck only fills in two sections of its settings file, and **Disconnect** puts your earlier settings back.
-- Model changes you save in the browser are sent to Antigravity by themselves.
-- Each entry in the picker names the model that really answers, for example *Pro: Kimi K3.1 Pro on NVIDIA NIM*.
-- 61 supported providers, including free, paid, subscription, and local providers.
-  - 1.3B+ free tokens per month.
-  - OrbitDeck follows provider TOS and removes integrations if they stop being allowed.
-- State-of-the-art reliability features so you can keep coding through provider outages:
-  - Automatic retries.
-  - Configurable rate limits.
-  - Configurable concurrency control.
-  - Automatic model/provider fallback.
-  - Automatic multi-API key fallback.
-- Other tools and SDKs can also call OrbitDeck through [Anthropic Messages](https://platform.claude.com/docs/en/api/messages) (`/v1/messages`), [OpenAI Chat Completions](https://platform.openai.com/docs/api-reference/chat/create) (`/v1/chat/completions`), [OpenAI Responses](https://platform.openai.com/docs/api-reference/responses/create) (`/v1/responses`), or [Gemini](https://ai.google.dev/api/generate-content) (`generateContent`). See [Use The API Directly](#use-the-api-directly).
-- Runs on Windows, macOS, and Linux, with a tray / menu-bar app on Windows and macOS.
-
-Free-tier availability and limits are controlled by each provider and may change.
+- **Lineup.** Default, then the Gemini, Claude and ChatGPT names, then the models your providers offer. Hide any name, or put any model behind it.
+- **Plugins and apps.** Install Antigravity plugins from a searchable list or a GitHub address, and connect Blender, Roblox Studio, a browser or Context7, all by clicking.
+- **Token meter.** See the tokens you used this month against the free tokens your keys allow, per day and per provider.
+- **77 providers**, including free, paid, subscription and local ones.
+- **Backups.** When a model is rate limited, down or silent, the next one takes over, often in the middle of a job.
+- One connection covers the Antigravity app, the IDE and the `agy` CLI. Nothing in Antigravity is patched, and **Disconnect** puts your earlier settings back.
+- Other tools can call OrbitDeck through the Anthropic, OpenAI and Gemini formats. See [Use The API Directly](#use-the-api-directly).
+- Runs on Windows, macOS and Linux, with a tray or menu-bar app on Windows and macOS.
 
 <div align="center">
-  <img src="assets/home-page.png" alt="The OrbitDeck Home page, with slots orbiting a connected Antigravity" width="760">
+  <img src="assets/home-page.png" alt="The OrbitDeck lineup: names on the left, a preview of Antigravity's menu on the right" width="860">
 </div>
+
+## How Many Free Tokens?
+
+The limits that providers publish add up to about **289 million tokens a month**
+if you add a key for each of them (checked 2026-12-31; request limits are counted
+as 4,000 tokens each). Some services state only a speed, such as NVIDIA's 40
+requests a minute. Sending requests at full speed all month would reach billions
+of tokens, which normal work never does, so the meter leaves that out of the total.
+
+Use one account per provider, as their terms ask. Limits are set by each provider
+and can change at any time.
 
 ## Before You Connect
 
-- **Antigravity's built-in models are replaced while you are connected.** Switch back on Home at any time.
+- **Antigravity's built-in models are replaced while you are connected.** Switch back on the Dashboard at any time.
 - **The gateway setting OrbitDeck uses is built into Antigravity, but Google does not document it for personal use.** Google's plans page lists custom endpoints in the app as unsupported, so an Antigravity update could change or remove it.
 - **Other devices on your network can reach OrbitDeck by default.** They can use its models without a token, but not open its settings. To limit it to your own computer, set **Host** to `127.0.0.1` under **Settings**, or turn on **Require the access token**.
 - **Read [Google's Antigravity terms](https://antigravity.google/terms) and decide for yourself.** OrbitDeck does not modify Antigravity and never uses your Google sign-in, but Google has not said that this setup is allowed.
 
 ## What OrbitDeck Adds
 
-### Model slots
+### Lineup
 
-A slot is a name you map to any provider model. OrbitDeck has a **Default
-Model** and eight slots: Pro, Flash, Flash Lite, Architect, Planner, Builder,
-Coder and Long Context. Antigravity lists the default and every slot
-you mapped. The slot names are only labels: the text after the colon is the model
-that answers.
+The **Lineup** page is Antigravity's model menu, in this order:
 
-Antigravity also runs small background jobs on *pro*, *flash* and *flash lite*
-models. Those use your Pro, Flash and Flash Lite slots, or the Default Model.
+1. **Default**, the model that answers whenever nothing else is chosen.
+2. The Gemini, Claude and ChatGPT names. Pick a model beside a name, or leave it
+   empty to use Default. Turn off the names you do not want.
+3. The models your own providers offer. Turn off **Also list my providers' models**
+   to leave them out.
 
-To list every model your providers offer as well, turn on **List every
-provider model** under **Models**.
+The preview on the right shows the menu with company icons. Antigravity chooses its
+own icons for added models and has no setting for them, so its real menu can look
+different.
 
-In the saved settings, slots keep their original names:
+Turn on **Also show the real model in Antigravity** to add the answering model after
+each name there as well.
 
-| Slot | Setting | Slot | Setting |
-| --- | --- | --- | --- |
-| Pro | `MODEL_OPUS` | Planner | `MODEL_GPT_6_3_ASTRA` |
-| Flash | `MODEL_SONNET` | Builder | `MODEL_GPT_6_2_ASTRA` |
-| Flash Lite | `MODEL_HAIKU` | Coder | `MODEL_GPT_6_ASTRA` |
-| Architect | `MODEL_FABLE` | Long Context | `MODEL_GPT_6_LUNA` |
+### Plugins
+
+The **Plugins** page adds skills and tools to Antigravity:
+
+- **Apps**: Blender, Roblox Studio, a browser (Playwright) and Context7 docs.
+- **Find plugins**: Anthropic's public plugin list, converted for Antigravity by
+  Google's own `agy` command. Parts made only for Claude Code may not carry over.
+- **Any GitHub address** that holds a plugin.
+
+A plugin can run code on your computer with your access. Install only what you trust.
+Plugins need Git and the free `agy` command; the page shows how to get it.
+
+### Token meter
+
+The **Dashboard** counts the tokens each answer reports, on your computer only. It
+stores totals per day and provider, never prompts or replies. The allowance counts
+only the limits your saved keys come with.
 
 ### Free Gemini models
 
-Home lists the Gemini models Google offers free of charge, including **Gemini 4
-Hydrogen** and **Gemini Helium**, which are also in Antigravity's free plan. Add
-one free key from [Google AI Studio](https://aistudio.google.com/apikey), then
-click **Fill my slots**. You review the changes before saving, and the model each
-slot used before stays as its first backup, because free models are often busy.
+One free key from [Google AI Studio](https://aistudio.google.com/apikey) makes the
+Gemini names run on Google's own free models. Gemini Carbon and Gemini Neon have no
+free version there, so they use Default.
 
 This uses AI Studio's quota, not Antigravity's. Limits are per Google project, and
 Google may use free prompts to improve its products.
 
 ### Switch back to Antigravity's own models
 
-Under **Antigravity is using** on Home, choose **Antigravity's own models**.
+Under **Antigravity is using** on the Dashboard, choose **Its own models**.
 OrbitDeck disconnects, puts your earlier settings back and, on a Mac, can
-restart Antigravity for you. Your keys and slots stay saved for when you switch
+restart Antigravity for you. Your keys and lineup stay saved for when you switch
 back. On Windows and Linux, reopen Antigravity yourself.
 
 ### Fallback chains that keep long jobs running
 
-- **Per-model chains.** Every slot
-  can have its own ordered fallback list (`MODEL_FALLBACKS_<SLOT>`, under
-  each slot on the Models page). A slot without one uses `MODEL_FALLBACKS`.
+- **One shared list.** Every name uses the **Shared backups** on the **Backups**
+  page, in order. A name with its own model tries Default first.
 - **Failed models step aside.** A model that just hit a rate limit, overload,
   timeout or outage is tried last for `MODEL_FALLBACK_COOLDOWN_SECONDS`
   (default 60). Later requests in the same job go straight to a working
@@ -141,39 +155,29 @@ back. On Windows and Linux, reopen Antigravity yourself.
 
 ### One-click setup: Pick models for me
 
-Add your provider keys, open **Models** and click **Pick models for me**.
-OrbitDeck looks only at the providers you added and the models they offer you
-(respecting each provider's *Models to show* choice), sends every candidate one
-tiny test request, and proposes a model, effort and fallback chain for every
-slot: planning models for Pro, Architect and Planner, coding models for Flash,
-Builder and Coder, fast models for Flash Lite, 1M-context models for
-Long Context and image models for Vision. Chains alternate providers so one outage
-cannot stop a job, and providers with small context windows, such as
-Cloudflare, come last. Models that fail the test are skipped and listed;
-models that were slow or busy move further back. You see the full plan with a
-status for each model before anything is saved, and **Use this setup**
-saves it in one click. Run it again whenever free tiers change.
+Add your provider keys, open **Lineup** and click **Pick models for me**.
+OrbitDeck looks only at the providers you added and the models they offer you,
+sends every candidate one tiny test request, and proposes a model for Default and
+for every visible name, plus shared backups and an image model. Backups alternate
+between providers, so one outage cannot stop a job. Models that fail the test are
+skipped and listed. You see the full plan before anything is saved, and **Use this
+setup** saves it in one click. Run it again whenever free tiers change.
 
 ### Free models only, by default
 
 OpenRouter lists hundreds of models, and most are paid. In each provider's
 **Configure** dialog, **Models to show** picks **Free models only**, **Paid
-models only** or **All models** for the Models page and for
-Antigravity's list. OpenRouter and CLOD start on *Free models only*; Kilo, ZenMux,
+models only** or **All models** for the Lineup page and for
+Antigravity's menu. OpenRouter and CLOD start on *Free models only*; Kilo, ZenMux,
 TokenRouter, NaraRoute, OrcaRouter and xKiro start on *All models*. Models you
 have already mapped always stay available. A model counts as free when the
 provider reports a zero price or names it `:free` / `-free`. CLOD
 reports neither, so *Free models only* shows just the models known to work there
 without credit.
 
-### Per-model fallback chains
-
-Every slot has its own **backups** list right under it. A slot with an empty list
-uses the **Shared backups**.
-
 ### Vision model for screenshots and rendered frames
 
-Set **Vision Model** (`MODEL_VISION`) to a model that accepts images. When the
+Under **Backups**, set **Image model** (`MODEL_VISION`) to a model that accepts images. When the
 newest message carries an image, such as a screenshot,
 that request goes to the vision model, then to its own fallbacks
 (`MODEL_FALLBACKS_VISION`), then to the model you asked for. Everything else
@@ -247,8 +251,8 @@ If the Admin page doesn't open by itself, go to
 
 1. Create an API key at [build.nvidia.com/settings/api-keys](https://build.nvidia.com/settings/api-keys).
 2. Open the Admin page.
-3. Open NVIDIA NIM in **Providers**, click **Add key**, paste the key, and click **Save**.
-4. Click **Pick models for me**. It tests the models your keys can use and suggests ones that answer right now.
+3. Open NVIDIA NIM in **Keys**, click **Add key**, paste the key, and click **Save**.
+4. Open **Lineup** and click **Pick models for me**. It tests the models your keys can use and suggests ones that answer right now.
 5. Check the suggestion and click **Use this setup**.
 
 To protect the local proxy with a bearer token, turn on **Require the
@@ -280,12 +284,12 @@ OrbitDeck if needed and then runs the `agy` CLI through it.
 
 1. Open a provider link below for its key, models, or setup instructions.
 2. In the OrbitDeck page, configure the listed setting. For OpenAI / ChatGPT
-   subscription access, use **Providers → OAuth providers** instead.
+   subscription access, use the sign-in cards on the **Keys** page instead.
 3. Search the `MODEL` dropdown and select a model. If the provider cannot list
    models, enter `<provider-id>/<exact-provider-model-id>` manually.
 4. Click **Apply**.
 
-Optional: add an ordered **Shared backups** list under **Models**. It
+Optional: add an ordered **Shared backups** list under **Backups**. It
 applies to Antigravity and every API client. A failed request may reach and consume usage
 from more than one provider before succeeding.
 
@@ -414,6 +418,27 @@ For another API endpoint, open **Providers → Your own endpoints → Add provid
 
 </details>
 
+### More free tiers
+
+Pick a model from the list after you save the key.
+
+| Provider | OrbitDeck page setting | Free limit |
+| --- | --- | --- |
+| [Zhipu BigModel](https://open.bigmodel.cn/usercenter/apikeys) | `ZHIPU_API_KEY` | GLM Flash models, one request at a time |
+| [ModelScope](https://modelscope.cn/my/myaccesstoken) | `MODELSCOPE_API_KEY` | About 125 requests a day |
+| [ModelScope International](https://modelscope.ai/my/myaccesstoken) | `MODELSCOPE_INTL_API_KEY` | About 125 requests a day |
+| [Volcengine Ark](https://console.volcengine.com/ark) | `VOLCENGINE_API_KEY` | 2M tokens a day for each model, counted for one model |
+| [LongCat](https://longcat.chat/platform) | `LONGCAT_API_KEY` | A daily quota; the total is shown in its console |
+| [AMD Radeon Cloud](https://developer.amd.com.cn/radeon/tokenfactory) | `RADEON_CLOUD_API_KEY` | Daily credits; the token total is not published |
+| [SEA-LION](https://sea-lion.ai) | `SEALION_API_KEY` | 10 requests a minute |
+| [Typhoon](https://playground.opentyphoon.ai) | `TYPHOON_API_KEY` | Rate limited; the total is not published |
+| [Pollinations](https://enter.pollinations.ai) | `POLLINATIONS_API_KEY` | Refills every hour; the total is not published |
+| [Requesty](https://www.requesty.ai) | `REQUESTY_API_KEY` | 200 requests a day |
+| [AnyAPI](https://anyapi.ai) | `ANYAPI_API_KEY` | 100K tokens a day |
+| [BazaarLink](https://bazaarlink.ai) | `BAZAARLINK_API_KEY` | The auto:free route; no total published |
+| [UnoRouter](https://unorouter.com) | `UNOROUTER_API_KEY` | About one request a minute for each model |
+| [PowerTokens](https://www.powertokens.ai) | `POWERTOKENS_API_KEY` | GLM-4.7-Flash; no total published |
+
 <details>
 <summary><strong>Local provider setup</strong></summary>
 
@@ -441,29 +466,27 @@ Provider cards show the checked endpoint and response time, with a useful messag
 </details>
 
 <details>
-<summary><strong>Optional model-tier routing</strong></summary>
+<summary><strong>Backups in detail</strong></summary>
 
-`MODEL` is the fallback for every request. Select a model for `MODEL_FABLE`, `MODEL_OPUS`, `MODEL_SONNET`, or `MODEL_HAIKU` to give that slot its own model. Select **None** to use `MODEL`.
-
-In **Models**, add **Shared backups** in the order OrbitDeck should try them if the selected model fails. Each fallback has its own reasoning effort: **Inherit**, **Off**, **From client**, **Low**, **Medium**, **High**, **X-High**, or **Max**.
+In **Backups**, add **Shared backups** in the order OrbitDeck should try them if the selected model fails. Each fallback has its own reasoning effort: **Inherit**, **Off**, **From client**, **Low**, **Medium**, **High**, **X-High**, or **Max**.
 
 Choose a model, effort, and API key number in the bottom row, then click **+**. **Key 1**, **Key 2**, and so on refer to the current numbered keys in that provider's settings. Edit the selections in place, drag the handle to change the order, or click the red trash button to remove a fallback.
 
-**Inherit** keeps the original request's resolved reasoning setting. **From client** uses the effort or token budget sent by your coding agent, bypassing the global or tier setting. You can select the same model with another key number.
+**Inherit** keeps the original request's resolved reasoning setting. **From client** uses the effort or token budget sent by your coding agent, bypassing the default effort. You can select the same model with another key number.
 
 </details>
 
 <details>
 <summary><strong>Reasoning control</strong></summary>
 
-Open **Models** and choose an effort beside each model. **Default effort** starts at **From client**. The other slots start at **Inherit**.
+Open **Backups** and choose the **Default effort**. It applies to every name and starts at **From client**.
 
 | Selection | Behavior |
 | --- | --- |
 | **From client** | Use the effort sent by your coding agent. If none is sent, keep the provider default. |
 | **Off** | Request reasoning to be disabled. |
 | **Low**, **Medium**, **High**, **X-High**, or **Max** | Override the client with the selected reasoning level. |
-| **Inherit** | Tier overrides use Default Effort. Fallbacks keep the original request's resolved effort. |
+| **Inherit** | For the image model, use the default effort. For backups, keep the effort of the original request. |
 
 </details>
 

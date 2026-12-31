@@ -62,3 +62,14 @@ The LLaMA.cpp icon comes from the upstream llama.cpp repository; its MIT license
 | `zai.svg` | https://unpkg.com/@lobehub/icons-static-svg@1.95.0/icons/zai.svg |
 | `zenmux.svg` | https://unpkg.com/@lobehub/icons-static-svg@1.95.0/icons/zenmux.svg |
 | `ovhcloud.svg` | Original lettermark made for this fork |
+| `claude-color.svg` | https://unpkg.com/@lobehub/icons-static-svg@1.107.0/icons/claude-color.svg |
+| `zhipu-color.svg` | https://unpkg.com/@lobehub/icons-static-svg@1.107.0/icons/zhipu-color.svg |
+| `modelscope-color.svg` | https://unpkg.com/@lobehub/icons-static-svg@1.107.0/icons/modelscope-color.svg |
+| `volcengine-color.svg` | https://unpkg.com/@lobehub/icons-static-svg@1.107.0/icons/volcengine-color.svg |
+| `longcat-color.svg` | https://unpkg.com/@lobehub/icons-static-svg@1.107.0/icons/longcat-color.svg |
+| `amdradeoncloud-color.svg` | https://unpkg.com/@lobehub/icons-static-svg@1.107.0/icons/amdradeoncloud-color.svg |
+| `pollinations.svg` | https://unpkg.com/@lobehub/icons-static-svg@1.107.0/icons/pollinations.svg |
+| `gateway.svg` | Plain symbol drawn for OrbitDeck, for providers without a logo here |
+
+`atlascloud.svg`, `opper.svg` and `pollinations.svg` use `currentColor`; OrbitDeck sets
+it to a light grey so they show on the dark tile behind every logo.

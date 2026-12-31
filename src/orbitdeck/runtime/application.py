@@ -9,6 +9,10 @@ from dataclasses import replace
 
 from loguru import logger
 
+from orbitdeck.application.antigravity_models import (
+    describe_lineup,
+    describe_provider_models,
+)
 from orbitdeck.application.connected_accounts import (
     ConnectedAccountLoginMode,
     ConnectedAccountPort,
@@ -18,6 +22,7 @@ from orbitdeck.application.errors import (
     ApplicationUnavailableError,
 )
 from orbitdeck.application.model_metadata import ProviderModelRefreshResult
+from orbitdeck.application.usage import USAGE
 from orbitdeck.config.admin.custom_providers import CustomProviderMutation
 from orbitdeck.config.admin.persistence import (
     PreparedAdminUpdate,
@@ -39,10 +44,12 @@ from orbitdeck.providers.credential_validation import (
 )
 
 from .configuration import ConfigurationService
+from .extension_service import ExtensionService
 from .integration_service import IntegrationService
 from .lifecycle import best_effort
 from .provider_manager import ProviderRuntimeManager, local_api_base
 from .retired_chat import remove_retired_chat_history
+from .usage_store import UsageStore
 
 RestartCallback = Callable[[], None]
 
@@ -124,6 +131,9 @@ class ApplicationRuntime:
         self._lifecycle_lock = asyncio.Lock()
         self._startup_tasks: list[asyncio.Task[None]] = []
         self._http_ready = asyncio.Event()
+        self._extensions = ExtensionService()
+        self._usage_store = UsageStore(USAGE)
+        self._usage_task: asyncio.Task[None] | None = None
         self._integrations = IntegrationService(
             provider_manager,
             config_publication=self._config_publication,
@@ -134,6 +144,10 @@ class ApplicationRuntime:
     @property
     def integrations(self) -> IntegrationService:
         return self._integrations
+
+    @property
+    def extensions(self) -> ExtensionService:
+        return self._extensions
 
     @property
     def instance_id(self) -> str:
@@ -177,6 +191,9 @@ class ApplicationRuntime:
                         run_sync_owned(remove_retired_chat_history),
                         name="od-retired-chat-cleanup",
                     )
+                )
+                self._usage_task = asyncio.create_task(
+                    self._usage_store.run(), name="od-usage-store"
                 )
                 self._started = True
         except asyncio.CancelledError:
@@ -222,6 +239,11 @@ class ApplicationRuntime:
                         type(result).__name__,
                     )
             self._startup_tasks.clear()
+            if self._usage_task is not None:
+                self._usage_task.cancel()
+                await asyncio.gather(self._usage_task, return_exceptions=True)
+                self._usage_task = None
+            self._usage_store.save()
             async with self._config_lock, self._config_publication.write():
                 self._closed = await self._close_owned_resources()
             if self._closed:
@@ -232,6 +254,19 @@ class ApplicationRuntime:
                     "Server shutdown incomplete; owned resources remain for retry"
                 )
             return self._closed
+
+    async def usage(self) -> JsonObject:
+        """Tokens used this month against the free allowance of the saved keys."""
+        return USAGE.report(self.settings)
+
+    async def lineup(self) -> JsonObject:
+        """Each picker name with the model that really answers for it."""
+        return {
+            "names": describe_lineup(self.settings, self.provider_manager),
+            "provider_models": describe_provider_models(
+                self.settings, self.provider_manager
+            ),
+        }
 
     async def apply_admin_config(
         self,

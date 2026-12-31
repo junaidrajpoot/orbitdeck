@@ -3,12 +3,14 @@
 from collections.abc import Awaitable, Callable, Mapping
 from pathlib import Path
 from time import perf_counter
+from typing import Literal
 
 import httpx
 from fastapi import (
     APIRouter,
     Depends,
     HTTPException,
+    Query,
     Request,
     Response,
 )
@@ -20,6 +22,7 @@ from orbitdeck.application.connected_accounts import (
     ConnectedAccountLoginMode,
 )
 from orbitdeck.application.errors import ApplicationError
+from orbitdeck.application.lineup import recommended_lineup
 from orbitdeck.application.model_catalog import read_model_catalog, shown_by_filter
 from orbitdeck.application.model_metadata import ProviderModelRefreshResult
 from orbitdeck.application.model_recommendation import (
@@ -30,11 +33,6 @@ from orbitdeck.application.model_recommendation import (
 from orbitdeck.config.admin.custom_providers import CustomProviderMutation
 from orbitdeck.config.admin.manifest import FIELD_BY_KEY
 from orbitdeck.config.errors import ConfigConflictError
-from orbitdeck.config.free_models import (
-    GEMINI_FREE_CHECKED,
-    GEMINI_FREE_MODELS,
-    GEMINI_PRICING_URL,
-)
 from orbitdeck.config.provider_catalog import (
     PROVIDER_CATALOG,
     ProviderAuthKind,
@@ -42,10 +40,10 @@ from orbitdeck.config.provider_catalog import (
 from orbitdeck.core.json_types import JsonObject, JsonValue
 from orbitdeck.core.version import package_version
 
-from .admin_security import require_loopback_admin
+from .admin_security import require_admin_page, require_loopback_admin
 from .dependencies import get_services
 from .model_probe import probe_models
-from .ports import ApiServices
+from .ports import ApiServices, ExtensionPluginAction
 
 router = APIRouter()
 
@@ -62,6 +60,9 @@ _ADMIN_ASSET_FILENAMES = frozenset(
     {
         "admin.css",
         "admin.js",
+        "lineup.js",
+        "dashboard.js",
+        "plugins.js",
         "form_controls.js",
         "app-icon.svg",
         "model_combobox.js",
@@ -70,6 +71,11 @@ _ADMIN_ASSET_FILENAMES = frozenset(
             f"providers/{provider.logo_filename}"
             for provider in PROVIDER_CATALOG.values()
         ),
+        # The lineup shows each name with the logo of the company it refers to.
+        "providers/claude-color.svg",
+        "providers/gemini-color.svg",
+        "providers/openai.svg",
+        "providers/gateway.svg",
     }
 )
 _LOCAL_PROVIDER_CHECK_FAILURE_MESSAGE = (
@@ -111,10 +117,11 @@ def admin_page_response() -> HTMLResponse:
 
 
 @router.get("/admin", include_in_schema=False)
-@router.get("/admin/providers", include_in_schema=False)
-@router.get("/admin/model_config", include_in_schema=False)
+@router.get("/admin/lineup", include_in_schema=False)
+@router.get("/admin/backups", include_in_schema=False)
+@router.get("/admin/keys", include_in_schema=False)
+@router.get("/admin/plugins", include_in_schema=False)
 @router.get("/admin/settings", include_in_schema=False)
-@router.get("/admin/integrations", include_in_schema=False)
 def admin_page(request: Request):
     require_loopback_admin(request)
     return admin_page_response()
@@ -262,30 +269,16 @@ async def models(
     return _model_options(services)
 
 
-@router.get("/admin/api/free-models")
-async def free_models(request: Request, services: ApiServices = Depends(get_services)):
-    """List Gemini's free models, whether or not a key is saved yet."""
+@router.get("/admin/api/usage")
+async def token_usage(request: Request, services: ApiServices = Depends(get_services)):
     require_loopback_admin(request)
-    # Google decides per account; an empty list means nothing was discovered yet.
-    offered = {
-        info.model_id
-        for info in services.requests.cached_prefixed_model_infos()
-        if info.model_id.startswith("gemini/")
-    }
-    return {
-        "checked_on": GEMINI_FREE_CHECKED,
-        "pricing_url": GEMINI_PRICING_URL,
-        "models": [
-            {
-                "ref": model.ref,
-                "name": model.name,
-                "good_for": model.good_for,
-                "slots": list(model.slots),
-                "available": model.ref in offered if offered else None,
-            }
-            for model in GEMINI_FREE_MODELS
-        ],
-    }
+    return _no_store(await services.admin.usage())
+
+
+@router.get("/admin/api/lineup")
+async def lineup(request: Request, services: ApiServices = Depends(get_services)):
+    require_loopback_admin(request)
+    return _no_store(await services.admin.lineup())
 
 
 @router.get("/admin/api/integrations/antigravity")
@@ -328,6 +321,81 @@ async def refresh_antigravity(
     return await _integration_response(services.integrations.refresh_antigravity)
 
 
+class ExtensionPayload(BaseModel):
+    """The plugin, tool or app that one button on the Plugins page acts on."""
+
+    id: str = Field(max_length=300)
+
+
+@router.get("/admin/api/plugins")
+async def plugins_overview(
+    request: Request, services: ApiServices = Depends(get_services)
+):
+    require_loopback_admin(request)
+    return await _integration_response(services.extensions.overview)
+
+
+@router.get("/admin/api/plugins/search")
+async def search_plugins(
+    request: Request,
+    q: str = Query(default="", max_length=200),
+    services: ApiServices = Depends(get_services),
+):
+    require_loopback_admin(request)
+    return await _integration_response(lambda: services.extensions.search(q))
+
+
+@router.post("/admin/api/plugins/import")
+async def import_claude_plugins(
+    request: Request, services: ApiServices = Depends(get_services)
+):
+    require_admin_page(request)
+    return await _integration_response(services.extensions.import_claude)
+
+
+@router.post("/admin/api/plugins/apps/connect")
+async def connect_app(
+    payload: ExtensionPayload,
+    request: Request,
+    services: ApiServices = Depends(get_services),
+):
+    require_admin_page(request)
+    return await _integration_response(
+        lambda: services.extensions.connect_app(payload.id)
+    )
+
+
+@router.post("/admin/api/plugins/tools/{action}")
+async def change_tool(
+    action: Literal["check", "enable", "disable", "remove"],
+    payload: ExtensionPayload,
+    request: Request,
+    services: ApiServices = Depends(get_services),
+):
+    require_admin_page(request)
+    extensions = services.extensions
+    if action == "check":
+        return await _integration_response(lambda: extensions.check_tool(payload.id))
+    if action == "remove":
+        return await _integration_response(lambda: extensions.remove_tool(payload.id))
+    return await _integration_response(
+        lambda: extensions.set_tool(payload.id, enabled=action == "enable")
+    )
+
+
+@router.post("/admin/api/plugins/{action}")
+async def change_plugin(
+    action: ExtensionPluginAction,
+    payload: ExtensionPayload,
+    request: Request,
+    services: ApiServices = Depends(get_services),
+):
+    require_admin_page(request)
+    return await _integration_response(
+        lambda: services.extensions.change_plugin(action, payload.id)
+    )
+
+
 async def _integration_response(
     operation: Callable[[], Awaitable[JsonObject]],
 ) -> JSONResponse:
@@ -353,7 +421,7 @@ async def recommend_models(
     payload: RecommendPayload | None = None,
     services: ApiServices = Depends(get_services),
 ):
-    """Suggest a model and fallback chain per slot; nothing is saved."""
+    """Suggest a model for every name and shared backups; nothing is saved."""
     require_loopback_admin(request)
     probe = payload is None or payload.probe
     # Only models discovered through providers that have keys or are
@@ -389,20 +457,13 @@ async def recommend_models(
             plan = recommend(offered, health)
         finally:
             await lease.release()
+    values, rows = recommended_lineup(settings, plan)
     return _no_store(
         {
             "providers": list(plan.providers),
             "tested": probe,
-            "slots": [
-                {
-                    "label": slot_plan.slot.label,
-                    "model": slot_plan.model,
-                    "effort": slot_plan.slot.effort or None,
-                    "fallbacks": list(slot_plan.fallbacks),
-                }
-                for slot_plan in plan.slots
-            ],
-            "values": plan.values,
+            "slots": rows,
+            "values": values if plan.values else {},
             "results": {
                 ref: {"status": str(health[ref]), "reason": reasons.get(ref, "")}
                 for ref in health

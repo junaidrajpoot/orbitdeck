@@ -63,7 +63,7 @@ class SlotSpec:
 SLOTS = (
     SlotSpec("Default", "MODEL", "", "MODEL_FALLBACKS", Role.PLANNER, "", 0),
     SlotSpec(
-        "Pro",
+        "Opus",
         "MODEL_OPUS",
         "REASONING_OPUS",
         "MODEL_FALLBACKS_OPUS",
@@ -72,7 +72,7 @@ SLOTS = (
         0,
     ),
     SlotSpec(
-        "Architect",
+        "Fable",
         "MODEL_FABLE",
         "REASONING_FABLE",
         "MODEL_FALLBACKS_FABLE",
@@ -81,7 +81,7 @@ SLOTS = (
         1,
     ),
     SlotSpec(
-        "Flash",
+        "Sonnet",
         "MODEL_SONNET",
         "REASONING_SONNET",
         "MODEL_FALLBACKS_SONNET",
@@ -90,7 +90,7 @@ SLOTS = (
         0,
     ),
     SlotSpec(
-        "Flash Lite",
+        "Haiku",
         "MODEL_HAIKU",
         "REASONING_HAIKU",
         "MODEL_FALLBACKS_HAIKU",
@@ -99,7 +99,7 @@ SLOTS = (
         0,
     ),
     SlotSpec(
-        "Planner",
+        "GPT-6.3 Astra",
         "MODEL_GPT_6_3_ASTRA",
         "REASONING_GPT_6_3_ASTRA",
         "MODEL_FALLBACKS_GPT_6_3_ASTRA",
@@ -108,7 +108,7 @@ SLOTS = (
         1,
     ),
     SlotSpec(
-        "Builder",
+        "GPT-6.2 Astra",
         "MODEL_GPT_6_2_ASTRA",
         "REASONING_GPT_6_2_ASTRA",
         "MODEL_FALLBACKS_GPT_6_2_ASTRA",
@@ -117,7 +117,7 @@ SLOTS = (
         1,
     ),
     SlotSpec(
-        "Coder",
+        "GPT-6 Astra",
         "MODEL_GPT_6_ASTRA",
         "REASONING_GPT_6_ASTRA",
         "MODEL_FALLBACKS_GPT_6_ASTRA",
@@ -126,7 +126,7 @@ SLOTS = (
         2,
     ),
     SlotSpec(
-        "Long Context",
+        "GPT-6 Luna",
         "MODEL_GPT_6_LUNA",
         "REASONING_GPT_6_LUNA",
         "MODEL_FALLBACKS_GPT_6_LUNA",
@@ -270,6 +270,11 @@ def _family_rank(model: OfferedModel, role: Role) -> int | None:
         if re.search(pattern, model.name):
             return index
     return None
+
+
+def is_chat_model(ref: str) -> bool:
+    """Whether a provider's model can hold a coding conversation at all."""
+    return not _NOT_CHAT.search(ref.partition("/")[2].casefold())
 
 
 def _usable(model: OfferedModel, role: Role) -> bool:

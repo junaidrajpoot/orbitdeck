@@ -10,6 +10,7 @@ from orbitdeck.config.custom_providers import (
     CustomProviderDefinition,
     encode_custom_providers,
 )
+from orbitdeck.config.lineup import LINEUP_ENV, lineup_model_refs
 from orbitdeck.config.loader import ConfigSource, ManagedConfigSnapshot
 from orbitdeck.config.model_refs import decode_model_fallbacks
 from orbitdeck.config.model_slots import SLOT_FALLBACK_ENVS, SLOT_MODEL_ENVS
@@ -60,9 +61,14 @@ def merge_custom_provider(
                 )
                 if any(ref.strip().startswith(provider_id + "/") for ref in refs):
                     references.append(key)
+            lineup = snapshot.process.get(LINEUP_ENV, target.get(LINEUP_ENV, ""))
+            if any(
+                ref.startswith(provider_id + "/") for ref in lineup_model_refs(lineup)
+            ):
+                references.append(LINEUP_ENV)
             if references:
                 raise ValueError(
-                    "Change these settings under Models before removing the provider: "
+                    "Change these settings under Lineup or Backups before removing the provider: "
                     + ", ".join(references)
                 )
             definitions.pop(provider_id, None)

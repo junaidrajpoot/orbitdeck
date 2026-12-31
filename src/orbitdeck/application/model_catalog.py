@@ -17,6 +17,7 @@ from orbitdeck.config.provider_catalog import (
 from orbitdeck.core.gateway_model_ids import no_thinking_gateway_model_id
 from orbitdeck.core.model_capabilities import ModelInputModality
 
+from .lineup import lineup_refs
 from .model_metadata import ProviderModelInfo
 
 if TYPE_CHECKING:
@@ -66,9 +67,14 @@ def read_model_catalog(
     """Merge configured and cached models without discovery or provider leases."""
     settings = settings if settings is not None else runtime.current_settings()
     models: dict[str, CatalogModel] = {}
-    for ref in configured_chat_model_refs(settings):
-        models[ref.model_ref] = _catalog_model(
-            ref.model_ref, runtime.cached_model_info(ref.provider_id, ref.model_id)
+    for ref in dict.fromkeys(
+        (
+            *(entry.model_ref for entry in configured_chat_model_refs(settings)),
+            *lineup_refs(settings),
+        )
+    ):
+        models[ref] = _catalog_model(
+            ref, runtime.cached_model_info(*split_provider_model_ref(ref))
         )
     for info in runtime.cached_prefixed_model_infos():
         if info.model_id not in models and shown_by_filter(settings, info):

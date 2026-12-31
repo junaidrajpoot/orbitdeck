@@ -26,6 +26,7 @@ type FieldType = Literal[
     "model",
     "optional_model",
     "model_list",
+    "lineup",
     "select",
     "textarea",
 ]

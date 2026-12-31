@@ -1,4 +1,3 @@
-import re
 from pathlib import Path
 
 import pytest
@@ -16,7 +15,7 @@ def config() -> Path:
 
 
 def open_page(page: Page, admin_base_url: str) -> None:
-    page.goto(f"{admin_base_url}/admin/integrations")
+    page.goto(f"{admin_base_url}/admin/lineup")
     expect(page.locator("#openAntigravity")).to_be_enabled()
 
 
@@ -29,9 +28,7 @@ def test_connect_and_disconnect_restore_the_file(page: Page, admin_base_url: str
         page.locator("#antigravityDialog"),
     )
     expect(page.locator("#antigravityStatus")).to_have_text("Not connected")
-    expect(page.locator("#antigravityModels li").first).to_have_text(
-        re.compile("^Default")
-    )
+    expect(page.locator("#pickerList li").first).to_have_text("Default")
 
     button.click()
     expect(dialog.locator("#antigravityFiles")).to_contain_text("config.json")

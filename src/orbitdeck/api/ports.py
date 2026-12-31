@@ -2,7 +2,7 @@
 
 from collections.abc import Mapping
 from dataclasses import dataclass
-from typing import Protocol
+from typing import Literal, Protocol
 
 from orbitdeck.application.connected_accounts import (
     ConnectedAccountLoginMode,
@@ -30,6 +30,31 @@ class AdminIntegrationsPort(Protocol):
     async def restart_antigravity(self) -> JsonObject: ...
 
 
+type ExtensionPluginAction = Literal["install", "add", "enable", "disable", "uninstall"]
+
+
+class AdminExtensionsPort(Protocol):
+    """Plugin and tool actions exposed by the local Admin API."""
+
+    async def overview(self) -> JsonObject: ...
+
+    async def search(self, query: str) -> JsonObject: ...
+
+    async def change_plugin(
+        self, action: ExtensionPluginAction, name: str
+    ) -> JsonObject: ...
+
+    async def import_claude(self) -> JsonObject: ...
+
+    async def connect_app(self, app_id: str) -> JsonObject: ...
+
+    async def check_tool(self, name: str) -> JsonObject: ...
+
+    async def set_tool(self, name: str, *, enabled: bool) -> JsonObject: ...
+
+    async def remove_tool(self, name: str) -> JsonObject: ...
+
+
 class AdminRuntimePort(Protocol):
     """Runtime operations exposed by the local Admin API."""
 
@@ -46,6 +71,10 @@ class AdminRuntimePort(Protocol):
     def local_api_base(self, provider_id: str) -> str | None: ...
 
     async def admin_status(self) -> JsonObject: ...
+
+    async def usage(self) -> JsonObject: ...
+
+    async def lineup(self) -> JsonObject: ...
 
     async def test_provider(self, provider_id: str) -> JsonObject: ...
 
@@ -78,3 +107,4 @@ class ApiServices:
     admin: AdminRuntimePort
     web_tools: WebToolsPort
     integrations: AdminIntegrationsPort
+    extensions: AdminExtensionsPort

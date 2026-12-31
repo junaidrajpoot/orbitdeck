@@ -106,7 +106,10 @@ async def test_startup_updates_an_old_connection_and_status_is_read_only(
         assert (gateway["url"], gateway["apiKey"]) == ("http://127.0.0.1:8000", TOKEN)
         status = await runtime.integrations.antigravity_status()
         assert status["connected"] is True
-        assert status["models"] == model_names(path) == ["Default: One on NVIDIA NIM"]
+        names = model_names(path)
+        assert status["models"] == names
+        assert names[:2] == ["Default", "Gemini Hydrogen"]
+        assert "Claude Opus 5.6" in names
         before = path.stat().st_mtime_ns
         await runtime.integrations.antigravity_status()
         assert path.stat().st_mtime_ns == before
@@ -134,14 +137,15 @@ async def test_new_mapping_reaches_a_connected_antigravity(
         await runtime.start()
         await finish(runtime)
         await runtime.integrations.connect_antigravity()
+        before = model_names(path)
         await manager.replace(
-            runtime.settings.model_copy(update={"model_opus": "nvidia_nim/two"}),
+            runtime.settings.model_copy(update={"lineup": '{"gpt-6-astra": "off"}'}),
             commit=commit,
         )
+        assert "GPT-6 Astra" in before
         async with asyncio.timeout(5):
-            while len(model_names(path)) != 2:
+            while "GPT-6 Astra" in model_names(path):
                 await asyncio.sleep(0.01)
-        assert model_names(path)[1] == "Pro: Two on NVIDIA NIM"
     finally:
         await runtime.close()
 
@@ -247,6 +251,7 @@ async def test_endpoints_are_local_only_and_refresh_does_not_connect(
             runtime,
             web_tools=StubWebToolsClient(),
             integrations=runtime.integrations,
+            extensions=runtime.extensions,
         )
     )
     path = "/admin/api/integrations/antigravity"

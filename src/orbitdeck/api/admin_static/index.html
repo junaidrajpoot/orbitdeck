@@ -15,186 +15,276 @@
     </script>
   </head>
   <body>
-    <div class="app-shell">
-      <aside class="sidebar">
-        <div class="brand">
-          <a
-            class="brand-mark"
-            href="https://github.com/junaidrajpoot/orbitdeck"
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label="Open OrbitDeck on GitHub"
-          >
-            <img src="/admin/assets/__OD_VERSION__/app-icon.svg" alt="" />
-          </a>
-          <div>
-            <h1>OrbitDeck</h1>
-            <p title="Version __OD_VERSION__">Version __OD_VERSION__</p>
-          </div>
-        </div>
-        <nav id="sectionNav" class="section-nav" aria-label="Pages"></nav>
-        <div class="rail-foot">
-          <span id="themeLabel" class="rail-foot-label">Appearance</span>
-          <div id="themeSwitch" class="theme-switch" role="group" aria-labelledby="themeLabel">
-            <button type="button" data-theme-choice="auto">Auto</button>
-            <button type="button" data-theme-choice="light">Light</button>
-            <button type="button" data-theme-choice="dark">Dark</button>
-          </div>
-        </div>
-      </aside>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header class="deck-bar">
+      <a
+        class="brand-mark"
+        href="https://github.com/junaidrajpoot/orbitdeck"
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label="Open OrbitDeck on GitHub"
+      >
+        <img src="/admin/assets/__OD_VERSION__/app-icon.svg" alt="" />
+        <span>OrbitDeck</span>
+      </a>
+      <nav id="sectionNav" class="section-nav" aria-label="Pages"></nav>
+      <div id="themeSwitch" class="theme-switch" role="group" aria-label="Appearance">
+        <button type="button" data-theme-choice="auto">Auto</button>
+        <button type="button" data-theme-choice="light">Light</button>
+        <button type="button" data-theme-choice="dark">Dark</button>
+      </div>
+    </header>
 
-      <main class="main">
-        <header class="topbar">
-          <div class="page-heading">
-            <h2 id="pageTitle">Home</h2>
-            <span id="startupMessage" class="startup-message" role="status" hidden></span>
-          </div>
-          <p id="pageSummary" class="page-summary"></p>
-        </header>
+    <main id="main" class="main">
+      <header class="topbar">
+        <div class="page-heading">
+          <h1 id="pageTitle">Dashboard</h1>
+          <span id="startupMessage" class="startup-message" role="status" hidden></span>
+        </div>
+        <p id="pageSummary" class="page-summary"></p>
+      </header>
 
-        <div id="adminViews" class="admin-views">
-          <section id="view-home" class="admin-view active" data-view="home">
+      <div id="adminViews" class="admin-views">
+        <section id="view-home" class="admin-view active" data-view="home">
+          <div class="dash-top">
+            <section class="panel meter-card" aria-labelledby="meterTitle">
+              <h3 id="meterTitle">Tokens used this month</h3>
+              <p class="meter-figure"><strong id="meterUsed">0</strong> <span id="meterOf"></span></p>
+              <div id="meterBar" class="meter" role="meter" aria-labelledby="meterTitle" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span></span></div>
+              <dl id="meterFacts" class="meter-facts"></dl>
+              <p id="meterNote" class="meter-note"></p>
+            </section>
             <section class="panel source-switch" aria-labelledby="sourceTitle">
-              <div>
-                <h3 id="sourceTitle">Antigravity is using</h3>
-                <p id="sourceNote"></p>
-                <p id="sourceMessage" class="message-area" role="status" hidden></p>
-              </div>
+              <h3 id="sourceTitle">Antigravity is using</h3>
               <div class="source-options" role="group" aria-labelledby="sourceTitle">
-                <button id="useOrbitDeck" type="button">OrbitDeck</button>
-                <button id="useBuiltIn" type="button">Antigravity's own models</button>
+                <button id="useOrbitDeck" type="button">OrbitDeck lineup</button>
+                <button id="useBuiltIn" type="button">Its own models</button>
               </div>
-            </section>
-            <dialog id="sourceDialog" class="integration-dialog" aria-labelledby="sourceDialogTitle" aria-describedby="sourceDialogText">
-              <div class="section-heading">
-                <h3 id="sourceDialogTitle"></h3>
-                <button id="closeSource" class="ghost-button" type="button" aria-label="Close">×</button>
-              </div>
-              <p id="sourceDialogText"></p>
-              <label id="sourceRestartRow" class="check-row">
-                <input id="sourceRestart" type="checkbox" checked />
-                <span>Restart Antigravity now. This stops any task running in it, and may install an update that is waiting.</span>
-              </label>
-              <p id="sourceDialogMessage" class="message-area error" role="alert" hidden></p>
-              <div class="provider-dialog-footer">
-                <button id="cancelSource" class="secondary-button" type="button">Cancel</button>
-                <button id="confirmSource" class="primary-button" type="button">Switch</button>
-              </div>
-            </dialog>
-            <div class="home-top">
-              <div id="homeOrbit" class="orbit" role="group" aria-label="Your slots around Antigravity"></div>
+              <p id="sourceNote"></p>
+              <p id="sourceMessage" class="message-area" role="status" hidden></p>
               <ol id="homeSteps" class="home-steps"></ol>
+            </section>
+          </div>
+                <dialog id="sourceDialog" class="integration-dialog" aria-labelledby="sourceDialogTitle" aria-describedby="sourceDialogText">
+            <div class="section-heading">
+              <h3 id="sourceDialogTitle"></h3>
+              <button id="closeSource" class="ghost-button" type="button" aria-label="Close">×</button>
             </div>
-            <section class="panel free-models" aria-labelledby="freeModelsTitle">
-              <div class="panel-heading">
-                <div>
-                  <h3 id="freeModelsTitle">Free Gemini models</h3>
-                  <p id="freeModelsNote"></p>
+            <p id="sourceDialogText"></p>
+            <label id="sourceRestartRow" class="check-row">
+              <input id="sourceRestart" type="checkbox" checked />
+              <span>Restart Antigravity now. This stops any task running in it, and may install an update that is waiting.</span>
+            </label>
+            <p id="sourceDialogMessage" class="message-area error" role="alert" hidden></p>
+            <div class="provider-dialog-footer">
+              <button id="cancelSource" class="secondary-button" type="button">Cancel</button>
+              <button id="confirmSource" class="primary-button" type="button">Switch</button>
+            </div>
+          </dialog>
+          <section class="panel" aria-labelledby="dayTitle">
+            <h3 id="dayTitle">Tokens per day, last 30 days</h3>
+            <p id="dayEmpty" class="quiet">Nothing yet. Your first answer through OrbitDeck shows up here.</p>
+            <div id="dayChart" class="day-chart" role="img" aria-label="Tokens per day. The same numbers are in the table below." hidden></div>
+            <details class="day-table">
+              <summary>Show as a table</summary>
+              <table><thead><tr><th scope="col">Day</th><th scope="col">Tokens</th></tr></thead><tbody id="dayTable"></tbody></table>
+            </details>
+          </section>
+          <div class="dash-usage">
+            <section class="panel" aria-labelledby="usageMineTitle">
+              <h3 id="usageMineTitle">Your providers this month</h3>
+              <p id="usageMineEmpty" class="quiet">No keys yet. Add one from the list to start.</p>
+              <ul id="usageMine" class="usage-list"></ul>
+            </section>
+            <section id="usageOthersPanel" class="panel" aria-labelledby="usageOthersTitle">
+              <h3 id="usageOthersTitle">More free tokens to add</h3>
+              <ul id="usageOthers" class="usage-list"></ul>
+              <details id="usageUncountedMore">
+                <summary></summary>
+                <ul id="usageUncounted" class="usage-list"></ul>
+              </details>
+            </section>
+          </div>
+        </section>
+
+        <section id="view-lineup" class="admin-view" data-view="lineup" hidden>
+          <div class="lineup-layout">
+            <div class="lineup-main">
+              <section class="panel" aria-labelledby="lineupTitle">
+                <div class="panel-heading">
+                  <div>
+                    <h3 id="lineupTitle">Names in the menu</h3>
+                    <p>Pick the real model behind each name. An empty one uses Default.</p>
+                  </div>
+                  <div class="panel-actions">
+                    <button id="refreshModels" class="secondary-button" type="button" data-startup-catalog="true">Refresh models</button>
+                    <button id="openAutoSet" class="primary-button" type="button">Pick models for me</button>
+                  </div>
                 </div>
-                <div id="freeModelsActions" class="panel-actions"></div>
-              </div>
-              <ul id="freeModels"></ul>
-              <p id="freeModelsSource" class="free-models-source"></p>
-            </section>
-            <section class="panel" aria-labelledby="homeRoutesTitle">
-              <div class="panel-heading"><h3 id="homeRoutesTitle">What answers for each slot</h3></div>
-              <div class="route-table-wrap">
-                <table class="route-table">
-                  <thead><tr><th scope="col">Slot</th><th scope="col">Model</th><th scope="col">Effort</th><th scope="col">Backups</th></tr></thead>
-                  <tbody id="homeRoutes"></tbody>
-                </table>
-              </div>
-            </section>
-          </section>
-
-          <section id="view-providers" class="admin-view" data-view="providers" hidden>
-            <div class="provider-search" role="search">
-              <svg class="provider-search-icon" viewBox="0 0 24 24" aria-hidden="true">
-                <circle cx="11" cy="11" r="7" />
-                <path d="m20 20-3.5-3.5" />
-              </svg>
-              <input
-                id="providerSearch"
-                type="search"
-                placeholder="Search providers, e.g. OpenRouter, NIM, Cloudflare"
-                aria-label="Search providers"
-                aria-describedby="providerSearchCount"
-                autocomplete="off"
-                spellcheck="false"
-              />
-              <kbd class="provider-search-key" aria-hidden="true">/</kbd>
-              <span id="providerSearchCount" class="provider-search-count" aria-live="polite"></span>
+                <div id="lineupDefault" class="lineup-default"></div>
+                <div id="lineupGroups" class="lineup-groups"></div>
+                <div class="panel-actions">
+                  <button id="lineupAll" class="ghost-button" type="button">Show all names</button>
+                  <button id="lineupNone" class="ghost-button" type="button">Hide all names</button>
+                </div>
+              </section>
+              <section class="panel" aria-labelledby="menuOptionsTitle">
+                <h3 id="menuOptionsTitle">After the names</h3>
+                <p id="providerModelsNote" class="quiet"></p>
+                <div id="lineupMenuOptions" class="field-grid"></div>
+                <div id="lineupSettings"></div>
+              </section>
             </div>
-            <p id="providerSearchEmpty" class="provider-search-empty" hidden>
-              No providers match. Try a shorter name, or add a custom provider.
-            </p>
-            <div id="providerGroups"></div>
-          </section>
-
-          <section id="view-model_config" class="admin-view" data-view="model_config" hidden>
-            <div
-              id="modelConfigSections"
-              class="form-sections"
-              aria-label="Model configuration"
-            ></div>
-          </section>
-
-          <section id="view-settings" class="admin-view" data-view="settings" hidden>
-            <div id="settingsSections" class="form-sections" aria-label="Server settings"></div>
-          </section>
-
-          <section id="view-integrations" class="admin-view" data-view="integrations" hidden>
-            <article class="panel antigravity-card">
-              <div class="antigravity-link">
-                <div>
+            <div class="lineup-side">
+              <section class="picker-card" aria-labelledby="pickerTitle">
+                <div class="picker-pop">
+                  <div class="picker-head">
+                    <h3 id="pickerTitle">Model</h3>
+                    <button id="pickerRefresh" type="button" aria-label="Refresh the preview">
+                      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 6.3M20 5v6h-6"/></svg>
+                    </button>
+                  </div>
+                  <ul id="pickerList"></ul>
+                </div>
+                <div class="picker-composer" aria-hidden="true">
+                  <span>Ask anything</span>
+                  <span id="pickerCurrent" class="picker-current"></span>
+                </div>
+              </section>
+              <p class="quiet picker-note">Preview of Antigravity's menu. The names are exact. Antigravity picks its own icons for added models, and gives no setting to change them.</p>
+              <article class="panel antigravity-card">
+                <div class="panel-heading">
                   <h3>Google Antigravity</h3>
-                  <p>One connection covers the app, the IDE and the CLI.</p>
+                  <span id="antigravityStatus" class="status-pill">Checking</span>
                 </div>
-                <span id="antigravityStatus" class="status-pill">Checking</span>
+                <p>One connection covers the app, the IDE and the CLI. New names appear after you reopen Antigravity.</p>
                 <p id="antigravityMessage" class="message-area" role="status" hidden></p>
                 <button id="openAntigravity" class="primary-button" type="button" aria-busy="true" disabled>Loading…</button>
-              </div>
-              <div class="antigravity-models">
-                <strong id="antigravityModelsHeading">Models Antigravity will show</strong>
-                <ul id="antigravityModels"></ul>
-                <p>Change these under Models. New names appear after you reopen Antigravity.</p>
-              </div>
-            </article>
-            <dialog id="antigravityDialog" class="integration-dialog" aria-labelledby="antigravityTitle" aria-describedby="antigravityDescription">
-              <div class="section-heading">
-                <h3 id="antigravityTitle">Google Antigravity</h3>
-                <button id="closeAntigravity" class="ghost-button" type="button" aria-label="Close" autofocus>×</button>
-              </div>
-              <p id="antigravityDescription"></p>
-              <div class="integration-files">
-                <strong>File to modify</strong>
-                <ul id="antigravityFiles"></ul>
-              </div>
-              <button id="confirmAntigravity" class="primary-button" type="button">Connect</button>
-              <p id="antigravityDialogMessage" class="message-area error" role="alert" hidden></p>
-            </dialog>
-          </section>
-        </div>
-      </main>
+              </article>
+            </div>
+          </div>
+          <dialog id="antigravityDialog" class="integration-dialog" aria-labelledby="antigravityTitle" aria-describedby="antigravityDescription">
+            <div class="section-heading">
+              <h3 id="antigravityTitle">Google Antigravity</h3>
+              <button id="closeAntigravity" class="ghost-button" type="button" aria-label="Close" autofocus>×</button>
+            </div>
+            <p id="antigravityDescription"></p>
+            <div class="integration-files">
+              <strong>File to modify</strong>
+              <ul id="antigravityFiles"></ul>
+            </div>
+            <button id="confirmAntigravity" class="primary-button" type="button">Connect</button>
+            <p id="antigravityDialogMessage" class="message-area error" role="alert" hidden></p>
+          </dialog>
+        </section>
 
-      <footer class="action-bar">
-        <div class="action-meta">
-          <strong id="dirtyState">No changes</strong>
-          <span id="configPath"></span>
-        </div>
-        <div id="messageArea" class="message-area"></div>
-        <div class="action-buttons">
-          <button id="applyButton" class="primary-button" type="button" disabled>Save changes</button>
-        </div>
-      </footer>
-    </div>
+        <section id="view-backups" class="admin-view" data-view="backups" hidden>
+          <div id="modelConfigSections" class="form-sections" aria-label="Backups"></div>
+        </section>
+
+        <section id="view-keys" class="admin-view" data-view="keys" hidden>
+          <div class="provider-search" role="search">
+            <svg class="provider-search-icon" viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="11" cy="11" r="7" />
+              <path d="m20 20-3.5-3.5" />
+            </svg>
+            <input
+              id="providerSearch"
+              type="search"
+              placeholder="Search providers, e.g. OpenRouter, NIM, Cloudflare"
+              aria-label="Search providers"
+              aria-describedby="providerSearchCount"
+              autocomplete="off"
+              spellcheck="false"
+            />
+            <kbd class="provider-search-key" aria-hidden="true">/</kbd>
+            <span id="providerSearchCount" class="provider-search-count" aria-live="polite"></span>
+          </div>
+          <p id="providerSearchEmpty" class="provider-search-empty" hidden>
+            No providers match. Try a shorter name, or add a custom provider.
+          </p>
+          <div id="providerGroups"></div>
+        </section>
+
+        <section id="view-plugins" class="admin-view" data-view="plugins" hidden>
+          <p id="pluginNotice" class="message-area" role="status" hidden></p>
+          <button id="retryPlugins" class="secondary-button" type="button" hidden>Try again</button>
+          <section class="panel" aria-labelledby="appsTitle">
+            <h3 id="appsTitle">Apps</h3>
+            <p class="quiet">Let Antigravity work inside programs on this computer.</p>
+            <div id="pluginApps" class="app-grid"></div>
+          </section>
+          <section id="pluginSetup" class="panel" aria-labelledby="agyTitle" hidden>
+            <h3 id="agyTitle">Plugins need one more tool</h3>
+            <p>Google's free <code>agy</code> command installs them. Run this in a terminal, then reload this page:</p>
+            <pre><code id="agyCommand"></code></pre>
+          </section>
+          <section class="panel" aria-labelledby="installedTitle">
+            <div class="panel-heading">
+              <h3 id="installedTitle">Installed</h3>
+              <button id="importClaude" class="secondary-button" type="button" hidden>Copy from Claude Code</button>
+            </div>
+            <p id="pluginInstalledEmpty" class="quiet">Nothing yet. Install an app above or a plugin below.</p>
+            <ul id="pluginInstalled" class="plugin-list"></ul>
+          </section>
+          <section id="pluginFind" class="panel" aria-labelledby="findTitle" hidden>
+            <h3 id="findTitle">Find plugins</h3>
+            <p class="quiet">From Anthropic's public list on GitHub. Google's tool converts them for Antigravity; parts made only for Claude Code may not carry over.</p>
+            <div class="provider-search" role="search">
+              <input id="pluginSearch" type="search" placeholder="Search, e.g. design, review, database" aria-label="Search plugins" spellcheck="false" />
+              <span id="pluginSearchCount" class="provider-search-count" aria-live="polite"></span>
+            </div>
+            <p id="pluginSearchMessage" class="message-area" role="status" hidden></p>
+            <ul id="pluginResults" class="plugin-list plugin-results"></ul>
+            <div class="plugin-address">
+              <label for="pluginAddress">Or install from any GitHub address</label>
+              <div>
+                <input id="pluginAddress" type="text" placeholder="https://github.com/owner/repository" spellcheck="false" />
+                <button id="addPlugin" class="secondary-button" type="button">Install</button>
+              </div>
+              <p id="pluginAddressMessage" class="message-area" role="status" hidden></p>
+            </div>
+          </section>
+          <dialog id="pluginDialog" class="integration-dialog" aria-labelledby="pluginDialogTitle" aria-describedby="pluginDialogText">
+            <div class="section-heading">
+              <h3 id="pluginDialogTitle"></h3>
+              <button id="closePluginDialog" class="ghost-button" type="button" aria-label="Close">×</button>
+            </div>
+            <p id="pluginDialogText"></p>
+            <ol id="pluginDialogSteps"></ol>
+            <p id="pluginDialogSource"></p>
+            <p id="pluginDialogMessage" class="message-area" role="status" hidden></p>
+            <div class="provider-dialog-footer">
+              <button id="cancelPluginDialog" class="secondary-button" type="button">Cancel</button>
+              <button id="confirmPluginDialog" class="primary-button" type="button">Install</button>
+            </div>
+          </dialog>
+        </section>
+
+        <section id="view-settings" class="admin-view" data-view="settings" hidden>
+          <div id="settingsSections" class="form-sections" aria-label="Server settings"></div>
+          <p class="version">Version __OD_VERSION__</p>
+        </section>
+      </div>
+    </main>
+
+    <footer class="action-bar">
+      <div class="action-meta">
+        <strong id="dirtyState">No changes</strong>
+        <span id="configPath"></span>
+      </div>
+      <div id="messageArea" class="message-area"></div>
+      <div class="action-buttons">
+        <button id="applyButton" class="primary-button" type="button" disabled>Save changes</button>
+      </div>
+    </footer>
     <dialog id="autoSetDialog" class="integration-dialog auto-set-dialog" aria-labelledby="autoSetTitle" aria-describedby="autoSetDescription">
       <div class="section-heading">
         <h3 id="autoSetTitle">Pick models for me</h3>
         <button id="closeAutoSet" class="ghost-button" type="button" aria-label="Close">×</button>
       </div>
       <p id="autoSetDescription">
-        Picks a model, effort and fallback chain for every slot from the providers you added,
+        Picks a model for every name, and the shared backups, from the providers you added,
         after sending each candidate one tiny test request. Nothing is saved until you choose Use this setup.
       </p>
       <p id="autoSetStatus" class="message-area" role="status"></p>
@@ -231,6 +321,9 @@
     <script src="/admin/assets/__OD_VERSION__/form_controls.js"></script>
     <script src="/admin/assets/__OD_VERSION__/model_combobox.js"></script>
     <script src="/admin/assets/__OD_VERSION__/api_key_editor.js"></script>
+    <script src="/admin/assets/__OD_VERSION__/lineup.js"></script>
+    <script src="/admin/assets/__OD_VERSION__/dashboard.js"></script>
+    <script src="/admin/assets/__OD_VERSION__/plugins.js"></script>
     <script src="/admin/assets/__OD_VERSION__/admin.js"></script>
   </body>
 </html>

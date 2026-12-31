@@ -70,6 +70,8 @@ ROUTING_FIELDS = (
     "model_thinking_timeout_seconds",
     "antigravity_context_window",
     "antigravity_all_models",
+    "lineup",
+    "lineup_show_served",
 )
 REASONING_FIELDS = (
     "reasoning_policy",

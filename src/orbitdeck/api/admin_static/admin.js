@@ -27,58 +27,14 @@ const state = {
 const MASKED_SECRET = "********";
 const NULL_VALUE = "__OD_NULL__";
 const VIEW_GROUPS = [
-  {
-    id: "home",
-    label: "Home",
-    summary: "Which model answers for each slot, and whether Antigravity is using them.",
-    icon: '<circle cx="12" cy="12" r="3"/><path d="M19.5 8.5A8.5 8.5 0 1 0 20.5 12"/><circle cx="18.6" cy="6.6" r="1.2"/>',
-    sections: [],
-  },
-  {
-    id: "providers",
-    label: "Providers",
-    summary: "Add a key for each service you want to use. Keys stay on this computer.",
-    icon: '<circle cx="8" cy="15" r="4"/><path d="m11 12 8-8M16 7l3 3"/>',
-    sections: [],
-  },
-  {
-    id: "model_config",
-    label: "Models",
-    summary: "Map each slot to a model and choose what takes over when it fails.",
-    icon: '<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>',
-    sections: ["models"],
-    containerId: "modelConfigSections",
-  },
-  {
-    id: "integrations",
-    label: "Antigravity",
-    summary: "Connect once. OrbitDeck then keeps the model list up to date.",
-    icon: '<path d="M10 14a4 4 0 0 0 5.7 0l3-3A4 4 0 0 0 13 5.3l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
-    sections: [],
-  },
-  {
-    id: "settings",
-    label: "Settings",
-    summary: "Server address, access token, limits and web tools.",
-    icon: '<path d="M4 6h16M4 12h16M4 18h16"/><path d="M8 4v4M16 10v4M10 16v4"/>',
-    sections: ["runtime", "web_tools"],
-    containerId: "settingsSections",
-  },
+  { id: "home", label: "Dashboard", summary: "Your free tokens this month, and which models Antigravity is using.", sections: [] },
+  { id: "lineup", label: "Lineup", summary: "Antigravity's model menu, and the real model behind each name.", sections: ["lineup"], containerId: "lineupSettings" },
+  { id: "backups", label: "Backups", summary: "What takes over when a model fails, and what reads your images.", sections: ["models"], containerId: "modelConfigSections" },
+  { id: "keys", label: "Keys", summary: "Add a key for each service you want to use. Keys stay on this computer.", sections: [] },
+  { id: "plugins", label: "Plugins", summary: "Give Antigravity new skills and connect it to your apps.", sections: [] },
+  { id: "settings", label: "Settings", summary: "Server address, access token, limits and web tools.", sections: ["runtime", "web_tools"], containerId: "settingsSections" },
 ];
-
-// Slots in the order people read them; keys are the saved setting names.
-const SLOT_ROUTES = [
-  ["Default", "MODEL", "REASONING_POLICY"],
-  ["Pro", "MODEL_OPUS", "REASONING_OPUS"],
-  ["Flash", "MODEL_SONNET", "REASONING_SONNET"],
-  ["Flash Lite", "MODEL_HAIKU", "REASONING_HAIKU"],
-  ["Architect", "MODEL_FABLE", "REASONING_FABLE"],
-  ["Planner", "MODEL_GPT_6_3_ASTRA", "REASONING_GPT_6_3_ASTRA"],
-  ["Builder", "MODEL_GPT_6_2_ASTRA", "REASONING_GPT_6_2_ASTRA"],
-  ["Coder", "MODEL_GPT_6_ASTRA", "REASONING_GPT_6_ASTRA"],
-  ["Long Context", "MODEL_GPT_6_LUNA", "REASONING_GPT_6_LUNA"],
-  ["Vision", "MODEL_VISION", "REASONING_VISION"],
-];
+const VIEWS_WITHOUT_FORM = ["home", "plugins"];
 
 function viewFromLocation() {
   return window.location.pathname.split("/")[2] || "home";
@@ -228,6 +184,7 @@ async function load({ providersOnly = false } = {}) {
   document.querySelectorAll(".model-list-editor").forEach((element) => element.modelListEditor.refreshKeyOptions());
   byId("configPath").textContent = config.paths.managed;
   renderHome();
+  if (state.activeView === "lineup") void refreshLineup();
   void refreshLocalStatus(config);
   void refreshStartup();
   void refreshConnectedAccounts();
@@ -245,8 +202,7 @@ function renderNav() {
     button.type = "button";
     button.className = `nav-link${index === 0 ? " active" : ""}`;
     button.dataset.view = view.id;
-    button.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${view.icon}</svg>`;
-    button.append(view.label);
+    button.textContent = view.label;
     if (index === 0) {
       button.setAttribute("aria-current", "page");
     }
@@ -266,7 +222,7 @@ function setActiveView(viewId, { scroll = false } = {}) {
   byId("pageSummary").textContent = activeView.summary;
   renderStartup();
   void refreshStartup();
-  document.querySelector(".action-bar").hidden = ["home", "integrations"].includes(activeView.id);
+  document.querySelector(".action-bar").hidden = VIEWS_WITHOUT_FORM.includes(activeView.id);
 
   document.querySelectorAll(".nav-link").forEach((link) => {
     const selected = link.dataset.view === activeView.id;
@@ -287,10 +243,10 @@ function setActiveView(viewId, { scroll = false } = {}) {
   if (scroll) {
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
-  if (["home", "integrations"].includes(activeView.id)) {
-    refreshAntigravity();
-  }
-  if (activeView.id === "home") void refreshFreeModels();
+  if (["home", "lineup"].includes(activeView.id)) refreshAntigravity();
+  if (activeView.id === "home") void refreshUsage();
+  if (activeView.id === "lineup") void refreshLineup();
+  if (activeView.id === "plugins") void window.OdPlugins.open();
   renderHome();
 }
 
@@ -419,14 +375,14 @@ function renderAutoSetPlan(plan) {
   container.replaceChildren();
   const rows = plan.slots.filter((slot) => slot.model);
   if (!rows.length) {
-    byId("autoSetStatus").textContent = "No usable models found. Add a key under Providers first, then try again.";
+    byId("autoSetStatus").textContent = "No usable models found. Add a key under Keys first, then try again.";
     byId("autoSetStatus").className = "message-area error";
     return false;
   }
   const table = document.createElement("table");
   table.className = "auto-set-table";
   const head = document.createElement("tr");
-  ["Slot", "Model", "Effort", "Fallbacks, in order"].forEach((text) => {
+  ["Name", "Model", "Backups, in order"].forEach((text) => {
     const cell = document.createElement("th");
     cell.textContent = text;
     head.appendChild(cell);
@@ -439,8 +395,6 @@ function renderAutoSetPlan(plan) {
     label.textContent = slot.label;
     const model = document.createElement("td");
     model.appendChild(autoSetModel(slot.model, plan.results));
-    const effort = document.createElement("td");
-    effort.textContent = slot.effort ? slot.effort[0].toUpperCase() + slot.effort.slice(1) : "From client";
     const chain = document.createElement("td");
     const list = document.createElement("ol");
     slot.fallbacks.forEach((ref) => {
@@ -448,8 +402,8 @@ function renderAutoSetPlan(plan) {
       entry.appendChild(autoSetModel(ref, plan.results));
       list.appendChild(entry);
     });
-    chain.appendChild(slot.fallbacks.length ? list : document.createTextNode("None available"));
-    row.append(label, model, effort, chain);
+    chain.appendChild(slot.fallbacks.length ? list : document.createTextNode(["Default", "Images"].includes(slot.label) ? "None available" : "Default, then its backups"));
+    row.append(label, model, chain);
     table.appendChild(row);
   }
   container.appendChild(table);
@@ -511,7 +465,7 @@ async function applyAutoSet() {
     }
     byId("autoSetDialog").close();
     await load();
-    showMessage("Saved. Every slot now has a tested model and backups.", "ok");
+    showMessage("Saved. Every name now has a tested model behind it.", "ok");
   } catch (error) {
     byId("autoSetStatus").textContent = `Could not apply: ${error.message}`;
     byId("autoSetStatus").className = "message-area error";
@@ -520,6 +474,8 @@ async function applyAutoSet() {
 }
 
 function setupAutoSet() {
+  byId("openAutoSet").addEventListener("click", openAutoSet);
+  byId("refreshModels").addEventListener("click", (event) => refreshModelOptions(event.currentTarget));
   const dialog = byId("autoSetDialog");
   if (!dialog) return;
   byId("applyAutoSet").addEventListener("click", applyAutoSet);
@@ -542,7 +498,7 @@ function setupProviderSearch() {
   document.addEventListener("keydown", (event) => {
     const target = event.target;
     const typing = target instanceof HTMLElement && (target.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName));
-    if (event.key === "/" && !typing && !event.metaKey && !event.ctrlKey && !event.altKey && !byId("view-providers").hidden && !document.querySelector("dialog[open]")) {
+    if (event.key === "/" && !typing && !event.metaKey && !event.ctrlKey && !event.altKey && !byId("view-keys").hidden && !document.querySelector("dialog[open]")) {
       event.preventDefault();
       input.focus();
     }
@@ -708,8 +664,8 @@ async function openCustomProviderDialog(providerId = null) {
     actions.appendChild(authButton("Remove provider", () => apply(providerId, "delete"), "danger-button"));
     const modelConfig = document.createElement("a");
     modelConfig.href = "/admin/model_config";
-    modelConfig.textContent = "Models";
-    modelConfig.addEventListener("click", (event) => { event.preventDefault(); byId("providerDialog").close(); navigateToView("model_config"); });
+    modelConfig.textContent = "Backups";
+    modelConfig.addEventListener("click", (event) => { event.preventDefault(); byId("providerDialog").close(); navigateToView("backups"); });
     actions.appendChild(modelConfig);
   }
   byId("saveProvider").hidden = false;
@@ -1044,29 +1000,21 @@ function renderSections(sections, fields) {
       heading.className = "section-heading";
       heading.innerHTML = `<div><h3>${section.label}</h3><p>${section.description}</p></div>`;
       if (section.id === "models") {
-        const autoSetButton = document.createElement("button");
-        autoSetButton.type = "button";
-        autoSetButton.id = "openAutoSet";
-        autoSetButton.className = "primary-button";
-        autoSetButton.textContent = "Pick models for me";
-        autoSetButton.addEventListener("click", openAutoSet);
-        heading.appendChild(autoSetButton);
-        const refreshButton = document.createElement("button");
-        refreshButton.type = "button";
-        refreshButton.className = "secondary-button";
-        refreshButton.textContent = "Refresh models";
-        refreshButton.dataset.startupCatalog = "true";
-        refreshButton.addEventListener("click", () => refreshModelOptions(refreshButton));
-        heading.appendChild(refreshButton);
+        // Default heads Antigravity's menu, so its model is chosen on the Lineup page.
+        const field = sectionFields.find((item) => item.key === "MODEL");
+        if (field) byId("lineupDefault").replaceChildren(renderField(field));
+        renderModelOptions(container, sectionFields.filter((item) => item !== field));
+        return;
       }
       sectionEl.appendChild(heading);
 
       const grid = document.createElement("div");
       grid.className = "field-grid";
-      if (section.id === "models") {
-        renderModelRoutes(grid, sectionFields);
-      } else {
-        sectionFields.forEach((field) => grid.appendChild(renderField(field)));
+      sectionFields.forEach((field) => grid.appendChild(renderField(field)));
+      if (section.id === "lineup") {
+        // The rows above edit this one saved value.
+        container.appendChild(grid);
+        return;
       }
       sectionEl.appendChild(grid);
 
@@ -1087,45 +1035,14 @@ function renderSections(sections, fields) {
   });
 }
 
-function renderModelRoutes(grid, fields) {
+function renderModelOptions(container, fields) {
   const fieldsByKey = new Map(fields.map((field) => [field.key, field]));
-  const list = document.createElement("div");
-  list.className = "route-list";
-  grid.appendChild(list);
-  for (const [name, modelKey, effortKey] of SLOT_ROUTES) {
-    if (!fieldsByKey.has(modelKey) || !fieldsByKey.has(effortKey)) continue;
-    const row = document.createElement("div");
-    row.className = "model-route-row";
-    row.setAttribute("role", "group");
-    row.setAttribute("aria-label", `${name} model and effort`);
-    row.dataset.slotRow = modelKey;
-    const model = renderField(fieldsByKey.get(modelKey));
-    const effort = renderField(fieldsByKey.get(effortKey));
-    const head = document.createElement("div");
-    head.className = "route-head";
-    const title = document.createElement("h4");
-    title.textContent = name;
-    // The slot's purpose reads as its heading's caption, not as a field hint.
-    head.append(title, ...model.querySelectorAll(":scope > .field-description"));
-    row.append(head, model, effort);
-    // Each model's own fallback chain sits right under it, not under "Show advanced".
-    // The shared chain (MODEL_FALLBACKS) stays always visible below the table.
-    const fallbackKey = modelKey.replace(/^MODEL_/, "MODEL_FALLBACKS_");
-    const fallbackField = modelKey === "MODEL" ? null : fieldsByKey.get(fallbackKey);
-    if (fallbackField) {
-      row.appendChild(renderRouteFallbacks(name, fallbackField));
-      fieldsByKey.delete(fallbackKey);
-    }
-    list.appendChild(row);
-    fieldsByKey.delete(modelKey);
-    fieldsByKey.delete(effortKey);
-  }
   const group = (heading, text, keys) => {
     const members = keys.filter((key) => fieldsByKey.has(key));
     if (!members.length) return;
     const section = document.createElement("div");
-    section.className = "option-group";
-    const title = document.createElement("h4");
+    section.className = "panel option-group";
+    const title = document.createElement("h3");
     title.textContent = heading;
     const note = document.createElement("p");
     note.textContent = text;
@@ -1136,49 +1053,21 @@ function renderModelRoutes(grid, fields) {
       fieldsByKey.delete(key);
     });
     section.append(title, note, fieldGrid);
-    grid.appendChild(section);
+    container.appendChild(section);
   };
-  group("Shared backups", "Used by the Default slot and by every slot without backups of its own.", ["MODEL_FALLBACKS"]);
+  group("Shared backups", "Tried in this order when the model you picked fails. Every name uses them.", ["MODEL_FALLBACKS"]);
+  group("Images", "Answers when your newest message has an image, whichever name you picked.", ["MODEL_VISION", "REASONING_VISION", "MODEL_FALLBACKS_VISION"]);
   group("When a model fails", "How long OrbitDeck waits before it switches, and how often it tries again.", [
     "MODEL_STALL_TIMEOUT_SECONDS", "MODEL_THINKING_TIMEOUT_SECONDS", "MODEL_FALLBACK_COOLDOWN_SECONDS", "MODEL_FALLBACK_RETRY_ROUNDS",
   ]);
-  group("What Antigravity sees", "These change Antigravity's model list, not how requests are routed.", [
-    "ANTIGRAVITY_ALL_MODELS", "ANTIGRAVITY_CONTEXT_WINDOW",
-  ]);
+  byId("lineupMenuOptions").replaceChildren(...["ANTIGRAVITY_ALL_MODELS", "LINEUP_SHOW_SERVED", "ANTIGRAVITY_CONTEXT_WINDOW"]
+    .filter((key) => fieldsByKey.has(key)).map((key) => {
+      const field = renderField(fieldsByKey.get(key));
+      fieldsByKey.delete(key);
+      return field;
+    }));
+  group("Thinking", "Applies to every name.", ["REASONING_POLICY"]);
   group("More options", "Other model settings.", [...fieldsByKey.keys()]);
-}
-
-function fallbackCount(value) {
-  try {
-    const entries = JSON.parse(value || "[]");
-    return Array.isArray(entries) ? entries.length : 0;
-  } catch {
-    return 0;
-  }
-}
-
-function renderRouteFallbacks(name, field) {
-  const details = document.createElement("details");
-  details.className = "route-fallbacks";
-  const summary = document.createElement("summary");
-  const label = document.createElement("span");
-  label.textContent = `${name} backups`;
-  const count = document.createElement("span");
-  count.className = "route-fallbacks-count";
-  summary.append(label, count);
-  const body = renderField({ ...field, advanced: false });
-  const input = body.querySelector(`#field-${field.key}`);
-  const update = () => {
-    const total = fallbackCount(input?.value);
-    count.textContent = total ? `${total} in order` : "uses the shared backups";
-  };
-  details.open = fallbackCount(field.value) > 0;
-  details.append(summary, body);
-  details.addEventListener("input", update);
-  details.addEventListener("change", update);
-  details.addEventListener("click", () => setTimeout(update));
-  update();
-  return details;
 }
 
 function renderField(field) {
@@ -1350,7 +1239,7 @@ function inputForField(field) {
     return input;
   }
 
-  if (field.type === "model_list") {
+  if (field.type === "model_list" || field.type === "lineup") {
     const input = document.createElement("input");
     input.type = "hidden";
     input.value = field.value || "";
@@ -1711,6 +1600,7 @@ function updateDirtyState() {
   byId("dirtyState").textContent =
     state.restart ? "Changes saved" : count === 0 ? "No changes" : `${count} unsaved change${count === 1 ? "" : "s"}`;
   byId("applyButton").disabled = state.applying || (!state.restart && count === 0);
+  document.querySelector(".action-bar").classList.toggle("idle", count === 0 && !state.restart && !state.applying && !byId("messageArea").textContent);
   byId("saveProvider").disabled = state.applying || !!state.restart || state.configRefreshRequired || !Object.keys(changedValues(byId("providerFields"))).length;
 }
 
@@ -1813,7 +1703,7 @@ async function reconnectAfterRestart() {
     await waitForRestart(restart, target);
     if (target.origin !== window.location.origin) {
       // Carry only the safe warning text across an address change, never edits.
-      target.hash = new URLSearchParams({ "od-applied": JSON.stringify(warnings), ...(providerId ? { "od-provider": providerId, "od-checks": JSON.stringify(checks) } : {}) }).toString();
+      target.hash = new URLSearchParams({ "od-applied": JSON.stringify(warnings), ...(providerId ? { "od-heavyvider": providerId, "od-checks": JSON.stringify(checks) } : {}) }).toString();
       window.location.replace(target.href);
       return;
     }
@@ -1837,9 +1727,9 @@ async function showRestartNotice() {
   const notice = fragment.get("od-applied");
   if (notice === null) return;
   fragment.delete("od-applied");
-  const providerId = fragment.get("od-provider");
+  const providerId = fragment.get("od-heavyvider");
   const checks = fragment.get("od-checks");
-  fragment.delete("od-provider");
+  fragment.delete("od-heavyvider");
   fragment.delete("od-checks");
   url.hash = fragment.toString();
   window.history.replaceState(window.history.state, "", url);
@@ -1946,7 +1836,7 @@ async function apply(providerId = null, customAction = null) {
   } finally {
     setApplying(false);
     if (rejectedField) {
-      if (!providerId) navigateToView("providers");
+      if (!providerId) navigateToView("keys");
       rejectedField.closest(".settings-section")?.classList.add("show-advanced");
       rejectedField.scrollIntoView({ block: "center", behavior: "instant" });
       rejectedField.focus();
@@ -2109,6 +1999,7 @@ function showMessage(message, kind = "") {
   const area = byId("messageArea");
   area.textContent = message;
   area.className = `message-area ${kind}`.trim();
+  if (state.config) updateDirtyState();
   if (byId("providerDialog").open) {
     byId("providerMessage").textContent = message;
     byId("providerMessage").className = area.className;
@@ -2181,7 +2072,7 @@ function finishIntegrationCheck(integration, request, render) {
 }
 
 function refreshIntegrationUpdates(previous, current) {
-  if (state.activeView !== "integrations") return;
+  if (!["home", "lineup"].includes(state.activeView)) return;
   for (const [id, integration, refresh, messageId, message] of [
     ["antigravity", antigravity, refreshAntigravity, "antigravityMessage", "Model list updated. Reopen Antigravity to see it."],
   ]) {
@@ -2223,7 +2114,7 @@ function renderAntigravity() {
   status.className = connected ? "status-pill ok" : "status-pill";
   byId("antigravityDescription").textContent = connected
     ? "Put Antigravity's earlier gateway and model settings back. Its built-in models return after you restart it."
-    : "While connected, Antigravity shows these models instead of its built-in ones. Your current settings are kept and come back when you disconnect.";
+    : "While connected, Antigravity shows your lineup instead of its built-in models. Your current settings are kept and come back when you disconnect.";
   const files = byId("antigravityFiles");
   files.replaceChildren();
   if (paths) {
@@ -2233,21 +2124,6 @@ function renderAntigravity() {
     item.append(code);
     files.append(item);
   }
-  byId("antigravityModelsHeading").textContent = connected
-    ? "Models in Antigravity"
-    : "Models Antigravity will show";
-  byId("antigravityModels").replaceChildren(...models.map((name) => {
-    const item = document.createElement("li");
-    const split = name.indexOf(": ");
-    if (split > 0) {
-      const slot = document.createElement("b");
-      slot.textContent = name.slice(0, split);
-      item.append(slot, name.slice(split + 2));
-    } else {
-      item.textContent = name;
-    }
-    return item;
-  }));
   renderHome();
 }
 
@@ -2326,56 +2202,33 @@ new ResizeObserver(([entry]) => {
   );
 }).observe(document.querySelector(".action-bar"), { box: "border-box" });
 
-// ---- Home ----
-
-function savedSlots() {
-  return SLOT_ROUTES.map(([name, modelKey, effortKey]) => {
-    const value = state.fields.get(modelKey)?.value || "";
-    const backups = modelKey === "MODEL" ? "MODEL_FALLBACKS" : modelKey.replace(/^MODEL_/, "MODEL_FALLBACKS_");
-    const effort = state.fields.get(effortKey);
-    const choice = effort?.options?.find((entry) => (entry.value ?? entry) === effort.value);
-    return {
-      name,
-      modelKey,
-      model: value === NULL_VALUE || value === "None" ? "" : value,
-      effort: choice?.label ?? effort?.value ?? "",
-      backups: fallbackCount(state.fields.get(backups)?.value),
-    };
-  });
-}
-
-function openSlot(modelKey) {
-  navigateToView("model_config");
-  document.querySelectorAll(".model-route-row.targeted").forEach((row) => row.classList.remove("targeted"));
-  const row = document.querySelector(`[data-slot-row="${modelKey}"]`);
-  if (!row) return;
-  row.classList.add("targeted");
-  row.scrollIntoView({ block: "center" });
-  row.querySelector("input")?.focus({ preventScroll: true });
-}
+// ---- Dashboard ----
 
 function renderHome() {
   if (!state.config) return;
-  const slots = savedSlots();
   const connected = antigravity.connected === true;
-  renderOrbit(slots.filter((slot) => !["Default", "Vision"].includes(slot.name)), connected);
-  renderFreeModels();
   renderSource();
+  // A background refresh must not close a list the person is choosing from.
+  if (!byId("lineupGroups").contains(document.activeElement)) renderLineup();
+  renderUsage();
 
   const ready = state.config.provider_status.filter((provider) => provider.kind === "connected_account"
     ? state.authStatuses.get(provider.provider_id)?.connected
     : provider.kind !== "local" && provider.status === "configured").length;
-  const mapped = slots.filter((slot) => slot.model && !["Default", "Vision"].includes(slot.name)).length;
+  const model = state.fields.get("MODEL")?.value || "";
+  const usable = state.config.provider_status.some((provider) => provider.provider_id === model.split("/")[0]
+    && (provider.kind === "custom" || provider.kind === "local" || provider.status === "configured"
+      || state.authStatuses.get(provider.provider_id)?.connected));
   const steps = [
-    ["Providers", ready > 0,
-      ready ? `${ready} ready to use.` : "Add at least one key so OrbitDeck has models to offer.",
-      ready ? "Manage keys" : "Add a key", "providers"],
-    ["Models", mapped > 0,
-      mapped === 8 ? "All 8 slots are mapped." : mapped ? `${mapped} of 8 slots mapped. The others stay out of Antigravity's list.` : "Only the Default model is set. Map a few slots to get a choice in Antigravity.",
-      "Choose models", "model_config"],
+    ["Keys", ready > 0,
+      ready ? `${ready} ready to use.` : "Add at least one, so OrbitDeck has models to offer.",
+      ready ? "Manage keys" : "Add a key", "keys"],
+    ["Models", usable,
+      usable ? `Default runs on ${state.modelLabels.get(model) || model}.` : "The Default model has no key yet. Pick a model you can use.",
+      "Choose models", "lineup"],
     ["Antigravity", connected,
-      connected ? "Connected. Keep OrbitDeck running while you work." : antigravity.connected === null ? "Checking the connection." : "Not connected yet, so Antigravity still uses its own models.",
-      connected ? "View connection" : "Connect", "integrations"],
+      connected ? "Connected. Keep OrbitDeck running while you work." : antigravity.connected === null ? "Checking the connection." : "Still using its own models.",
+      connected ? "View lineup" : "Connect", "lineup"],
   ];
   byId("homeSteps").replaceChildren(...steps.map(([title, done, text, action, view]) => {
     const item = document.createElement("li");
@@ -2397,29 +2250,6 @@ function renderHome() {
     item.append(mark, heading, note, button);
     return item;
   }));
-
-  byId("homeRoutes").replaceChildren(...slots.map((slot) => {
-    const row = document.createElement("tr");
-    const name = document.createElement("th");
-    name.scope = "row";
-    name.textContent = slot.name;
-    const model = document.createElement("td");
-    if (slot.model) {
-      const [provider, ...rest] = slot.model.split("/");
-      const source = document.createElement("small");
-      source.textContent = providerDisplayName(provider);
-      model.append(rest.join("/").replace(/^models\//, ""), source);
-    } else {
-      model.className = "unset";
-      model.textContent = slot.name === "Vision" ? "Images go to the model you picked" : "Not mapped";
-    }
-    const effort = document.createElement("td");
-    effort.textContent = slot.model ? slot.effort : "";
-    const backups = document.createElement("td");
-    backups.textContent = !slot.model ? "" : slot.backups ? String(slot.backups) : slot.name === "Default" ? "None" : "Shared";
-    row.append(name, model, effort, backups);
-    return row;
-  }));
 }
 
 // ---- Which models Antigravity uses ----
@@ -2434,7 +2264,7 @@ function renderSource() {
     byId(id).disabled = unknown || source.busy;
   }
   byId("sourceNote").textContent = unknown ? "Checking the connection."
-    : connected ? "Your slots answer. Google's own models are hidden until you switch back."
+    : connected ? "Your lineup answers. Google's own models are hidden until you switch back."
     : "Google's models and your Antigravity plan are in use. OrbitDeck is standing by.";
 }
 
@@ -2446,8 +2276,8 @@ function askSource(target) {
   const offer = !!antigravity.app?.can_restart && running.length > 0;
   byId("sourceDialogTitle").textContent = own ? "Use Antigravity's own models?" : "Use OrbitDeck's models?";
   byId("sourceDialogText").textContent = (own
-    ? "OrbitDeck disconnects and Antigravity's earlier settings come back. Your keys and slots stay saved here."
-    : "Antigravity shows your slots instead of Google's own models.")
+    ? "OrbitDeck disconnects and Antigravity's earlier settings come back. Your keys and lineup stay saved here."
+    : "Antigravity shows your lineup instead of Google's own models.")
     + (offer || !running.length && antigravity.app?.can_restart ? "" : " Quit and reopen Antigravity afterwards.");
   byId("sourceRestartRow").hidden = !offer;
   byId("sourceRestart").checked = offer;
@@ -2502,150 +2332,6 @@ function setupSource() {
 
 // ---- Free Gemini models ----
 
-const freeModels = { data: null, request: 0 };
-
-async function refreshFreeModels() {
-  const request = ++freeModels.request;
-  try {
-    const data = await api("/admin/api/free-models");
-    if (request !== freeModels.request) return;
-    freeModels.data = data;
-    renderFreeModels();
-  } catch {
-    // Home stays useful without this list; the next visit tries again.
-  }
-}
-
-const QUICK_FREE_BACKUP = "gemini/models/gemini-3.5-flash-lite";
-
-// Free models are often busy, so what the slot used before stays right behind.
-function draftBackups(modelKey, previous, next) {
-  const list = byId(`field-${modelKey.replace(/^MODEL_/, "MODEL_FALLBACKS_")}`);
-  const editor = list?.closest(".model-list-editor")?.modelListEditor;
-  if (!editor || list.disabled) return;
-  const before = previous && previous !== "None" ? previous : state.fields.get("MODEL")?.value;
-  const kept = editor.values.filter((entry) => ![before, QUICK_FREE_BACKUP].includes(entry.model));
-  const first = [before, QUICK_FREE_BACKUP].filter((ref, index, all) => ref && all.indexOf(ref) === index)
-    .map((model) => ({ model, reasoning: "inherit", api_key_number: 1 }));
-  editor.values = [...first, ...kept].filter((entry) => entry.model !== next);
-  editor.sync();
-  editor.renderRows();
-  const section = editor.element.closest("details");
-  if (section) section.open = true;
-}
-
-// Fill the Models form without saving, so the person reviews it first.
-function draftModels(values, { withBackups = false } = {}) {
-  navigateToView("model_config");
-  for (const [key, ref] of Object.entries(values)) {
-    const input = byId(`field-${key}`);
-    if (!input || input.disabled) continue;
-    if (withBackups) draftBackups(key, input.value, ref);
-    input.value = ref;
-    input.dispatchEvent(new Event("input", { bubbles: true }));
-  }
-  document.dispatchEvent(new PointerEvent("pointerdown"));
-  updateDirtyState();
-  const count = Object.keys(changedValues()).length;
-  showMessage(count ? "Check the slots, then choose Save changes." : "These slots already use these models.");
-}
-
-function renderFreeModels() {
-  const { data } = freeModels;
-  if (!data || !state.config) return;
-  const hasKey = state.config.provider_status.some((provider) => provider.provider_id === "gemini" && provider.status === "configured");
-  byId("freeModelsNote").textContent = hasKey
-    ? "Your Gemini key is saved. Put any of these in a slot; when a free limit runs out, that slot's backups take over."
-    : "One free key from Google AI Studio unlocks all of these. No payment card needed.";
-  const actions = [];
-  if (hasKey) {
-    actions.push(authButton("Fill my slots", () => draftModels(Object.fromEntries(
-      data.models.filter((model) => model.available !== false).flatMap((model) => model.slots.map((slot) => [slot, model.ref])),
-    ), { withBackups: true })));
-  } else {
-    const link = document.createElement("a");
-    link.className = "secondary-button";
-    link.href = "https://aistudio.google.com/apikey";
-    link.target = "_blank";
-    link.rel = "noopener noreferrer";
-    link.textContent = "Get a free key";
-    actions.push(link, authButton("Add Gemini key", () => {
-      navigateToView("providers");
-      void openProviderDialog("gemini");
-    }));
-  }
-  byId("freeModelsActions").replaceChildren(...actions);
-  const slots = SLOT_ROUTES.filter(([name]) => name !== "Vision");
-  byId("freeModels").replaceChildren(...data.models.map((model) => {
-    const item = document.createElement("li");
-    item.className = "free-model";
-    const name = document.createElement("strong");
-    name.textContent = model.name;
-    const id = document.createElement("code");
-    id.textContent = model.ref.split("/").pop();
-    const purpose = document.createElement("span");
-    purpose.textContent = model.good_for;
-    item.append(name, id, purpose);
-    const used = SLOT_ROUTES.filter(([, key]) => state.fields.get(key)?.value === model.ref).map(([slot]) => slot);
-    if (used.length) {
-      const status = document.createElement("span");
-      status.className = "free-model-used";
-      status.textContent = `Used by ${used.join(", ")}`;
-      item.append(status);
-    }
-    const pick = document.createElement("select");
-    pick.setAttribute("aria-label", `Use ${model.name} in a slot`);
-    const blocked = !hasKey ? "Needs a key" : model.available === false ? "Not on your key" : "";
-    pick.disabled = !!blocked;
-    pick.append(option("", blocked || "Use in slot"), ...slots.map(([slot, key]) => option(key, slot)));
-    pick.addEventListener("change", () => {
-      const key = pick.value;
-      if (!key) return;
-      pick.value = "";
-      draftModels({ [key]: model.ref }, { withBackups: key !== "MODEL" });
-      document.querySelector(`[data-slot-row="${key}"]`)?.scrollIntoView({ block: "center" });
-    });
-    item.append(pick);
-    return item;
-  }));
-  const source = byId("freeModelsSource");
-  const link = document.createElement("a");
-  link.href = data.pricing_url;
-  link.target = "_blank";
-  link.rel = "noopener noreferrer";
-  link.textContent = "Google's pricing page";
-  source.replaceChildren(`Checked ${data.checked_on} on `, link, ". Limits are per Google project, and Google may use free prompts to improve its products, so avoid private code.");
-}
-
-function renderOrbit(slots, connected) {
-  const orbit = byId("homeOrbit");
-  const focused = document.activeElement?.dataset?.orbitSlot;
-  const core = document.createElement("div");
-  core.className = `orbit-core${connected ? " linked" : ""}`;
-  const label = document.createElement("strong");
-  label.textContent = "Antigravity";
-  const status = document.createElement("span");
-  status.textContent = connected ? "Connected" : antigravity.connected === null ? "Checking" : "Not connected";
-  core.append(label, status);
-  const nodes = slots.map((slot, index) => {
-    const angle = ((index + 0.5) / slots.length) * 2 * Math.PI - Math.PI / 2;
-    const node = document.createElement("button");
-    node.type = "button";
-    node.className = `orbit-slot${slot.model ? " mapped" : ""}`;
-    node.dataset.orbitSlot = slot.modelKey;
-    node.style.left = `${50 + 37 * Math.cos(angle)}%`;
-    node.style.top = `${48 + 36 * Math.sin(angle)}%`;
-    node.textContent = slot.name;
-    node.title = slot.model || "Not mapped";
-    node.setAttribute("aria-label", `Edit ${slot.name}: ${slot.model || "not mapped"}`);
-    node.addEventListener("click", () => openSlot(slot.modelKey));
-    return node;
-  });
-  orbit.innerHTML = '<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><ellipse cx="50" cy="48" rx="37" ry="36"/><ellipse cx="50" cy="48" rx="24" ry="25"/></svg>';
-  orbit.append(core, ...nodes);
-  if (focused) nodes.find((node) => node.dataset.orbitSlot === focused)?.focus({ preventScroll: true });
-}
-
 // ---- Appearance ----
 
 function setupTheme() {
@@ -2672,6 +2358,7 @@ setupProviderSearch();
 setupAutoSet();
 setupTheme();
 setupSource();
+setupLineup();
 
 load().then(showRestartNotice).catch((error) => {
   showMessage(error.message, "error");
