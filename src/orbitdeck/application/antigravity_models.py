@@ -21,7 +21,7 @@ from .model_catalog import (
     context_window_for_client,
     read_model_catalog,
 )
-from .model_recommendation import OfferedModel, Role, is_chat_model, ranked_for
+from .model_recommendation import OfferedModel, best_by_provider, is_chat_model
 from .slot_identity import model_name, provider_name
 
 if TYPE_CHECKING:
@@ -132,28 +132,19 @@ def antigravity_models(
 def fair_turns(models: Sequence[CatalogModel]) -> dict[str, int]:
     """Number the models so every provider gets a place before any gets two.
 
-    Each provider puts its strongest free models forward first. Another variant
-    of a model it already listed, such as ``:auto``, waits until the end.
+    Each provider puts its strongest free models forward first.
     """
-    by_provider: dict[str, list[OfferedModel]] = {}
-    for model in models:
-        offered = OfferedModel(
+    by_provider = best_by_provider(
+        OfferedModel(
             model.provider_model_ref, model.context_window_tokens, free=model.free
         )
-        by_provider.setdefault(offered.provider, []).append(offered)
-    queue: list[tuple[int, int, str]] = []
-    for position, offers in enumerate(by_provider.values()):
-        ranked = ranked_for(Role.CODER, offers, {})
-        ranked += [model for model in offers if model not in ranked]
-        seen: set[str] = set()
-        variants: set[str] = set()
-        for model in ranked:
-            base = model.name.partition(":")[0]
-            if base in seen:
-                variants.add(model.ref)
-            seen.add(base)
-        ranked.sort(key=lambda model: (model.free is False, model.ref in variants))
-        queue += [(turn, position, model.ref) for turn, model in enumerate(ranked)]
+        for model in models
+    )
+    queue = [
+        (turn, position, model.ref)
+        for position, offers in enumerate(by_provider.values())
+        for turn, model in enumerate(offers)
+    ]
     return {ref: index for index, (_, _, ref) in enumerate(sorted(queue))}
 
 

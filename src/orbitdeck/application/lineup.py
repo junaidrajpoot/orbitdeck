@@ -1,6 +1,7 @@
 """What each picker name does under the current settings."""
 
 import json
+from collections import Counter
 from dataclasses import dataclass
 
 from orbitdeck.config.lineup import (
@@ -67,6 +68,29 @@ _SHARED_SETTINGS = (
 )
 
 
+def _share_names(
+    choices: list[LineupChoice], leads: dict[str, tuple[str, ...]]
+) -> dict[str, str]:
+    """Give each name a model so that the names use the providers evenly.
+
+    The newest name of each company picks first, Claude before the others.
+    """
+    position: Counter[str] = Counter()
+    queue: list[tuple[int, bool, int, LineupChoice]] = []
+    for index, choice in enumerate(choices):
+        maker = choice.name.maker
+        queue.append((position[maker], maker != "anthropic", index, choice))
+        position[maker] += 1
+    used: Counter[str] = Counter()
+    targets: dict[str, str] = {}
+    for *_, choice in sorted(queue, key=lambda item: item[:3]):
+        options = leads[choice.name.name_id]
+        ref = min(options, key=lambda option: used[option.partition("/")[0]])
+        used[ref.partition("/")[0]] += 1
+        targets[choice.name.name_id] = ref
+    return targets
+
+
 def recommended_lineup(
     settings: Settings, plan: Recommendation
 ) -> tuple[JsonObject, list[JsonObject]]:
@@ -84,6 +108,7 @@ def recommended_lineup(
         }
     ]
     targets: dict[str, str] = {}
+    shared: list[LineupChoice] = []
     for choice in lineup_choices(settings):
         if not choice.visible:
             targets[choice.name.name_id] = OFF
@@ -91,11 +116,21 @@ def recommended_lineup(
         current = chosen_targets(settings.lineup).get(choice.name.name_id)
         if current is None and choice.model_ref is not None:
             continue
-        model = by_env[choice.engine.model_env].model
-        if model is None:
-            continue
-        targets[choice.name.name_id] = model
-        rows.append({"label": choice.name.label, "model": model, "fallbacks": []})
+        if by_env[choice.engine.model_env].leads:
+            shared.append(choice)
+    leads = {
+        choice.name.name_id: by_env[choice.engine.model_env].leads for choice in shared
+    }
+    models = _share_names(shared, leads)
+    targets |= models
+    rows.extend(
+        {
+            "label": choice.name.label,
+            "model": models[choice.name.name_id],
+            "fallbacks": [],
+        }
+        for choice in shared
+    )
     vision = by_env["MODEL_VISION"]
     if vision.model is not None:
         rows.append(

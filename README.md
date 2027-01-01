@@ -163,9 +163,11 @@ back. On Windows and Linux, reopen Antigravity yourself.
 
 Add your provider keys, open **Lineup** and click **Pick models for me**.
 OrbitDeck looks only at the providers you added and the models they offer you,
-sends every candidate one tiny test request, and proposes a model for Default and
-for every visible name, plus shared backups and an image model. Backups alternate
-between providers, so one outage cannot stop a job. Models that fail the test are
+sends the best ones of each provider one tiny test request, and proposes a model for
+Default and for every visible name, plus shared backups and an image model. Names are
+shared out over the providers that answer quickly. Every backup comes from another
+provider until all are used, so one outage or used-up limit cannot stop a job. Models
+known to cost money are left out when the provider has others. Models that fail the test are
 skipped and listed. You see the full plan before anything is saved, and **Use this
 setup** saves it in one click. Run it again whenever free tiers change.
 

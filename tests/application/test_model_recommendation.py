@@ -1,13 +1,17 @@
 """One-click setup picks working models from whichever providers are set up."""
 
 import json
+from collections import Counter
 
+from orbitdeck.application.lineup import recommended_lineup
 from orbitdeck.application.model_recommendation import (
     Health,
     OfferedModel,
     recommend,
+    without_paid_extras,
 )
 from orbitdeck.config.loader import settings_from_env
+from tests.wire_payload import decode_object
 
 NIM = [
     OfferedModel("nvidia_nim/nvidia/nemotron-3-ultra-550b-a55b"),
@@ -221,3 +225,85 @@ def test_model_that_rejects_claude_code_sized_prompts_is_never_suggested() -> No
     models = [*GEMINI, OfferedModel("clod/clod/qwen3p5-9b", 262_144, True, True)]
     rec, _plans = _plan(models)
     assert "clod/clod/qwen3p5-9b" not in rec.refs()
+
+
+# One provider with many strong families, and several with one or two each.
+MANY = [
+    OfferedModel(f"xkiro/{name}", 1_000_000)
+    for name in (
+        "z-ai/glm-5.3",
+        "qwen/qwen3-coder-plus:free",
+        "qwen/qwen4-max",
+        "qwen/qwen3-vl-plus:free",
+        "moonshotai/kimi-k3",
+        "deepseek/deepseek-v4-pro",
+        "minimax/minimax-m3",
+        "openai/gpt-oss-120b",
+        "sensenova/sensenova-6.8-flash-lite",
+    )
+]
+OTHERS = [
+    OfferedModel("opencode_zen/glm-5.3-free", free=True),
+    OfferedModel("orcarouter/z-ai/glm-5.3"),
+    OfferedModel("sealion/z-ai/glm-5.3"),
+    OfferedModel("modelscope/deepseek-ai/deepseek-v4-pro"),
+    OfferedModel("agnes/agnes-3.0-pro"),
+]
+
+
+def test_a_provider_with_many_models_does_not_crowd_out_the_others() -> None:
+    _rec, plans = _plan(MANY + OTHERS)
+    for label in ("Default", "Opus", "Sonnet"):
+        chain = [plans[label].model or "", *plans[label].fallbacks]
+        assert len({_provider(ref) for ref in chain}) == len(chain) == 6, chain
+
+
+def test_a_slow_provider_comes_before_a_second_model_of_the_same_one() -> None:
+    slow = {"sealion/z-ai/glm-5.3": Health.BUSY}
+    _rec, plans = _plan([*MANY, OTHERS[2]], slow)
+    assert _provider(plans["Default"].model or "") == "xkiro"
+    assert plans["Default"].fallbacks[0] == "sealion/z-ai/glm-5.3"
+    assert len(plans["Default"].fallbacks) == 4
+
+
+def test_providers_with_few_requests_are_backups_only() -> None:
+    _rec, plans = _plan(MANY + OTHERS)
+    leads = {_provider(ref) for ref in plans["Sonnet"].leads}
+    assert leads == {"xkiro", "opencode_zen", "orcarouter", "sealion", "agnes"}
+    _rec, plans = _plan([OTHERS[3]])
+    assert plans["Sonnet"].leads == (OTHERS[3].ref,)
+
+
+def test_paid_models_are_left_out_where_a_provider_has_others() -> None:
+    paid = OfferedModel("xkiro/anthropic/big", free=False)
+    only_paid = OfferedModel("deepseek/deepseek-v4-pro", free=False)
+    kept = without_paid_extras([*MANY, paid, only_paid])
+    assert paid not in kept
+    assert only_paid in kept
+    assert len(kept) == len(MANY) + 1
+
+
+def test_names_are_shared_out_over_the_providers() -> None:
+    settings = settings_from_env({"MODEL": "xkiro/z-ai/glm-5.3"})
+    plan = recommend(MANY + OTHERS)
+    values, rows = recommended_lineup(settings, plan)
+    targets = decode_object(str(values["LINEUP"]))
+    uses = Counter(_provider(str(ref)) for ref in targets.values())
+    assert set(uses) == {"xkiro", "opencode_zen", "orcarouter", "sealion", "agnes"}
+    newest = ("claude-opus-5-6", "claude-opus-5-5", "claude-sonnet-5-6")
+    assert len({_provider(str(targets[name])) for name in newest}) == 3
+    assert [row["label"] for row in rows][:2] == ["Default", "Gemini Hydrogen"]
+
+
+def test_models_marked_free_lead_over_unmarked_ones_of_that_provider() -> None:
+    models = [
+        OfferedModel("opencode_zen/glm-5.3", 1_000_000),
+        OfferedModel("opencode_zen/qwen3-coder-free", 1_000_000, free=True),
+        OTHERS[2],
+    ]
+    _rec, plans = _plan(models)
+    chain = [plans["Sonnet"].model, *plans["Sonnet"].fallbacks]
+    assert chain.index("opencode_zen/qwen3-coder-free") < chain.index(
+        "opencode_zen/glm-5.3"
+    )
+    assert "opencode_zen/glm-5.3" not in plans["Sonnet"].leads

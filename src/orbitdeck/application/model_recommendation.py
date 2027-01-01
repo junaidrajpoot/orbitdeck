@@ -2,9 +2,9 @@
 
 Works from whatever providers the user configured: each slot has a role
 (planning, coding, quick tasks, huge context, images); each role ranks model
-families by how well they suit it. Chains alternate providers so one outage or
-rate limit cannot stop a job, keep big-context models before small ones, and
-end with last-resort providers. Pure: callers supply the models and, if they
+families by how well they suit it. Chains use every provider once before any
+twice, so one outage or used-up limit cannot stop a job, keep big-context models
+before small ones, and end with last-resort providers. Pure: callers supply the models and, if they
 probed them, which ones failed.
 """
 
@@ -13,6 +13,7 @@ from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass, field
 from enum import StrEnum
 
+from orbitdeck.config.free_quotas import FREE_QUOTAS
 from orbitdeck.core.json_types import JsonObject
 from orbitdeck.core.model_capabilities import ModelInputModality
 
@@ -158,7 +159,9 @@ _ROLE_FAMILIES: Mapping[Role, tuple[str, ...]] = {
         r"gemini-(flash|pro)-latest|gemini-helium|gemini-3\.\d-flash(?!-lite)",
         r"step-5",
         r"gpt-oss-120b",
+        r"agnes-\d(?!.*(flash|sys))",
         r"glm-5.*flash|deepseek-v4.*flash",
+        r"agnes-\d",
         r"qwen4",
         r"llama-3\.3-70b|llama-4",
     ),
@@ -175,7 +178,9 @@ _ROLE_FAMILIES: Mapping[Role, tuple[str, ...]] = {
         r"gemini-(flash)-latest|gemini-3\.\d-flash(?!-lite)",
         r"minimax-m3",
         r"gpt-oss-120b",
+        r"agnes-\d(?!.*(flash|sys))",
         r"glm-4\.\d",
+        r"agnes-\d",
         r"nemotron-3\.5-lightning",
         r"llama-3\.3-70b|llama-4",
     ),
@@ -227,11 +232,18 @@ _TOO_SMALL_FOR_CLAUDE_CODE = frozenset({"clod/clod/qwen3p5-9b"})
 
 # Rarely all down together with the others, and small context: always last.
 _LAST_RESORT_PROVIDERS = frozenset({"cloudflare"})
+# Free tiers that count requests run out within a day's coding: good backups, but
+# they lead a name only when no other provider can.
+_FEW_REQUESTS = frozenset(
+    quota.provider_id for quota in FREE_QUOTAS if quota.requests is not None
+)
 # Generous free tiers first when families rank the same.
 _PROVIDER_ORDER = {"nvidia_nim": 0, "open_router": 1, "gemini": 2}
 _BIG_CONTEXT = 256_000
 _LONG_CONTEXT = 900_000
 _CHAIN_LENGTH = 4
+# With more providers, each may add a backup of its own up to this many.
+_LONGEST_CHAIN = 6
 
 
 @dataclass(frozen=True, slots=True)
@@ -239,6 +251,8 @@ class SlotPlan:
     slot: SlotSpec
     model: str | None
     fallbacks: tuple[str, ...] = ()
+    # The best model of each provider fit to lead this slot, for sharing names out.
+    leads: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True, slots=True)
@@ -289,6 +303,9 @@ def ranked_for(
     role: Role, models: Iterable[OfferedModel], health: Mapping[str, Health]
 ) -> list[OfferedModel]:
     """Usable models for a role, best first; unknown families after known ones."""
+    models = list(models)
+    # Where a provider marks its free models, the unmarked ones may cost money.
+    marks_free = {model.provider for model in models if model.free}
     scored: list[tuple[tuple[object, ...], OfferedModel]] = []
     for model in models:
         state = health.get(model.ref, Health.OK)
@@ -308,6 +325,7 @@ def ranked_for(
                     # quickly; both can still be fallbacks.
                     state is Health.REFUSED,
                     state is Health.BUSY,
+                    not model.free and model.provider in marks_free,
                     family is None,
                     family if family is not None else 0,
                     model.free is False,
@@ -322,24 +340,73 @@ def ranked_for(
     return [model for _key, model in sorted(scored, key=lambda item: item[0])]
 
 
+def best_by_provider(models: Iterable[OfferedModel]) -> dict[str, list[OfferedModel]]:
+    """Each provider's models, strongest free ones first.
+
+    Another variant of a model already listed, such as ``:auto``, comes late, and
+    models known to cost money come last.
+    """
+    offers: dict[str, list[OfferedModel]] = {}
+    for model in models:
+        offers.setdefault(model.provider, []).append(model)
+    for provider, listed in offers.items():
+        ranked = ranked_for(Role.CODER, listed, {})
+        ranked += [model for model in listed if model not in ranked]
+        marks_free = any(model.free for model in listed)
+        seen: set[str] = set()
+        variants: set[str] = set()
+        for model in ranked:
+            base = model.name.partition(":")[0]
+            if base in seen:
+                variants.add(model.ref)
+            seen.add(base)
+        offers[provider] = sorted(
+            ranked,
+            key=lambda model, marks_free=marks_free, variants=variants: (
+                model.free is False,
+                marks_free and not model.free,
+                model.ref in variants,
+            ),
+        )
+    return offers
+
+
+def without_paid_extras(models: Iterable[OfferedModel]) -> list[OfferedModel]:
+    """Drop models known to cost money wherever a provider offers others."""
+    return [
+        model
+        for listed in best_by_provider(models).values()
+        for model in listed
+        if model.free is not False or all(other.free is False for other in listed)
+    ]
+
+
 def _known_anywhere(model: OfferedModel) -> bool:
     return any(_family_rank(model, role) is not None for role in Role)
 
 
-def _pick_varied(
-    candidates: list[OfferedModel], chosen: list[OfferedModel], limit: int
+def _pick_new_providers(
+    candidates: Iterable[OfferedModel], chosen: list[OfferedModel], limit: int
 ) -> None:
-    """Append from candidates, preferring providers the chain has not used."""
-    window = _CHAIN_LENGTH * 2  # Do not reach far down the ranking for variety.
-    while candidates and len(chosen) < limit:
-        used = {m.provider for m in chosen}
-        top = candidates[:window]
-        pick = next(
-            (m for m in top if m.provider not in used),
-            next((m for m in top if m.provider != chosen[-1].provider), candidates[0]),
-        )
+    """Append the best candidate of every provider the chain has not used."""
+    used = {model.provider for model in chosen}
+    for model in candidates:
+        if len(chosen) >= limit:
+            return
+        if model.provider not in used:
+            used.add(model.provider)
+            chosen.append(model)
+
+
+def _pick_repeats(
+    candidates: Iterable[OfferedModel], chosen: list[OfferedModel], limit: int
+) -> None:
+    """Fill up from used providers, never the same one twice in a row if avoidable."""
+    left = [model for model in candidates if model not in chosen]
+    while left and len(chosen) < limit:
+        pick = next((m for m in left if m.provider != chosen[-1].provider), left[0])
         chosen.append(pick)
-        candidates.remove(pick)
+        left.remove(pick)
 
 
 # Small models answer a quick test fast but can reason for minutes on real
@@ -380,15 +447,27 @@ def _fits_role(model: OfferedModel, role: Role) -> bool:
     return _family_rank(model, role) is not None and not _SMALL.search(model.name)
 
 
+def _leads(
+    role: Role, primary: OfferedModel, quick: Sequence[OfferedModel]
+) -> tuple[str, ...]:
+    """One quick, capable model per provider, those made for the role first."""
+    able = [m for m in quick if role not in _CAPABLE_ROLES or not _SMALL.search(m.name)]
+    able.sort(key=lambda m: _family_rank(m, role) is None)
+    leads: list[OfferedModel] = []
+    _pick_new_providers(able, leads, len(able))
+    lasting = [m for m in leads if m.provider not in _FEW_REQUESTS]
+    return tuple(m.ref for m in lasting or leads or [primary])
+
+
 def _chain(
     ranked: Sequence[OfferedModel],
     spread: int,
     last_resorts: Sequence[OfferedModel],
     role: Role,
     health: Mapping[str, Health],
-) -> tuple[str | None, tuple[str, ...]]:
+) -> tuple[str | None, tuple[str, ...], tuple[str, ...]]:
     if not ranked:
-        return None, ()
+        return None, (), ()
     known = [m for m in ranked if m.provider not in _LAST_RESORT_PROVIDERS]
     pool = known or list(ranked)
     # One model per family per provider: two Gemini Flash versions in a row
@@ -404,21 +483,31 @@ def _chain(
     # Models no role knows only fill in when known ones run out.
     recognised = [m for m in distinct if _known_anywhere(m)]
     pool = recognised if len(recognised) > _CHAIN_LENGTH else distinct
+    if role in _CAPABLE_ROLES:
+        pool.sort(key=lambda m: _SMALL.search(m.name) is not None)
     quick = [m for m in pool if health.get(m.ref, Health.OK) is Health.OK]
     refused = [m for m in pool if health.get(m.ref) is Health.REFUSED]
     slow = [m for m in pool if m not in quick and m not in refused]
+    unknown = [
+        m
+        for m in distinct
+        if m not in pool and health.get(m.ref, Health.OK) is Health.OK
+    ]
     primary = _lead(role, quick, slow, refused, spread)
     chosen = [primary]
-    # Quick, working models first (from any role), slow ones after them.
-    _pick_varied([m for m in quick if m is not primary], chosen, _CHAIN_LENGTH + 1)
-    _pick_varied([m for m in slow if m is not primary], chosen, _CHAIN_LENGTH + 1)
-    _pick_varied([m for m in refused if m is not primary], chosen, _CHAIN_LENGTH + 1)
+    limit = _CHAIN_LENGTH + 1
+    # A provider's limit counts for all its models, so every other provider that
+    # answers comes before a second model of the same one.
+    for group in (quick, slow, unknown):
+        _pick_new_providers(group, chosen, _LONGEST_CHAIN + 1)
+    for group in (quick, slow, refused):
+        _pick_repeats(group, chosen, limit)
     fallbacks = [m.ref for m in chosen[1:]]
     for model in last_resorts:
         if model.ref not in fallbacks and model.ref != primary.ref:
             fallbacks.append(model.ref)
             break
-    return primary.ref, tuple(fallbacks)
+    return primary.ref, tuple(fallbacks), _leads(role, primary, quick)
 
 
 def recommend(
@@ -435,8 +524,8 @@ def recommend(
             if slot.role in {Role.LONG, Role.VISION}
             else [m for m in ranked if m.provider in _LAST_RESORT_PROVIDERS]
         )
-        model, fallbacks = _chain(ranked, slot.spread, last, slot.role, health)
-        plans.append(SlotPlan(slot, model, fallbacks))
+        model, fallbacks, leads = _chain(ranked, slot.spread, last, slot.role, health)
+        plans.append(SlotPlan(slot, model, fallbacks, leads))
         if model is None:
             continue
         values[slot.model_env] = model

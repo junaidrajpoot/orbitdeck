@@ -28,8 +28,11 @@ from orbitdeck.application.model_catalog import read_model_catalog, shown_by_fil
 from orbitdeck.application.model_metadata import ProviderModelRefreshResult
 from orbitdeck.application.model_recommendation import (
     Health,
+    best_by_provider,
+    is_chat_model,
     offered_from_infos,
     recommend,
+    without_paid_extras,
 )
 from orbitdeck.config.admin.custom_providers import CustomProviderMutation
 from orbitdeck.config.admin.manifest import FIELD_BY_KEY
@@ -411,6 +414,10 @@ async def _integration_response(
         )
 
 
+# Enough to tell a broken provider from one broken model, and still quick.
+_TESTS_PER_PROVIDER = 3
+
+
 class RecommendPayload(BaseModel):
     """Whether to test each candidate with a tiny request first."""
 
@@ -430,10 +437,12 @@ async def recommend_models(
     # connected, after each provider's "Models to show" choice; configured
     # names alone (such as the default MODEL) do not count.
     settings = services.requests.current_settings()
-    offered = offered_from_infos(
-        info
-        for info in services.requests.cached_prefixed_model_infos()
-        if shown_by_filter(settings, info)
+    offered = without_paid_extras(
+        offered_from_infos(
+            info
+            for info in services.requests.cached_prefixed_model_infos()
+            if shown_by_filter(settings, info)
+        )
     )
     health: dict[str, Health] = {}
     reasons: dict[str, str] = {}
@@ -442,10 +451,19 @@ async def recommend_models(
         lease = await services.requests.acquire()
         try:
             tested: set[str] = set()
-            # Test what the plan uses; later passes test the replacements for
-            # models that failed.
+            # Test what the plan uses and some models of every provider, so each
+            # one gets its chance; later passes test the replacements for models
+            # that failed.
+            samples = [
+                model.ref
+                for models in best_by_provider(
+                    model for model in offered if is_chat_model(model.ref)
+                ).values()
+                for model in models[:_TESTS_PER_PROVIDER]
+            ]
             for _attempt in range(3):
-                pending = [ref for ref in plan.refs() if ref not in tested][:30]
+                wanted = dict.fromkeys((*plan.refs(), *samples))
+                pending = [ref for ref in wanted if ref not in tested][:60]
                 if not pending:
                     break
                 results = await probe_models(pending, lease)
@@ -472,10 +490,6 @@ async def recommend_models(
             },
         }
     )
-
-
-# Enough to tell a broken provider from one broken model, and still quick.
-_TESTS_PER_PROVIDER = 3
 
 
 @router.post("/admin/api/providers/probe")
