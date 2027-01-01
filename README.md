@@ -1,10 +1,12 @@
 <div align="center">
 
 <h1>
+  <a href="https://www.youtube.com/@aifieldwork?sub_confirmation=1" title="Subscribe to AI Fieldwork on YouTube">
   <picture>
     <source media="(prefers-color-scheme: light)" srcset="assets/orbitdeck-wordmark-light.svg">
     <img src="assets/orbitdeck-wordmark-dark.svg" alt="OrbitDeck" width="610">
   </picture>
+  </a>
 </h1>
 
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL_v3-2e7d32.svg?style=for-the-badge)](https://github.com/junaidrajpoot/orbitdeck/blob/main/LICENSE)
@@ -56,8 +58,9 @@ once, and the menu appears in Antigravity.
 The limits that providers publish add up to about **289 million tokens a month**
 if you add a key for each of them (checked 2026-12-31; request limits are counted
 as 4,000 tokens each). Some services state only a speed, such as NVIDIA's 40
-requests a minute. Sending requests at full speed all month would reach billions
-of tokens, which normal work never does, so the meter leaves that out of the total.
+requests a minute. Sending requests at full speed all month would reach about
+**15 billion** tokens. Normal work uses far less, so the Dashboard shows that figure
+on its own line and leaves it out of the total.
 
 Use one account per provider, as their terms ask. Limits are set by each provider
 and can change at any time.

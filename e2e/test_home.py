@@ -86,3 +86,43 @@ def test_switch_reports_an_app_that_did_not_close(
     page.locator("#confirmSource").click()
     expect(page.locator("#sourceMessage")).to_contain_text("did not close")
     expect(page.locator("#useOrbitDeck")).to_have_attribute("aria-pressed", "true")
+
+
+def test_meter_explains_the_total_and_follows_use(page: Page, admin_base_url: str):
+    def row(provider: str, **values: object) -> dict[str, object]:
+        return {
+            "id": provider,
+            "name": provider.title(),
+            "limit": "A limit",
+            "basis": "published",
+            "ready": True,
+            "used": 0,
+            "allowance": None,
+            "nonstop": None,
+        } | values
+
+    report: dict[str, object] = {
+        "month": "2027-01",
+        "used": 0,
+        "used_of_allowance": 0,
+        "allowance": 150_000_000,
+        "allowance_all": 289_000_000,
+        "nonstop": 0,
+        "nonstop_all": 15_033_600_000,
+        "checked_on": "2026-12-31",
+        "tokens_per_request": 4000,
+        "days": [{"date": "2027-01-01", "tokens": 0}],
+        "providers": [row("xkiro", allowance=150_000_000), row("orcarouter")],
+    }
+    page.route("**/admin/api/usage", lambda route: route.fulfill(json=report))
+    page.goto(f"{admin_base_url}/admin")
+    expect(page.locator("#meterOf")).to_have_text("of 150M from your keys")
+    expect(page.locator("#meterHint")).to_contain_text("after each answer")
+    expect(page.locator("#meterHint")).to_contain_text("published: Orcarouter.")
+    expect(page.locator("#meterCeiling")).to_contain_text(
+        "Up to 15B a month at full speed"
+    )
+    report |= {"used": 3_000_000, "used_of_allowance": 3_000_000}
+    page.evaluate("document.dispatchEvent(new Event('visibilitychange'))")
+    expect(page.locator("#meterUsed")).to_have_text("3M")
+    expect(page.locator("#meterHint")).not_to_contain_text("after each answer")

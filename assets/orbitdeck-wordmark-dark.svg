@@ -1,7 +1,11 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="674" height="160" viewBox="0 0 674 160" role="img" aria-labelledby="title">
+<svg xmlns="http://www.w3.org/2000/svg" width="560" height="160" viewBox="0 0 560 160" role="img" aria-labelledby="title">
   <title id="title">OrbitDeck</title>
-  <path d="M101 45A44 44 0 1 0 112 80H68" fill="none" stroke="#f3f8fa" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
-  <circle cx="68" cy="80" r="19" fill="#d9621f"/>
-  <circle cx="101" cy="45" r="10" fill="#d9621f"/>
-  <text x="146" y="104" font-family="'Avenir Next','Segoe UI Variable Display',system-ui,sans-serif" font-size="70" font-weight="600" fill="#f3f8fa">OrbitDeck</text>
+  <g transform="translate(12 24) scale(0.109375)">
+  <rect x="32" y="32" width="960" height="960" rx="280" fill="#2f49e0"/>
+  <rect x="246" y="560" width="532" height="196" rx="82" fill="#ffffff" fill-opacity="0.42"/>
+  <rect x="246" y="414" width="532" height="196" rx="82" fill="#ffffff" fill-opacity="0.68"/>
+  <rect x="246" y="268" width="532" height="196" rx="82" fill="#ffffff"/>
+  <circle cx="352" cy="366" r="40" fill="#2f49e0"/>
+  </g>
+  <text x="150" y="104" font-family="'Avenir Next','Segoe UI Variable Display',system-ui,sans-serif" font-size="70" font-weight="600" fill="#f3f8fa">OrbitDeck</text>
 </svg>

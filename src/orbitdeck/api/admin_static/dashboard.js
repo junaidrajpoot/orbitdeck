@@ -46,6 +46,13 @@ function renderUsage() {
   // A small use still shows as a sliver, so the bar never looks broken.
   meter.firstElementChild.style.width = share ? `${Math.min(100, Math.max(0.8, share * 100))}%` : "0";
 
+  const keys = data.providers.filter((row) => row.ready);
+  const uncounted = keys.filter((row) => !row.allowance);
+  byId("meterHint").textContent = [
+    keys.length && !data.used ? "Adding a key raises your total. The used number goes up after each answer through OrbitDeck." : "",
+    uncounted.length ? `Not in the total, because no monthly limit is published: ${uncounted.map((row) => row.name).join(", ")}.` : "",
+  ].filter(Boolean).join(" ");
+
   const left = Math.max(0, data.allowance - data.used_of_allowance);
   const facts = [
     ["Left this month", compactTokens(left)],
@@ -63,10 +70,11 @@ function renderUsage() {
   }));
   byId("meterNote").textContent =
     `Counts only free tiers with a stated token or request limit, checked ${data.checked_on}. ` +
-    `Request limits count as ${data.tokens_per_request.toLocaleString()} tokens each. ` +
-    (data.nonstop
-      ? `Your keys also include services with a speed limit but no total. Running those nonstop all month would reach about ${compactTokens(data.nonstop)}, which normal work never does.`
-      : `Services with only a speed limit could reach about ${compactTokens(data.nonstop_all)} if run nonstop all month, which normal work never does.`);
+    `Request limits count as ${data.tokens_per_request.toLocaleString()} tokens each.`;
+  const [ceiling, how] = byId("meterCeiling").children;
+  ceiling.textContent = `Up to ${compactTokens(data.nonstop_all)} a month at full speed`;
+  how.textContent = "With every key added, if the services that set only a speed limit ran nonstop all month. Normal work uses far less." +
+    (data.nonstop ? ` Your keys: up to ${compactTokens(data.nonstop)}.` : "");
   renderDays(data.days);
   renderUsageTable(data.providers);
 }
@@ -182,7 +190,7 @@ function usageRow(row, canAdd = false) {
     per.textContent = row.allowance ? (row.basis === "estimated" ? "a month, estimated" : "a month") : USAGE_BASIS[row.basis] || "";
   } else {
     value.textContent = compactTokens(row.used);
-    per.textContent = row.allowance ? `of ${compactTokens(row.allowance)}` : "no stated total";
+    per.textContent = row.allowance ? `of ${compactTokens(row.allowance)}` : "total not published";
   }
   amount.append(value, per);
   item.append(logo, text, amount);
@@ -196,3 +204,11 @@ function usageRow(row, canAdd = false) {
   }
   return item;
 }
+
+// An open Dashboard follows the answers as they come in.
+function followUsage() {
+  const view = document.querySelector('.admin-view[data-view="home"]');
+  if (usage.data && !document.hidden && view.classList.contains("active")) void refreshUsage();
+}
+setInterval(followUsage, 15_000);
+document.addEventListener("visibilitychange", followUsage);
