@@ -31,7 +31,7 @@ from orbitdeck.core.anthropic.models import MessagesRequest
 from orbitdeck.core.openai_responses import OpenAIResponsesRequest
 from orbitdeck.core.reasoning import DEFAULT_REASONING_POLICY, ReasoningPolicy
 from orbitdeck.core.stream_output import StreamOutput
-from orbitdeck.harnesses import antigravity_app, antigravity_integration
+from orbitdeck.harnesses import antigravity_app, antigravity_integration, logo_font
 from orbitdeck.providers.base import BaseProvider, ProviderConfig
 from orbitdeck.providers.credential_validation import (
     CredentialCheck,
@@ -155,6 +155,7 @@ def admin_base_url(
         "config_path",
         lambda: tmp_path / ".gemini/config/config.json",
     )
+    monkeypatch.setattr(logo_font, "_target", lambda: None)
     monkeypatch.setenv("HOME", str(tmp_path))
     monkeypatch.setenv("USERPROFILE", str(tmp_path))
     for key in recognized_env_keys():

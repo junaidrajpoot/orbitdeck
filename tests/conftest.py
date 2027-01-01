@@ -15,7 +15,7 @@ from orbitdeck.core.stream_delivery import (
     bind_stream_delivery,
 )
 from orbitdeck.core.trace import TRACE_PAYLOAD_BINDING
-from orbitdeck.harnesses import antigravity_app, antigravity_integration
+from orbitdeck.harnesses import antigravity_app, antigravity_integration, logo_font
 from orbitdeck.providers.base import ProviderConfig
 from tests.providers.support import (
     immediate_admission,
@@ -70,6 +70,7 @@ def _isolate_managed_config(monkeypatch: pytest.MonkeyPatch, tmp_path: Path):
         "config_path",
         lambda: tmp_path / ".gemini/config/config.json",
     )
+    monkeypatch.setattr(logo_font, "_target", lambda: None)
     monkeypatch.setattr(paths, "config_dir_path", lambda: config_dir)
     monkeypatch.setattr(env_migrations, "legacy_env_paths", lambda: ())
     monkeypatch.setattr(env_migrations, "verified_checkout_env_path", lambda: None)

@@ -73,3 +73,5 @@ The LLaMA.cpp icon comes from the upstream llama.cpp repository; its MIT license
 
 `atlascloud.svg`, `opper.svg` and `pollinations.svg` use `currentColor`; OrbitDeck sets
 it to a light grey so they show on the dark tile behind every logo.
+
+`assets/OrbitDeckIcons.ttf` holds `gemini-color.svg`, `claude-color.svg` and `openai.svg` from this folder as U+1CC21, U+1CC22 and U+1CC23.

@@ -25,7 +25,11 @@ from orbitdeck.config.settings import Settings
 from orbitdeck.core.async_rwlock import AsyncReadWriteLock
 from orbitdeck.core.async_tasks import run_sync_owned
 from orbitdeck.core.json_types import JsonObject
-from orbitdeck.harnesses import antigravity_app, antigravity_integration
+from orbitdeck.harnesses import (
+    antigravity_app,
+    antigravity_integration,
+    logo_font,
+)
 
 from .provider_manager import ProviderRuntimeManager
 
@@ -224,7 +228,13 @@ class IntegrationService:
         def operate(url: str, token: str, ready: bool) -> JsonObject:
             path = antigravity_integration.config_path()
             record = antigravity_connection_path()
-            models = antigravity_models(snapshot.settings, snapshot)
+            if action == "disconnect":
+                logos = False
+            elif action == "connect":
+                logos = snapshot.settings.lineup_symbols and logo_font.install()
+            else:
+                logos = _logos_ready(snapshot.settings, update=action == "refresh")
+            models = antigravity_models(snapshot.settings, snapshot, logos=logos)
             config = antigravity_model_config(models)
             if action == "refresh":
                 return {
@@ -238,6 +248,7 @@ class IntegrationService:
                 )
             elif action == "disconnect":
                 result = antigravity_integration.disconnect(path, record)
+                logo_font.remove()
             else:
                 result = antigravity_integration.status(path, record)
             result["models"] = [model.display_name for model in models]
@@ -264,6 +275,20 @@ class IntegrationService:
             ) from None
 
 
+def _logos_ready(settings: Settings, *, update: bool) -> bool:
+    """Whether names can carry logos; an update adds the font if connected."""
+    if not settings.lineup_symbols:
+        return False
+    if logo_font.installed():
+        return True
+    if not update:
+        return False
+    connected = antigravity_integration.status(
+        antigravity_integration.config_path(), antigravity_connection_path()
+    )["connected"]
+    return connected is True and logo_font.install()
+
+
 def running_antigravity() -> tuple[antigravity_app.RunningApp, ...]:
     """A failed process check must not hide the connection status."""
     try:
@@ -282,6 +307,10 @@ class AntigravityCatalogPublisher:
             antigravity_connection_path(),
             local_proxy_root_url(settings),
             settings.proxy_auth_token,
-            antigravity_model_config(antigravity_models(settings, runtime)),
+            antigravity_model_config(
+                antigravity_models(
+                    settings, runtime, logos=_logos_ready(settings, update=True)
+                )
+            ),
         ):
             logger.info("Updated Antigravity's model list")

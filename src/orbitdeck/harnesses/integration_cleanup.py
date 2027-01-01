@@ -2,7 +2,7 @@
 
 from orbitdeck.config.paths import antigravity_connection_path
 
-from . import antigravity_integration
+from . import antigravity_integration, logo_font
 
 
 class IntegrationCleanupError(RuntimeError):
@@ -21,6 +21,7 @@ def disconnect_integrations() -> None:
             antigravity_integration.disconnect(
                 antigravity_integration.config_path(), record
             )
+        logo_font.remove()
     except OSError, ValueError:
         raise IntegrationCleanupError(
             "Could not disconnect Antigravity. Check ~/.gemini/config/config.json "

@@ -37,6 +37,12 @@ MAKER_SYMBOLS: dict[Maker, str] = {
     "anthropic": "\N{EIGHT POINTED BLACK STAR}\N{VARIATION SELECTOR-16}",
     "openai": "\N{SPARKLE}\N{VARIATION SELECTOR-16}",
 }
+# The same makers' logos in OrbitDeck's own font, where that font is installed.
+MAKER_LOGOS: dict[Maker, str] = {
+    "google": "\U0001cc21",
+    "anthropic": "\U0001cc22",
+    "openai": "\U0001cc23",
+}
 
 
 @dataclass(frozen=True, slots=True)
@@ -66,9 +72,10 @@ def served_ref(settings: Settings, choice: LineupChoice) -> str:
 
 
 def antigravity_models(
-    settings: Settings, runtime: ModelCatalogPort
+    settings: Settings, runtime: ModelCatalogPort, *, logos: bool = False
 ) -> tuple[AntigravityModel, ...]:
     """Return each visible lineup name and, if asked, every provider model."""
+    marks = MAKER_LOGOS if logos else MAKER_SYMBOLS
     catalog = read_model_catalog(runtime, settings)
     by_ref = {model.provider_model_ref: model for model in catalog.models}
 
@@ -103,7 +110,7 @@ def antigravity_models(
         if settings.lineup_show_served:
             label = f"{label} ({model_name(ref)})"
         if settings.lineup_symbols:
-            label = f"{MAKER_SYMBOLS[choice.name.maker]} {label}"
+            label = f"{marks[choice.name.maker]} {label}"
         models.append(
             entry(choice.name.public_id, label, by_ref[ref], choice.engine.key)
         )

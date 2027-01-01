@@ -172,12 +172,12 @@ _NON_PROVIDER_FIELDS: tuple[ConfigFieldSpec, ...] = (
     ),
     ConfigFieldSpec(
         "LINEUP_SYMBOLS",
-        "Coloured symbols in Antigravity",
+        "Company logos in Antigravity",
         "models",
         "boolean",
         description=(
-            "Antigravity shows no icons for added models. This puts a symbol before "
-            "each Gemini, Claude and ChatGPT name there instead."
+            "Puts a logo before each Gemini, Claude and ChatGPT name there. On a Mac, "
+            "connecting adds a small font for it. Other systems get a coloured symbol."
         ),
     ),
     ConfigFieldSpec(
