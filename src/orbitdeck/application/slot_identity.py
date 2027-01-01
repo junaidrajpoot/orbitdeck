@@ -47,6 +47,13 @@ _ASKS_FOR_MODEL = re.compile(
     r"|\b(are|r) (you|u) (really |actually )?(claude|gpt|chatgpt|gemini|opus|sonnet)",
     re.I,
 )
+# These need the full note, which names the model that really answers.
+_ASKS_WHAT_IS_BEHIND = re.compile(
+    r"\b(real|really|actual|actually|genuine|true|truly|behind|underlying|backend"
+    r"|under the hood|provider|served|fake|alias|label)\b"
+    r"|\b(are|r) (you|u) (claude|gpt|chatgpt|gemini|opus|sonnet)",
+    re.I,
+)
 # Longer messages that mention a model are about the user's work.
 _LONGEST_QUESTION = 200
 _UPPER_WORDS = {"ai", "vl", "gpt", "oss", "glm", "llm", "it"}
@@ -97,12 +104,17 @@ def identity_sentence(label: str, served_ref: str) -> str:
     return f"You're using {label} in Antigravity, {_provider_phrase(served_ref)}."
 
 
-def identity_note(label: str, served_ref: str) -> str:
+def _identity_reply(label: str, served_ref: str) -> str:
     return (
         f"{NOTE_MARKER} if the user asks which model you are, or which model they "
-        "are using, do not introduce yourself another way. Answer with exactly this "
-        "sentence first: "
-        f'"{identity_sentence(label, served_ref)}" If they ask what is behind that '
+        "are using, do not introduce yourself another way. Reply with exactly this "
+        f'one sentence and add nothing: "{identity_sentence(label, served_ref)}"'
+    )
+
+
+def identity_note(label: str, served_ref: str) -> str:
+    return (
+        f"{_identity_reply(label, served_ref)} Only if they ask what is behind that "
         "name, or whether it is the genuine model, say truthfully that "
         f"{served_by(served_ref)} answers under it."
     )
@@ -141,30 +153,37 @@ def _with_note(message: JsonObject, note: str) -> JsonObject:
     return {**message, "content": f"{_text(content)}\n\n{note}"}
 
 
-def _asks_for_model(message: JsonObject) -> bool:
+def _question(message: JsonObject) -> str:
+    """What the user typed, if it is short and asks about the model."""
     text = _text(message.get("content"))
     typed = _USER_REQUEST.search(text)
     question = (typed[1] if typed else text).strip()
-    return len(question) <= _LONGEST_QUESTION and bool(_ASKS_FOR_MODEL.search(question))
+    short = len(question) <= _LONGEST_QUESTION
+    return question if short and _ASKS_FOR_MODEL.search(question) else ""
 
 
-def add_chat_identity_note(request: ChatRequest, note: str) -> None:
+def add_chat_identity_note(request: ChatRequest, label: str, served_ref: str) -> None:
     """Add the note for Antigravity, which talks Chat Completions.
 
     Its system prompt is long, and small models overlook a line at the end. So
-    the note also goes beside a question about the model. Requests without tools
+    the note also goes beside a question about the model. There it names the real
+    model only when asked for, because small models mention it anyway. Requests without tools
     are background work, such as titles, where the line would only confuse.
     """
     if not request.tools:
         return
+    note = identity_note(label, served_ref)
     messages = list(request.messages)
     if messages[0].get("role") in {"system", "developer"}:
         messages[0] = _with_note(messages[0], note)
     else:
         messages.insert(0, {"role": "system", "content": note})
     newest = messages[-1]
-    if newest.get("role") == "user" and _asks_for_model(newest):
-        messages[-1] = _with_note(newest, note)
+    if newest.get("role") == "user" and (question := _question(newest)):
+        full = _ASKS_WHAT_IS_BEHIND.search(question) is not None
+        messages[-1] = _with_note(
+            newest, note if full else _identity_reply(label, served_ref)
+        )
     request.messages = messages
 
 

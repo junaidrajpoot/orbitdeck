@@ -49,7 +49,6 @@ from .routing import (
 )
 from .slot_identity import (
     add_chat_identity_note,
-    identity_note,
     retarget_identity_note,
 )
 from .usage import record_usage
@@ -374,9 +373,7 @@ class ProviderExecutor:
             )
             label = menu_label(routed.resolved.original_model)
             if label is not None:
-                add_chat_identity_note(
-                    request, identity_note(label, target.provider_model_ref)
-                )
+                add_chat_identity_note(request, label, target.provider_model_ref)
             return provider.stream_chat(
                 request,
                 self._call(

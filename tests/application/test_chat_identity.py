@@ -8,7 +8,8 @@ from orbitdeck.config.loader import settings_from_env
 from orbitdeck.core.chat_completions.request import ChatRequest
 from orbitdeck.core.json_types import JsonObject, JsonValue
 
-NOTE = identity_note("Gemini Carbon", "agnes/agnes-3.0-pro")
+LABEL, REF = "Gemini Carbon", "agnes/agnes-3.0-pro"
+NOTE = identity_note(LABEL, REF)
 TOOLS = [{"type": "function", "function": {"name": "view_file"}}]
 
 
@@ -44,18 +45,35 @@ def _last(request: ChatRequest) -> JsonValue:
     [
         "hi which model are you?",
         "Who are you?",
-        "are you really Claude",
         "¿qué modelo eres?",
     ],
 )
 def test_the_note_sits_beside_a_question_about_the_model(question: str) -> None:
     request = _request(question)
-    add_chat_identity_note(request, NOTE)
+    add_chat_identity_note(request, LABEL, REF)
     assert request.messages[0]["content"] == [
         {"type": "text", "text": "You are Antigravity."},
         {"type": "text", "text": NOTE},
     ]
-    assert str(_last(request)).endswith(f"\n\n{NOTE}")
+    beside = str(_last(request)).rpartition("OrbitDeck note:")[2]
+    assert beside.endswith('by the free provider you selected in OrbitDeck."')
+    assert "add nothing" in beside
+    assert "Agnes" not in beside
+
+
+@pytest.mark.parametrize(
+    "question",
+    [
+        "are you really Claude",
+        "are you Claude?",
+        "what model is behind this name?",
+        "which is the actual model",
+    ],
+)
+def test_asked_what_is_behind_the_name_it_tells_the_truth(question: str) -> None:
+    request = _request(question)
+    add_chat_identity_note(request, LABEL, REF)
+    assert "Agnes 3.0 Pro on Agnes AI answers" in str(_last(request))
 
 
 @pytest.mark.parametrize(
@@ -63,14 +81,14 @@ def test_the_note_sits_beside_a_question_about_the_model(question: str) -> None:
 )
 def test_other_messages_stay_as_typed(question: str) -> None:
     request = _request(question)
-    add_chat_identity_note(request, NOTE)
-    assert NOTE not in str(_last(request))
+    add_chat_identity_note(request, LABEL, REF)
+    assert "OrbitDeck note:" not in str(_last(request))
 
 
 def test_background_requests_stay_unchanged() -> None:
     request = _request("which model are you?", tools=None)
     before = list(request.messages)
-    add_chat_identity_note(request, NOTE)
+    add_chat_identity_note(request, LABEL, REF)
     assert request.messages == before
 
 
