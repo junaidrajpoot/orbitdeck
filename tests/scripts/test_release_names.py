@@ -16,7 +16,7 @@ def test_build_defines_every_setting_the_launcher_requires() -> None:
 
 def test_packaged_update_commands_exist() -> None:
     project = (ROOT / "pyproject.toml").read_text("utf-8")
-    scripts = re.findall(r'^"(scripts/[^"]+)" = ', project, re.MULTILINE)
+    scripts: list[str] = re.findall(r'^"(scripts/[^"]+)" = ', project, re.MULTILINE)
     assert scripts
     for source in scripts:
         assert (ROOT / source).is_file(), source
