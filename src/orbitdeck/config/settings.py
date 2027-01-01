@@ -360,6 +360,8 @@ class Settings(BaseModel):
     # What answers for each model name in Antigravity's picker; names left out
     # use the Default model.
     lineup: LineupSetting = Field(default=None, validation_alias=LINEUP_ENV)
+    # Antigravity draws no icon for added models; a symbol stands in for one.
+    lineup_symbols: bool = Field(default=True, validation_alias="LINEUP_SYMBOLS")
     # Add the model that really answers to each name in Antigravity's picker.
     lineup_show_served: bool = Field(
         default=False, validation_alias="LINEUP_SHOW_SERVED"

@@ -19,7 +19,13 @@ from tests.wire_payload import decode_object
 
 
 def _settings(**values: str) -> Settings:
-    return settings_from_env({"MODEL": "nvidia_nim/moonshotai/kimi-k3.1-pro", **values})
+    return settings_from_env(
+        {
+            "MODEL": "nvidia_nim/moonshotai/kimi-k3.1-pro",
+            "LINEUP_SYMBOLS": "false",
+            **values,
+        }
+    )
 
 
 def _models(settings: Settings, *infos: ProviderModelInfo):
@@ -53,6 +59,25 @@ def test_menu_order_is_default_then_names_then_provider_models() -> None:
         "Kimi K3.1 Pro (NVIDIA NIM)",
         "GLM 5.3 (OpenRouter)",
     ]
+
+
+def test_each_company_has_a_symbol_in_antigravity() -> None:
+    labels = _labels(_settings(LINEUP_SYMBOLS="true"))
+    assert labels[0] == "Default"
+    assert "💠 Gemini Hydrogen" in labels
+    assert "✴️ Claude Opus 5.6" in labels
+    assert "❇️ GPT-6.3 Astra" in labels
+    assert labels[-1] == "Kimi K3.1 Pro (NVIDIA NIM)"
+
+
+def test_models_that_only_make_video_are_not_listed() -> None:
+    labels = _labels(
+        _settings(),
+        ProviderModelInfo("agnes/agnes-video-2.5-flash"),
+        ProviderModelInfo("agnes/agnes-3.0-flash"),
+    )
+    assert "Agnes 3.0 Flash (Agnes AI)" in labels
+    assert not any("Video" in label for label in labels)
 
 
 def test_every_listed_id_routes_to_the_model_it_names() -> None:

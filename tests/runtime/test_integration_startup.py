@@ -108,8 +108,8 @@ async def test_startup_updates_an_old_connection_and_status_is_read_only(
         assert status["connected"] is True
         names = model_names(path)
         assert status["models"] == names
-        assert names[:2] == ["Default", "Gemini Hydrogen"]
-        assert "Claude Opus 5.6" in names
+        assert names[:2] == ["Default", "💠 Gemini Hydrogen"]
+        assert "✴️ Claude Opus 5.6" in names
         before = path.stat().st_mtime_ns
         await runtime.integrations.antigravity_status()
         assert path.stat().st_mtime_ns == before
@@ -142,9 +142,9 @@ async def test_new_mapping_reaches_a_connected_antigravity(
             runtime.settings.model_copy(update={"lineup": '{"gpt-6-astra": "off"}'}),
             commit=commit,
         )
-        assert "GPT-6 Astra" in before
+        assert "❇️ GPT-6 Astra" in before
         async with asyncio.timeout(5):
-            while "GPT-6 Astra" in model_names(path):
+            while "❇️ GPT-6 Astra" in model_names(path):
                 await asyncio.sleep(0.01)
     finally:
         await runtime.close()

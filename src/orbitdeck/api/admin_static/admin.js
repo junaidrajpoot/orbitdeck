@@ -1060,7 +1060,7 @@ function renderModelOptions(container, fields) {
   group("When a model fails", "How long OrbitDeck waits before it switches, and how often it tries again.", [
     "MODEL_STALL_TIMEOUT_SECONDS", "MODEL_THINKING_TIMEOUT_SECONDS", "MODEL_FALLBACK_COOLDOWN_SECONDS", "MODEL_FALLBACK_RETRY_ROUNDS",
   ]);
-  byId("lineupMenuOptions").replaceChildren(...["ANTIGRAVITY_ALL_MODELS", "LINEUP_SHOW_SERVED", "ANTIGRAVITY_CONTEXT_WINDOW"]
+  byId("lineupMenuOptions").replaceChildren(...["ANTIGRAVITY_ALL_MODELS", "LINEUP_SYMBOLS", "LINEUP_SHOW_SERVED", "ANTIGRAVITY_CONTEXT_WINDOW"]
     .filter((key) => fieldsByKey.has(key)).map((key) => {
       const field = renderField(fieldsByKey.get(key));
       fieldsByKey.delete(key);

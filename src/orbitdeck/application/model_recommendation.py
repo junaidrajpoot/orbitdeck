@@ -216,7 +216,7 @@ _ROLE_FAMILIES: Mapping[Role, tuple[str, ...]] = {
 # Listed by providers but not chat models Claude Code can drive.
 _NOT_CHAT = re.compile(
     r"embed|guard|safety|moderation|rerank|tts|transcrib|whisper|speech|audio-|"
-    r"image(?!.*vl)|nano-banana|imagen|veo|lyria|robotics|deep-research|"
+    r"image(?!.*vl)|nano-banana|imagen|veo|lyria|\bvideo\b|robotics|deep-research|"
     r"computer-use|\blive\b|translate|pii|decider|decision|calibration|"
     r"starcoder|bge-|clip|ocr|-tts|aqa|antigravity-preview|customtools"
 )

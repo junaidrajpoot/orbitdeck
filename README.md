@@ -84,9 +84,10 @@ The **Lineup** page is Antigravity's model menu, in this order:
 3. The models your own providers offer. Turn off **Also list my providers' models**
    to leave them out.
 
-The preview on the right shows the menu with company icons. Antigravity chooses its
-own icons for added models and has no setting for them, so its real menu can look
-different.
+The preview on the right shows the menu with company icons. Antigravity draws no icons
+for added models and has no setting for them, so OrbitDeck puts a coloured symbol before
+each Gemini, Claude and ChatGPT name there. Turn off **Coloured symbols in Antigravity**
+to send plain names.
 
 Turn on **Also show the real model in Antigravity** to add the answering model after
 each name there as well.

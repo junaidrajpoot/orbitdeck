@@ -171,6 +171,16 @@ _NON_PROVIDER_FIELDS: tuple[ConfigFieldSpec, ...] = (
         ),
     ),
     ConfigFieldSpec(
+        "LINEUP_SYMBOLS",
+        "Coloured symbols in Antigravity",
+        "models",
+        "boolean",
+        description=(
+            "Antigravity shows no icons for added models. This puts a symbol before "
+            "each Gemini, Claude and ChatGPT name there instead."
+        ),
+    ),
+    ConfigFieldSpec(
         "ANTIGRAVITY_ALL_MODELS",
         "Also list my providers' models",
         "models",

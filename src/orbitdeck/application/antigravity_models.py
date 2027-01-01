@@ -7,6 +7,7 @@ the model behind a name changes, so the choice made in Antigravity keeps working
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
+from orbitdeck.config.lineup import Maker
 from orbitdeck.config.model_refs import split_provider_model_ref
 from orbitdeck.core.json_types import JsonObject
 from orbitdeck.core.model_capabilities import ModelInputModality
@@ -30,6 +31,12 @@ if TYPE_CHECKING:
 _DEFAULT_OUTPUT_TOKENS = 65_536
 # Antigravity uses these tiers for background work such as titles and subagents.
 _TIER_ENGINES = {"pro": "opus", "flash": "sonnet", "flashLite": "haiku"}
+# Antigravity has no icon setting for added models, so the name carries a symbol.
+MAKER_SYMBOLS: dict[Maker, str] = {
+    "google": "\N{DIAMOND SHAPE WITH A DOT INSIDE}",
+    "anthropic": "\N{EIGHT POINTED BLACK STAR}\N{VARIATION SELECTOR-16}",
+    "openai": "\N{SPARKLE}\N{VARIATION SELECTOR-16}",
+}
 
 
 @dataclass(frozen=True, slots=True)
@@ -95,6 +102,8 @@ def antigravity_models(
         label = choice.name.label
         if settings.lineup_show_served:
             label = f"{label} ({model_name(ref)})"
+        if settings.lineup_symbols:
+            label = f"{MAKER_SYMBOLS[choice.name.maker]} {label}"
         models.append(
             entry(choice.name.public_id, label, by_ref[ref], choice.engine.key)
         )

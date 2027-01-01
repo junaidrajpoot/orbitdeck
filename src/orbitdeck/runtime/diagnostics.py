@@ -72,6 +72,7 @@ ROUTING_FIELDS = (
     "antigravity_all_models",
     "lineup",
     "lineup_show_served",
+    "lineup_symbols",
 )
 REASONING_FIELDS = (
     "reasoning_policy",
