@@ -208,9 +208,26 @@ button[aria-busy="true"]::before, button.startup-busy::before, .startup-spinner:
 .meter[data-level="high"] span { background: light-dark(#cf2f4c, #ef5f74); }
 .meter-hint { min-height: 1.5em; margin-bottom: 20px; color: var(--muted); font-size: 13.5px; }
 .meter-facts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin: auto 0 0; }
-.meter-ceiling { display: grid; gap: 2px; margin-top: 20px; padding: 14px 18px; border-radius: 16px; background: var(--surface-2); }
-.meter-ceiling strong { color: var(--text-strong); font-size: 18px; font-weight: 650; }
-.meter-ceiling span { color: var(--muted); font-size: 13.5px; }
+.pool-card h3 { color: var(--muted); font-size: 15px; font-weight: 600; }
+.pool-figure { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; font-size: 16px; }
+.pool-figure strong { color: var(--text-strong); font-family: var(--font); font-size: 72px; font-weight: 650; letter-spacing: -0.03em; line-height: 1.15; }
+.pool-bar { display: flex; gap: 2px; height: 18px; margin: 14px 0 20px; }
+.pool-bar span { flex: 1 1 0; min-width: 4px; background: var(--pool); }
+.pool-bar span:first-child { border-radius: 9px 0 0 9px; }
+.pool-bar span:last-child { border-radius: 0 9px 9px 0; }
+:is(.pool-bar, .pool-legend) > :nth-child(1) { --pool: light-dark(#257de0, #338ced); }
+:is(.pool-bar, .pool-legend) > :nth-child(2) { --pool: light-dark(#f47230, #e76624); }
+:is(.pool-bar, .pool-legend) > :nth-child(3) { --pool: light-dark(#00b894, #00a888); }
+:is(.pool-bar, .pool-legend) > :nth-child(4) { --pool: light-dark(#f2a600, #d28e05); }
+:is(.pool-bar, .pool-legend) > :nth-child(5) { --pool: light-dark(#ee7fac, #e24d8b); }
+:is(.pool-bar, .pool-legend) > :nth-child(6) { --pool: light-dark(#008a17, #0aac23); }
+:is(.pool-bar, .pool-legend) > :nth-child(7) { --pool: light-dark(#6a4ce2, #9887ef); }
+:is(.pool-bar, .pool-legend) > :nth-child(8) { --pool: light-dark(#8a8a96, #8a8a96); }
+.pool-legend { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px 34px; margin: 0; padding: 0; list-style: none; }
+.pool-legend li { display: grid; grid-template-columns: 11px minmax(0, 1fr) auto; align-items: baseline; gap: 10px; }
+.pool-legend li::before { content: ""; width: 11px; height: 11px; border-radius: 3px; background: var(--pool); }
+.pool-legend strong { color: var(--text-strong); font-weight: 650; font-variant-numeric: tabular-nums; }
+.pool-legend small { color: var(--ok); font-size: 12.5px; font-weight: 600; white-space: nowrap; }
 .meter-facts dt { color: var(--muted); font-size: 13.5px; }
 .meter-facts dd { margin: 0; color: var(--text-strong); font-size: 24px; font-weight: 650; }
 .meter-note { max-width: 86ch; margin-top: 22px; padding-top: 18px; border-top: 1px solid var(--line); color: var(--muted); font-size: 13.5px; }
@@ -556,6 +573,7 @@ pre { margin: 12px 0 0; padding: 14px 16px; border-radius: var(--radius-in); bac
   .section-nav { grid-column: 1 / -1; grid-row: 2; overflow-x: auto; scrollbar-width: none; }
   .app-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .dash-top, .dash-usage, .lineup-layout { grid-template-columns: minmax(0, 1fr); }
+  .pool-legend { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .lineup-side { position: static; grid-row: 1; }
   #pickerList { max-height: 260px; }
 }
@@ -568,7 +586,8 @@ pre { margin: 12px 0 0; padding: 14px 16px; border-radius: var(--radius-in); bac
   .main { padding-top: 28px; }
   .topbar h1 { font-size: 31px; }
   .panel, .provider-strip, .settings-section { padding: 20px 18px; }
-  .meter-figure strong { font-size: 56px; }
+  :is(.meter-figure, .pool-figure) strong { font-size: 50px; }
+  .pool-legend { grid-template-columns: minmax(0, 1fr); }
   .meter-facts { grid-template-columns: 1fr 1fr; }
   .provider-grid, .field-grid, .app-grid { grid-template-columns: minmax(0, 1fr); }
   .provider-search-key { display: none; }
@@ -591,6 +610,7 @@ pre { margin: 12px 0 0; padding: 14px 16px; border-radius: var(--radius-in); bac
 }
 
 @media (forced-colors: active) {
+  .pool-bar span, .pool-legend li::before { forced-color-adjust: none; }
   .meter span, .day-column span { background: Highlight; forced-color-adjust: none; }
 }
 

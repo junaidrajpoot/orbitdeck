@@ -47,6 +47,13 @@
 
       <div id="adminViews" class="admin-views">
         <section id="view-home" class="admin-view active" data-view="home">
+          <section class="panel pool-card" aria-labelledby="poolTitle">
+            <h3 id="poolTitle">Free tokens a month, all providers at full speed</h3>
+            <p class="pool-figure"><strong id="poolTotal"></strong> <span id="poolProviders"></span></p>
+            <div id="poolBar" class="pool-bar" aria-hidden="true"></div>
+            <ul id="poolLegend" class="pool-legend" aria-labelledby="poolTitle"></ul>
+            <p id="poolNote" class="meter-note"></p>
+          </section>
           <div class="dash-top">
             <section class="panel meter-card" aria-labelledby="meterTitle">
               <h3 id="meterTitle">Tokens used this month</h3>
@@ -54,7 +61,6 @@
               <div id="meterBar" class="meter" role="meter" aria-labelledby="meterTitle" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span></span></div>
               <p id="meterHint" class="meter-hint"></p>
               <dl id="meterFacts" class="meter-facts"></dl>
-              <p id="meterCeiling" class="meter-ceiling"><strong></strong><span></span></p>
               <p id="meterNote" class="meter-note"></p>
             </section>
             <section class="panel source-switch" aria-labelledby="sourceTitle">

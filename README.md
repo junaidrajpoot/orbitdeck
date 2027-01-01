@@ -59,8 +59,8 @@ The limits that providers publish add up to about **289 million tokens a month**
 if you add a key for each of them (checked 2026-12-31; request limits are counted
 as 4,000 tokens each). Some services state only a speed, such as NVIDIA's 40
 requests a minute. Sending requests at full speed all month would reach about
-**15 billion** tokens. Normal work uses far less, so the Dashboard shows that figure
-on its own line and leaves it out of the total.
+**15 billion** tokens. The Dashboard shows that ceiling per provider at the top. Normal
+work uses far less, so your own meter counts only the stated limits.
 
 Use one account per provider, as their terms ask. Limits are set by each provider
 and can change at any time.

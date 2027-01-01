@@ -57,7 +57,7 @@ function renderUsage() {
   const facts = [
     ["Left this month", compactTokens(left)],
     ["All tokens, any provider", compactTokens(data.used)],
-    ["If you add every key", compactTokens(data.allowance_all)],
+    ["Your keys at full speed", compactTokens(data.allowance + data.nonstop)],
   ];
   byId("meterFacts").replaceChildren(...facts.map(([label, value]) => {
     const item = document.createElement("div");
@@ -71,12 +71,55 @@ function renderUsage() {
   byId("meterNote").textContent =
     `Counts only free tiers with a stated token or request limit, checked ${data.checked_on}. ` +
     `Request limits count as ${data.tokens_per_request.toLocaleString()} tokens each.`;
-  const [ceiling, how] = byId("meterCeiling").children;
-  ceiling.textContent = `Up to ${compactTokens(data.nonstop_all)} a month at full speed`;
-  how.textContent = "With every key added, if the services that set only a speed limit ran nonstop all month. Normal work uses far less." +
-    (data.nonstop ? ` Your keys: up to ${compactTokens(data.nonstop)}.` : "");
+  renderPool(data);
   renderDays(data.days);
   renderUsageTable(data.providers);
+}
+
+const POOL_COLORS = 7;
+
+// Every provider's free tier as one bar: stated limits plus speed limits run nonstop.
+function renderPool(data) {
+  const sized = data.providers
+    .map((row) => ({ name: row.name, ready: row.ready, tokens: (row.allowance || 0) + (row.nonstop || 0) }))
+    .filter((row) => row.tokens).sort((first, second) => second.tokens - first.tokens);
+  const rest = sized.slice(POOL_COLORS);
+  const parts = sized.slice(0, POOL_COLORS);
+  if (rest.length) {
+    parts.push({
+      name: `${rest.length} more`,
+      detail: rest.map((row) => `${row.name} ${compactTokens(row.tokens)}`).join(", "),
+      ready: false,
+      tokens: rest.reduce((sum, row) => sum + row.tokens, 0),
+    });
+  }
+  byId("poolTotal").textContent = `Up to ${compactTokens(data.allowance_all + data.nonstop_all)}`;
+  byId("poolProviders").textContent = `from ${sized.length} providers`;
+  byId("poolBar").replaceChildren(...parts.map((part) => {
+    const segment = document.createElement("span");
+    segment.style.flexGrow = String(part.tokens);
+    segment.title = `${part.name}: ${compactTokens(part.tokens)}`;
+    return segment;
+  }));
+  byId("poolLegend").replaceChildren(...parts.map((part) => {
+    const item = document.createElement("li");
+    if (part.detail) item.title = part.detail;
+    const name = document.createElement("span");
+    name.textContent = part.name;
+    if (part.ready) {
+      const added = document.createElement("small");
+      added.textContent = "Key added";
+      name.append(" ", added);
+    }
+    const value = document.createElement("strong");
+    value.textContent = compactTokens(part.tokens);
+    item.append(name, value);
+    return item;
+  }));
+  byId("poolNote").textContent =
+    `${compactTokens(data.allowance_all)} of this is a stated daily or monthly limit. ` +
+    `The other ${compactTokens(data.nonstop_all)} assumes services that set only a speed limit run day and night, ` +
+    `at ${data.tokens_per_request.toLocaleString()} tokens a request. Normal work uses far less.`;
 }
 
 function dayLabel(date) {

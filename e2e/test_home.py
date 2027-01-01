@@ -112,16 +112,21 @@ def test_meter_explains_the_total_and_follows_use(page: Page, admin_base_url: st
         "checked_on": "2026-12-31",
         "tokens_per_request": 4000,
         "days": [{"date": "2027-01-01", "tokens": 0}],
-        "providers": [row("xkiro", allowance=150_000_000), row("orcarouter")],
+        "providers": [
+            row("xkiro", allowance=150_000_000),
+            row("orcarouter"),
+            row("nvidia", ready=False, nonstop=6_912_000_000),
+        ],
     }
     page.route("**/admin/api/usage", lambda route: route.fulfill(json=report))
     page.goto(f"{admin_base_url}/admin")
     expect(page.locator("#meterOf")).to_have_text("of 150M from your keys")
     expect(page.locator("#meterHint")).to_contain_text("after each answer")
     expect(page.locator("#meterHint")).to_contain_text("published: Orcarouter.")
-    expect(page.locator("#meterCeiling")).to_contain_text(
-        "Up to 15B a month at full speed"
-    )
+    expect(page.locator("#poolTotal")).to_have_text("Up to 15.3B")
+    expect(page.locator("#poolLegend li").first).to_contain_text("Nvidia")
+    expect(page.locator("#poolLegend li").nth(1)).to_contain_text("Key added")
+    expect(page.locator("#poolNote")).to_contain_text("289M of this is a stated")
     report |= {"used": 3_000_000, "used_of_allowance": 3_000_000}
     page.evaluate("document.dispatchEvent(new Event('visibilitychange'))")
     expect(page.locator("#meterUsed")).to_have_text("3M")
