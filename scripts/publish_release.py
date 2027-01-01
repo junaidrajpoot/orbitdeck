@@ -42,8 +42,8 @@ class _ReleaseNotes(TypedDict):
     body: str
 
 
-# Reserve the version of the unpublished Windows signing draft.
-WITHDRAWN_RELEASE = ("v6.19.38", "fda456aea40f7d3297003fafc710460afbb27cea")
+# This draft cannot build; later releases continue from its version.
+WITHDRAWN_RELEASE = ("v1.0.0", "36cd01e9867d521867851a7d26c5669a21248f53")
 
 
 def command(args: list[str], *, cwd: Path | None = None) -> str:

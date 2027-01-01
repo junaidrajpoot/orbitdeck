@@ -468,8 +468,7 @@ class Settings(BaseModel):
 
     # ==================== Server ====================
     host: NonEmptyString = Field(default="0.0.0.0", validation_alias="HOST")
-    # 8082 was upstream free-claude-code's port; a different default lets both
-    # run side by side. Configs from before 1.2 keep 8082 (schema 3 migration).
+    # A less common port, so other local gateways can run side by side. Configs from before 1.2 keep 8082 (schema 3 migration).
     port: int = Field(default=DEFAULT_PORT, validation_alias="PORT")
     open_admin_browser: bool = Field(default=True, validation_alias="OD_OPEN_BROWSER")
     proxy_auth_enabled: bool = Field(

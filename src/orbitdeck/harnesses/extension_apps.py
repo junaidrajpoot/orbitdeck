@@ -59,7 +59,7 @@ EXTENSION_APPS: tuple[ExtensionApp, ...] = (
         title="Roblox Studio",
         description="Add parts and scripts to your open Roblox Studio place.",
         publisher="Roblox",
-        homepage="https://github.com/junaidrajpoot/anyroute/blob/main/docs/roblox-studio.md",
+        homepage="https://create.roblox.com/docs/studio/mcp",
         server_name="Roblox_Studio",
         steps=(
             "In Studio, click MCP off at the bottom right and turn it on.",

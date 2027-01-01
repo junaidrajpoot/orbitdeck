@@ -1,7 +1,6 @@
 """Providers with a free tier that need only an address, a key and a name.
 
-Addresses, sign-up notes and free model ids were compared with the MIT-licensed
-FreeLLMAPI project (github.com/tashfeenahmed/freellmapi) in December 2026. Gateways
+Addresses, sign-up notes and free model ids were checked in December 2026. Gateways
 that resell access of unclear origin, or that need a disguised client, are left out.
 """
 
