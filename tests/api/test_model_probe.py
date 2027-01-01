@@ -63,7 +63,7 @@ async def test_probe_reads_payment_and_busy_failures(
             results = await probe_models([REF], lease)
     finally:
         await lease.release()
-    assert results[REF] == expected
+    assert results[REF][:2] == expected
     # Only a plain rate limit is worth asking again; an unpaid model is not.
     assert len(failing.stream_models) == (2 if expected[1] == "rate limit" else 1)
 

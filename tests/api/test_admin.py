@@ -2661,6 +2661,7 @@ def test_admin_recommend_tests_models_and_drops_failures(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     from orbitdeck.api import admin_routes
+    from orbitdeck.api.model_probe import ProbeResult
     from orbitdeck.application.model_recommendation import Health
 
     settings = settings_from_env(
@@ -2683,16 +2684,14 @@ def test_admin_recommend_tests_models_and_drops_failures(
     )
     probed: list[str] = []
 
-    async def fake_probe(
-        refs: Iterable[str], _lease: object
-    ) -> dict[str, tuple[Health, str]]:
+    async def fake_probe(refs: Iterable[str], _lease: object) -> dict[str, ProbeResult]:
         result = {}
         for ref in refs:
             probed.append(ref)
             result[ref] = (
-                (Health.BROKEN, "not found")
+                ProbeResult(Health.BROKEN, "not found")
                 if ref == "open_router/z-ai/glm-5.3:free"
-                else (Health.OK, "answered")
+                else ProbeResult(Health.OK, "answered", 1.0)
             )
         return result
 
@@ -2734,6 +2733,7 @@ def test_admin_tests_a_few_free_models_of_every_provider(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     from orbitdeck.api import admin_routes
+    from orbitdeck.api.model_probe import ProbeResult
     from orbitdeck.application.model_recommendation import Health
 
     settings = settings_from_env(
@@ -2751,10 +2751,8 @@ def test_admin_tests_a_few_free_models_of_every_provider(
     )
     manager.cache_model_infos("xkiro", {ProviderModelInfo("vendor/paid", free=False)})
 
-    async def fake_probe(
-        refs: Iterable[str], _lease: object
-    ) -> dict[str, tuple[Health, str]]:
-        return dict.fromkeys(refs, (Health.OK, "answered in 1.0s"))
+    async def fake_probe(refs: Iterable[str], _lease: object) -> dict[str, ProbeResult]:
+        return dict.fromkeys(refs, ProbeResult(Health.OK, "answered in 1.0s", 1.0))
 
     monkeypatch.setattr(admin_routes, "probe_models", fake_probe)
     response = _local_client(app).post("/admin/api/providers/probe", json={})

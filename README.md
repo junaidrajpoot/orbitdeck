@@ -165,7 +165,8 @@ Add your provider keys, open **Lineup** and click **Pick models for me**.
 OrbitDeck looks only at the providers you added and the models they offer you,
 sends the best ones of each provider one tiny test request, and proposes a model for
 Default and for every visible name, plus shared backups and an image model. Names are
-shared out over the providers that answer quickly. Every backup comes from another
+shared out over the providers that answer quickly, fastest first. Providers that allow
+few requests a day, such as OpenRouter, are kept as backups. Every backup comes from another
 provider until all are used, so one outage or used-up limit cannot stop a job. Models
 known to cost money are left out when the provider has others. Models that fail the test are
 skipped and listed. You see the full plan before anything is saved, and **Use this

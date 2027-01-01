@@ -239,6 +239,7 @@ _FEW_REQUESTS = frozenset(
 )
 # Generous free tiers first when families rank the same.
 _PROVIDER_ORDER = {"nvidia_nim": 0, "open_router": 1, "gemini": 2}
+_SPEED_STEP_SECONDS = 2
 _BIG_CONTEXT = 256_000
 _LONG_CONTEXT = 900_000
 _CHAIN_LENGTH = 4
@@ -299,11 +300,26 @@ def _usable(model: OfferedModel, role: Role) -> bool:
     return not (role is Role.LONG and (model.context_window or 0) < _LONG_CONTEXT)
 
 
+def _suitability(model: OfferedModel, role: Role) -> int:
+    """0 when made for the role, 1 for other real work, 2 when neither."""
+    if _family_rank(model, role) is not None:
+        return 0
+    if role in _CAPABLE_ROLES and any(
+        _family_rank(model, other) is not None for other in _CAPABLE_ROLES
+    ):
+        return 1
+    return 2
+
+
 def ranked_for(
-    role: Role, models: Iterable[OfferedModel], health: Mapping[str, Health]
+    role: Role,
+    models: Iterable[OfferedModel],
+    health: Mapping[str, Health],
+    seconds: Mapping[str, float] | None = None,
 ) -> list[OfferedModel]:
     """Usable models for a role, best first; unknown families after known ones."""
     models = list(models)
+    seconds = seconds or {}
     # Where a provider marks its free models, the unmarked ones may cost money.
     marks_free = {model.provider for model in models if model.free}
     scored: list[tuple[tuple[object, ...], OfferedModel]] = []
@@ -326,7 +342,9 @@ def ranked_for(
                     state is Health.REFUSED,
                     state is Health.BUSY,
                     not model.free and model.provider in marks_free,
-                    family is None,
+                    _suitability(model, role),
+                    # Small differences in speed are chance.
+                    int(seconds.get(model.ref, 0) // _SPEED_STEP_SECONDS),
                     family if family is not None else 0,
                     model.free is False,
                     _PROVIDER_ORDER.get(model.provider, 3),
@@ -429,9 +447,14 @@ def _lead(
     Slots sharing a role spread over the best group only, so a slow model
     never leads while a quick capable one is available.
     """
+    fit = [m for m in quick if _fits_role(m, role)]
+    useful = [m for m in quick if _can_lead(m, role)]
+    for group in (fit, useful) if role in _CAPABLE_ROLES else (useful,):
+        if lasting := _lasting(group):
+            return lasting[spread % len(lasting)]
     if role in _CAPABLE_ROLES:
         groups = [
-            [m for m in quick if _fits_role(m, role)],
+            fit,
             [m for m in slow if _fits_role(m, role)],
             [m for m in quick if not _SMALL.search(m.name)],
             [m for m in slow if not _SMALL.search(m.name)],
@@ -447,16 +470,24 @@ def _fits_role(model: OfferedModel, role: Role) -> bool:
     return _family_rank(model, role) is not None and not _SMALL.search(model.name)
 
 
+def _can_lead(model: OfferedModel, role: Role) -> bool:
+    if role not in _CAPABLE_ROLES:
+        return True
+    return _suitability(model, role) < 2 and not _SMALL.search(model.name)
+
+
+def _lasting(models: Iterable[OfferedModel]) -> list[OfferedModel]:
+    return [model for model in models if model.provider not in _FEW_REQUESTS]
+
+
 def _leads(
     role: Role, primary: OfferedModel, quick: Sequence[OfferedModel]
 ) -> tuple[str, ...]:
     """One quick, capable model per provider, those made for the role first."""
-    able = [m for m in quick if role not in _CAPABLE_ROLES or not _SMALL.search(m.name)]
-    able.sort(key=lambda m: _family_rank(m, role) is None)
+    able = [m for m in quick if _can_lead(m, role)]
     leads: list[OfferedModel] = []
     _pick_new_providers(able, leads, len(able))
-    lasting = [m for m in leads if m.provider not in _FEW_REQUESTS]
-    return tuple(m.ref for m in lasting or leads or [primary])
+    return tuple(m.ref for m in _lasting(leads) or leads or [primary])
 
 
 def _chain(
@@ -511,14 +542,17 @@ def _chain(
 
 
 def recommend(
-    models: Iterable[OfferedModel], health: Mapping[str, Health] | None = None
+    models: Iterable[OfferedModel],
+    health: Mapping[str, Health] | None = None,
+    seconds: Mapping[str, float] | None = None,
 ) -> Recommendation:
+    """Plan every slot; ``seconds`` is how fast each tested model answered."""
     offered = [m for m in models if "/" in m.ref]
     health = health or {}
     plans: list[SlotPlan] = []
     values: JsonObject = {}
     for slot in SLOTS:
-        ranked = ranked_for(slot.role, offered, health)
+        ranked = ranked_for(slot.role, offered, health, seconds)
         last = (
             []
             if slot.role in {Role.LONG, Role.VISION}

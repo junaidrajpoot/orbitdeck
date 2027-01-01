@@ -7,6 +7,7 @@ from orbitdeck.application.lineup import recommended_lineup
 from orbitdeck.application.model_recommendation import (
     Health,
     OfferedModel,
+    Role,
     recommend,
     without_paid_extras,
 )
@@ -307,3 +308,37 @@ def test_models_marked_free_lead_over_unmarked_ones_of_that_provider() -> None:
         "opencode_zen/glm-5.3"
     )
     assert "opencode_zen/glm-5.3" not in plans["Sonnet"].leads
+
+
+OPENROUTER_GLM = OfferedModel("open_router/z-ai/glm-5.3:free", 1_000_000, free=True)
+
+
+def test_the_provider_that_answers_fastest_leads() -> None:
+    seconds = {model.ref: 7.0 for model in OTHERS} | {"sealion/z-ai/glm-5.3": 1.1}
+    sonnet = next(
+        plan
+        for plan in recommend(OTHERS, {}, seconds).slots
+        if plan.slot.label == "Sonnet"
+    )
+    assert sonnet.model == sonnet.leads[0] == "sealion/z-ai/glm-5.3"
+
+
+def test_openrouter_is_a_backup_even_when_it_is_fastest() -> None:
+    models = [OPENROUTER_GLM, *OTHERS]
+    seconds = {model.ref: 5.0 for model in OTHERS} | {OPENROUTER_GLM.ref: 0.5}
+    for plan in recommend(models, {}, seconds).slots:
+        if plan.slot.role in {Role.PLANNER, Role.CODER}:
+            assert _provider(plan.model or "") != "open_router"
+            assert "open_router" not in {_provider(ref) for ref in plan.leads}
+            assert plan.fallbacks[0] == OPENROUTER_GLM.ref
+    _rec, plans = _plan([OPENROUTER_GLM])
+    assert plans["Default"].model == OPENROUTER_GLM.ref
+
+
+def test_an_image_model_never_stands_behind_a_coding_name() -> None:
+    omni = OfferedModel("xkiro/qwen/qwen3-omni-flash:free", 1_000_000, free=True)
+    coder = OfferedModel("xkiro/qwen/qwen3-coder-plus:free", 1_000_000, free=True)
+    _rec, plans = _plan([omni, coder])
+    for label in ("Default", "Opus", "Fable", "Sonnet", "GPT-6.3 Astra"):
+        assert plans[label].leads == (coder.ref,)
+        assert plans[label].model == coder.ref

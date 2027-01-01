@@ -11,6 +11,7 @@ import re
 import uuid
 from collections.abc import Iterable
 from dataclasses import replace
+from typing import NamedTuple
 
 from loguru import logger
 
@@ -51,6 +52,13 @@ _NEEDS_PAYMENT = re.compile(
 )
 
 
+class ProbeResult(NamedTuple):
+    state: Health
+    reason: str
+    # How long the first output took, when there was one.
+    seconds: float | None = None
+
+
 def _probe_request(ref: str) -> MessagesRequest:
     return MessagesRequest.model_validate(
         {
@@ -63,9 +71,9 @@ def _probe_request(ref: str) -> MessagesRequest:
 
 async def _probe_one(
     ref: str, lease: RequestRuntimeLease, router: ModelRouter
-) -> tuple[Health, str]:
+) -> ProbeResult:
     if supports_native_messages(ref.partition("/")[0]):
-        return Health.OK, "not tested (native Anthropic route)"
+        return ProbeResult(Health.OK, "not tested (native Anthropic route)")
     executor = ProviderExecutor(
         lambda provider_id, key: resolve_provider(provider_id, key, lease=lease),
         token_counter=get_token_count,
@@ -111,30 +119,34 @@ async def _probe_one(
         if answered:
             seconds = asyncio.get_running_loop().time() - started
             if seconds > FAST_ANSWER_SECONDS:
-                return Health.BUSY, f"slow: answered in {seconds:.0f}s"
-            return Health.OK, f"answered in {seconds:.1f}s"
-        return Health.BROKEN, "returned nothing"
+                return ProbeResult(
+                    Health.BUSY, f"slow: answered in {seconds:.0f}s", seconds
+                )
+            return ProbeResult(Health.OK, f"answered in {seconds:.1f}s", seconds)
+        return ProbeResult(Health.BROKEN, "returned nothing")
     except TimeoutError:
-        return Health.REFUSED, f"no answer within {PROBE_TIMEOUT_SECONDS:.0f}s"
+        return ProbeResult(
+            Health.REFUSED, f"no answer within {PROBE_TIMEOUT_SECONDS:.0f}s"
+        )
     except ExecutionFailure as failure:
         if failure.status_code == 402 or _NEEDS_PAYMENT.search(failure.message):
-            return Health.BROKEN, "needs payment"
+            return ProbeResult(Health.BROKEN, "needs payment")
         state = (
             Health.REFUSED
             if failure.retryable or failure.kind in _BUSY_KINDS
             else Health.BROKEN
         )
-        return state, failure.kind.value.replace("_", " ")
+        return ProbeResult(state, failure.kind.value.replace("_", " "))
     except ApplicationError as error:
-        return Health.BROKEN, error.message
+        return ProbeResult(Health.BROKEN, error.message)
     except Exception as exc:  # A probe must never break the recommendation.
         logger.warning("Model probe failed: ref={} error={}", ref, type(exc).__name__)
-        return Health.BROKEN, type(exc).__name__
+        return ProbeResult(Health.BROKEN, type(exc).__name__)
 
 
 async def probe_models(
     refs: Iterable[str], lease: RequestRuntimeLease
-) -> dict[str, tuple[Health, str]]:
+) -> dict[str, ProbeResult]:
     """Probe each model once; providers in parallel, each at its own pace.
 
     A provider admits only PROVIDER_MAX_CONCURRENCY requests at once, so more
@@ -145,11 +157,11 @@ async def probe_models(
     per_provider = max(1, lease.settings.provider_max_concurrency)
     gates: dict[str, asyncio.Semaphore] = {}
 
-    async def run(ref: str) -> tuple[str, tuple[Health, str]]:
+    async def run(ref: str) -> tuple[str, ProbeResult]:
         gate = gates.setdefault(ref.partition("/")[0], asyncio.Semaphore(per_provider))
         async with gate:
             result = await _probe_one(ref, lease, router)
-            if result == (Health.REFUSED, _RATE_LIMITED):
+            if result == ProbeResult(Health.REFUSED, _RATE_LIMITED):
                 await asyncio.sleep(RETRY_PAUSE_SECONDS)
                 result = await _probe_one(ref, lease, router)
             return ref, result

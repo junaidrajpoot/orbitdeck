@@ -446,6 +446,7 @@ async def recommend_models(
     )
     health: dict[str, Health] = {}
     reasons: dict[str, str] = {}
+    seconds: dict[str, float] = {}
     plan = recommend(offered)
     if probe and plan.values:
         lease = await services.requests.acquire()
@@ -468,13 +469,15 @@ async def recommend_models(
                     break
                 results = await probe_models(pending, lease)
                 tested.update(results)
-                for ref, (state, reason) in results.items():
-                    health[ref] = state
-                    reasons[ref] = reason
-                plan = recommend(offered, health)
+                for ref, result in results.items():
+                    health[ref] = result.state
+                    reasons[ref] = result.reason
+                    if result.seconds is not None:
+                        seconds[ref] = result.seconds
+                plan = recommend(offered, health, seconds)
             # Suggest only what was actually tested.
             offered = [model for model in offered if model.ref in tested]
-            plan = recommend(offered, health)
+            plan = recommend(offered, health, seconds)
         finally:
             await lease.release()
     values, rows = recommended_lineup(settings, plan)
@@ -516,8 +519,8 @@ async def probe_providers(
                     "models": [
                         {
                             "ref": ref,
-                            "status": str(results[ref][0]),
-                            "reason": results[ref][1],
+                            "status": str(results[ref].state),
+                            "reason": results[ref].reason,
                         }
                         for ref in refs
                     ],
