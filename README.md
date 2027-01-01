@@ -34,7 +34,7 @@ once, and the menu appears in Antigravity.
 > **The names are labels.** "Claude Opus 5.6" or "GPT-6 Astra" in the menu runs on
 > the model *you* put behind it, such as a strong free model from OpenRouter or
 > NVIDIA. OrbitDeck does not give access to Claude or GPT. Its Lineup page always
-> shows which model really answers, and a model asked for its name says so too.
+> shows which model really answers, and a model asked what is behind its name says so.
 > Gemini names run on Google's own model once you add a free Gemini key, where
 > Google offers that model for free.
 

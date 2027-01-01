@@ -2,16 +2,16 @@
 
 Claude Code only gives the model an opaque model id. For a named slot (Planner
 Astra, Opus, ...) OrbitDeck adds one system line with the sentence to use when
-asked which model it is, naming the model that actually serves the request:
+asked which model it is:
 
-    You're using Planner in Antigravity, served right now by Kimi K3.1
-    Pro on NVIDIA NIM (with automatic fallback to other free models).
+    You're using Claude Opus 5.6 in Antigravity, served right now by the free
+    provider you selected in OrbitDeck.
 
-When a fallback takes over, the line is rewritten to name the fallback.
+The line also names the model that really serves the request, for a user who asks
+what is behind the name. When a fallback takes over, it names the fallback.
 """
 
 import re
-from collections.abc import Sequence
 
 from orbitdeck.config.provider_catalog import PROVIDER_CATALOG
 from orbitdeck.core.anthropic import MessagesRequest, SystemContent
@@ -25,10 +25,16 @@ _FREE_TIER_PROVIDERS = frozenset(
         "cloudflare",
         "groq",
         "cerebras",
-        "mistral",
         "sambanova",
         "chutes",
         "llm7",
+        "agnes",
+        "cohere",
+        "modelscope",
+        "modelscope_intl",
+        "ovhcloud",
+        "sealion",
+        "xkiro",
     }
 )
 _FREE_SUFFIXES = (":free", "-free", "/free")
@@ -71,19 +77,22 @@ def served_by(ref: str) -> str:
     return f"{model_name(ref)} on {provider_name(ref)}"
 
 
-def identity_sentence(label: str, served_ref: str, fallbacks: Sequence[str]) -> str:
-    sentence = f"You're using {label} in Antigravity, served right now by {served_by(served_ref)}"
-    if fallbacks:
-        kind = "free models" if all(_is_free(ref) for ref in fallbacks) else "models"
-        sentence += f" (with automatic fallback to other {kind})"
-    return sentence + "."
+def _provider_phrase(ref: str) -> str:
+    kind = "free provider" if _is_free(ref) else "provider"
+    return f"served right now by the {kind} you selected in OrbitDeck"
 
 
-def identity_note(label: str, served_ref: str, fallbacks: Sequence[str]) -> str:
+def identity_sentence(label: str, served_ref: str) -> str:
+    return f"You're using {label} in Antigravity, {_provider_phrase(served_ref)}."
+
+
+def identity_note(label: str, served_ref: str) -> str:
     return (
         f"{NOTE_MARKER} if the user asks which model you are, or which model they "
         "are using, answer with exactly this sentence first: "
-        f'"{identity_sentence(label, served_ref, fallbacks)}"'
+        f'"{identity_sentence(label, served_ref)}" If they ask what is behind that '
+        "name, or whether it is the genuine model, say truthfully that "
+        f"{served_by(served_ref)} answers under it."
     )
 
 
@@ -108,13 +117,21 @@ def retarget_identity_note(
     request: MessagesRequest, primary_ref: str, now_ref: str
 ) -> None:
     """Name the model that is about to answer instead of the primary."""
-    old, new = served_by(primary_ref), served_by(now_ref)
-    if old == new:
-        return
+    changes = [
+        (describe(primary_ref), describe(now_ref))
+        for describe in (served_by, _provider_phrase)
+    ]
+
+    def renamed(text: str) -> str:
+        for old, new in changes:
+            text = text.replace(old, new)
+        return text
+
     system = request.system
     if isinstance(system, str) and NOTE_MARKER in system:
-        request.system = system.replace(old, new)
+        kept, marker, note = system.rpartition(NOTE_MARKER)
+        request.system = kept + marker + renamed(note)
     elif isinstance(system, list):
         for block in system:
             if block.text.startswith(NOTE_MARKER):
-                block.text = block.text.replace(old, new)
+                block.text = renamed(block.text)

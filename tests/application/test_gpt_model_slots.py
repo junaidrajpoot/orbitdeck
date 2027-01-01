@@ -254,9 +254,11 @@ def test_slot_requests_tell_the_model_its_slot_and_real_model() -> None:
     assert isinstance(system, str)
     assert system.startswith("Base prompt.")
     assert (
-        "You're using GPT-6.3 Astra in Antigravity, served right now by "
-        "Gemini Flash Latest on Gemini." in system
+        "You're using GPT-6.3 Astra in Antigravity, served right now by the free "
+        "provider you selected in OrbitDeck." in system
     )
+    # Asked what is behind the name, it still tells the truth.
+    assert "say truthfully that Gemini Flash Latest on Gemini answers" in system
 
 
 def test_block_system_prompts_keep_their_blocks() -> None:
@@ -287,24 +289,19 @@ def test_direct_model_requests_get_no_note() -> None:
     assert routed.request.system == "Base."
 
 
-def test_identity_sentence_names_provider_model_and_fallback_kind() -> None:
+def test_identity_sentence_says_free_only_for_free_providers() -> None:
     from orbitdeck.application.slot_identity import identity_sentence
 
-    assert identity_sentence(
-        "Claude Opus 5.6",
-        "nvidia_nim/moonshotai/kimi-k3.1-pro",
-        ["open_router/z-ai/glm-5.3:free", "cloudflare/@cf/openai/gpt-oss-120b"],
-    ) == (
-        "You're using Claude Opus 5.6 in Antigravity, served right now by Kimi K3.1 "
-        "Pro on NVIDIA NIM (with automatic fallback to other free models)."
-    )
-    assert identity_sentence(
-        "GPT-6 Luna",
-        "nvidia_nim/nvidia/nemotron-3-ultra-550b-a55b",
-        ["open_router/vendor/paid-model"],
-    ).endswith(
-        "Nemotron 3 Ultra 550B A55B on NVIDIA NIM (with automatic fallback to other models)."
-    )
+    start = "You're using Claude Opus 5.6 in Antigravity, served right now by the "
+    for ref, kind in (
+        ("nvidia_nim/moonshotai/kimi-k3.1-pro", "free provider"),
+        ("agnes/agnes-3.0-pro", "free provider"),
+        ("open_router/z-ai/glm-5.3:free", "free provider"),
+        ("open_router/vendor/paid-model", "provider"),
+    ):
+        assert identity_sentence("Claude Opus 5.6", ref) == (
+            f"{start}{kind} you selected in OrbitDeck."
+        )
 
 
 def test_fallback_answers_under_its_own_name() -> None:
@@ -313,7 +310,7 @@ def test_fallback_answers_under_its_own_name() -> None:
     router = ModelRouter(
         _settings(
             MODEL_GPT_6_3_ASTRA="nvidia_nim/moonshotai/kimi-k3.1-pro",
-            MODEL_FALLBACKS_GPT_6_3_ASTRA="open_router/z-ai/glm-5.3:free",
+            MODEL_FALLBACKS_GPT_6_3_ASTRA="open_router/z-ai/glm-5.3",
         )
     )
     routed = router.resolve_messages_request(
@@ -321,8 +318,10 @@ def test_fallback_answers_under_its_own_name() -> None:
     )
     request = routed.request.model_copy(deep=True)
     retarget_identity_note(
-        request, "nvidia_nim/moonshotai/kimi-k3.1-pro", "open_router/z-ai/glm-5.3:free"
+        request, "nvidia_nim/moonshotai/kimi-k3.1-pro", "open_router/z-ai/glm-5.3"
     )
     assert isinstance(request.system, str)
-    assert "served right now by GLM 5.3 on OpenRouter" in request.system
+    assert "GLM 5.3 on OpenRouter answers" in request.system
+    assert "Kimi" not in request.system
+    assert "served right now by the provider you selected" in request.system
     assert request.system.count("OrbitDeck note:") == 1

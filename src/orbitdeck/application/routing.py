@@ -538,9 +538,5 @@ def _add_slot_identity(request: MessagesRequest, resolved: ResolvedModelRoute) -
     label = name.label if name is not None else slot.label if slot is not None else ""
     set_identity_note(
         request,
-        identity_note(
-            label,
-            resolved.primary.provider_model_ref,
-            [candidate.target.provider_model_ref for candidate in resolved.fallbacks],
-        ),
+        identity_note(label, resolved.primary.provider_model_ref),
     )
