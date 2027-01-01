@@ -45,8 +45,13 @@ from .routing import (
     RoutedMessagesRequest,
     RoutedNativeMessagesRequest,
     RoutedResponsesRequest,
+    menu_label,
 )
-from .slot_identity import retarget_identity_note
+from .slot_identity import (
+    add_chat_identity_note,
+    identity_note,
+    retarget_identity_note,
+)
 from .usage import record_usage
 
 ResponsesTokenCounter = Callable[[OpenAIResponsesRequest], int]
@@ -367,6 +372,11 @@ class ProviderExecutor:
                 model=target.provider_model,
                 preference=candidate.reasoning_preference,
             )
+            label = menu_label(routed.resolved.original_model)
+            if label is not None:
+                add_chat_identity_note(
+                    request, identity_note(label, target.provider_model_ref)
+                )
             return provider.stream_chat(
                 request,
                 self._call(

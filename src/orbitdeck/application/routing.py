@@ -50,6 +50,7 @@ from .reasoning import (
     resolve_responses_reasoning_policy,
 )
 from .slot_identity import identity_note, set_identity_note
+from .title_requests import clarify_title_request
 
 _ONE_M_SUFFIX = "[1m]"
 
@@ -486,10 +487,12 @@ class ModelRouter:
 
     def resolve_chat_request(self, request: ChatRequest) -> RoutedChatRequest:
         resolved = self.resolve(request.model)
+        routed = request.model_copy(
+            update={"model": resolved.primary.provider_model}, deep=True
+        )
+        clarify_title_request(routed)
         return RoutedChatRequest(
-            request=request.model_copy(
-                update={"model": resolved.primary.provider_model}, deep=True
-            ),
+            request=routed,
             resolved=resolved,
             reasoning=resolve_chat_reasoning_policy(
                 request, resolved.reasoning_preference
@@ -528,15 +531,20 @@ def newest_message_has_image(messages: object) -> bool:
     return _has_image(_field(messages[-1], "content"))
 
 
-def _add_slot_identity(request: MessagesRequest, resolved: ResolvedModelRoute) -> None:
-    """Tell the model which slot it answers for and what really serves it."""
-    requested = decode_slot_alias(resolved.original_model) or resolved.original_model
+def menu_label(original_model: str) -> str | None:
+    """The name a request was made under, if it was one of OrbitDeck's own."""
+    requested = decode_slot_alias(original_model) or original_model
     name, slot = match_lineup_name(requested), match_model_slot(requested)
     # Picker names and the GPT slots; plain Claude ids stay untouched.
     if name is None and (slot is None or slot not in GPT_SLOTS):
-        return
-    label = name.label if name is not None else slot.label if slot is not None else ""
-    set_identity_note(
-        request,
-        identity_note(label, resolved.primary.provider_model_ref),
-    )
+        return None
+    return name.label if name is not None else slot.label if slot is not None else None
+
+
+def _add_slot_identity(request: MessagesRequest, resolved: ResolvedModelRoute) -> None:
+    """Tell the model which slot it answers for and what really serves it."""
+    label = menu_label(resolved.original_model)
+    if label is not None:
+        set_identity_note(
+            request, identity_note(label, resolved.primary.provider_model_ref)
+        )

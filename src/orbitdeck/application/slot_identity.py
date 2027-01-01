@@ -15,6 +15,8 @@ import re
 
 from orbitdeck.config.provider_catalog import PROVIDER_CATALOG
 from orbitdeck.core.anthropic import MessagesRequest, SystemContent
+from orbitdeck.core.chat_completions.request import ChatRequest
+from orbitdeck.core.json_types import JsonObject, JsonValue
 
 NOTE_MARKER = "OrbitDeck note:"
 # Providers whose models are free-tier unless named otherwise.
@@ -38,6 +40,15 @@ _FREE_TIER_PROVIDERS = frozenset(
     }
 )
 _FREE_SUFFIXES = (":free", "-free", "/free")
+# Antigravity wraps what the user typed, and adds its own notes after it.
+_USER_REQUEST = re.compile(r"<USER_REQUEST>(.*?)</USER_REQUEST>", re.S)
+_ASKS_FOR_MODEL = re.compile(
+    r"\bmod[eè]l+[eo]?s?\b|\bllm\b|who (are|made|built) you"
+    r"|\b(are|r) (you|u) (really |actually )?(claude|gpt|chatgpt|gemini|opus|sonnet)",
+    re.I,
+)
+# Longer messages that mention a model are about the user's work.
+_LONGEST_QUESTION = 200
 _UPPER_WORDS = {"ai", "vl", "gpt", "oss", "glm", "llm", "it"}
 
 
@@ -89,7 +100,8 @@ def identity_sentence(label: str, served_ref: str) -> str:
 def identity_note(label: str, served_ref: str) -> str:
     return (
         f"{NOTE_MARKER} if the user asks which model you are, or which model they "
-        "are using, answer with exactly this sentence first: "
+        "are using, do not introduce yourself another way. Answer with exactly this "
+        "sentence first: "
         f'"{identity_sentence(label, served_ref)}" If they ask what is behind that '
         "name, or whether it is the genuine model, say truthfully that "
         f"{served_by(served_ref)} answers under it."
@@ -111,6 +123,49 @@ def set_identity_note(request: MessagesRequest, note: str) -> None:
             *(block for block in system if not block.text.startswith(NOTE_MARKER)),
             SystemContent(type="text", text=note),
         ]
+
+
+def _text(content: JsonValue) -> str:
+    if isinstance(content, str):
+        return content
+    if not isinstance(content, list):
+        return ""
+    texts = [part.get("text") for part in content if isinstance(part, dict)]
+    return "\n".join(text for text in texts if isinstance(text, str))
+
+
+def _with_note(message: JsonObject, note: str) -> JsonObject:
+    content = message.get("content")
+    if isinstance(content, list):
+        return {**message, "content": [*content, {"type": "text", "text": note}]}
+    return {**message, "content": f"{_text(content)}\n\n{note}"}
+
+
+def _asks_for_model(message: JsonObject) -> bool:
+    text = _text(message.get("content"))
+    typed = _USER_REQUEST.search(text)
+    question = (typed[1] if typed else text).strip()
+    return len(question) <= _LONGEST_QUESTION and bool(_ASKS_FOR_MODEL.search(question))
+
+
+def add_chat_identity_note(request: ChatRequest, note: str) -> None:
+    """Add the note for Antigravity, which talks Chat Completions.
+
+    Its system prompt is long, and small models overlook a line at the end. So
+    the note also goes beside a question about the model. Requests without tools
+    are background work, such as titles, where the line would only confuse.
+    """
+    if not request.tools:
+        return
+    messages = list(request.messages)
+    if messages[0].get("role") in {"system", "developer"}:
+        messages[0] = _with_note(messages[0], note)
+    else:
+        messages.insert(0, {"role": "system", "content": note})
+    newest = messages[-1]
+    if newest.get("role") == "user" and _asks_for_model(newest):
+        messages[-1] = _with_note(newest, note)
+    request.messages = messages
 
 
 def retarget_identity_note(
