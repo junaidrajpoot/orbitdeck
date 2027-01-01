@@ -23,10 +23,6 @@
   <em>Independent open-source project. Not affiliated with or endorsed by Google, Anthropic or OpenAI. Antigravity, Gemini, Claude and GPT are trademarks of their owners.</em>
 </p>
 
-<!-- rebrand:attribution:start -->
-> **OrbitDeck** is a fork of [GravityRoute](https://github.com/junaidrajpoot/gravityroute), which comes from [AnyRoute CC](https://github.com/junaidrajpoot/anyroute), itself a fork of [free-claude-code](https://github.com/Alishahryar1/free-claude-code) by Ali Khokhar and contributors. All are licensed under the GNU AGPL v3. The list of free providers was compared with the MIT-licensed [FreeLLMAPI](https://github.com/tashfeenahmed/freellmapi). See [LICENSE](LICENSE); the source of every release is available in this repository.
-<!-- rebrand:attribution:end -->
-
 **OrbitDeck** lets you use **Google Antigravity free** of API charges with free-tier
 models from OpenRouter, NVIDIA NIM, Gemini and more. Its menu has **Opus 5.6**,
 **Sonnet 5.6**, **Fable 5.2** and **GPT-6.3 Astra** choices, plus the Gemini names,
@@ -240,8 +236,7 @@ Run:
 od-server
 ```
 
-OrbitDeck listens on `http://127.0.0.1:8917`, a port chosen so it can run next to
-AnyRoute CC (8462) and other local gateways. To change it, set **Port** under **Settings**.
+OrbitDeck listens on `http://127.0.0.1:8917`. To change it, set **Port** under **Settings**.
 
 If the Admin page doesn't open by itself, go to
 [http://127.0.0.1:8917/admin](http://127.0.0.1:8917/admin). When using
@@ -626,4 +621,6 @@ See [MAINTAINERS.md](MAINTAINERS.md) for the project's maintainers and their are
 
 ## License
 
-GNU Affero General Public License version 3 only (`AGPL-3.0-only`). See [LICENSE](LICENSE) for details.
+GNU Affero General Public License version 3 only (`AGPL-3.0-only`). OrbitDeck is a modified
+version of earlier AGPL software, changed since December 2026. See
+[LICENSE](LICENSE) for the copyright notice and terms.
