@@ -539,6 +539,8 @@ pre { margin: 12px 0 0; padding: 14px 16px; border-radius: var(--radius-in); bac
 
 .auto-set-dialog { width: min(1040px, calc(100vw - 32px)); }
 .auto-set-plan { overflow-x: auto; }
+.provider-test-actions { justify-content: flex-end; margin-bottom: 14px; }
+.provider-test-models { display: grid; gap: 4px; padding: 0; list-style: none; }
 .auto-set-table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
 .auto-set-table :is(th, td) { padding: 11px 8px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
 .auto-set-table th { color: var(--text-strong); font-weight: 600; }

@@ -7,7 +7,7 @@ const MAKERS = {
 const LINEUP_OFF = "off";
 const LINEUP_UNSET = "None";
 const DEFAULT_ENTRY = "default";
-const lineup = { rows: [], providerModels: [], picked: DEFAULT_ENTRY, request: 0 };
+const lineup = { rows: [], providerModels: [], menuLimit: 32, picked: DEFAULT_ENTRY, request: 0 };
 
 function menuIcon(file, company) {
   const icon = document.createElement("img");
@@ -66,10 +66,11 @@ function lineupAnswer(row) {
 async function refreshLineup() {
   const request = ++lineup.request;
   try {
-    const { names, provider_models: providerModels } = await api("/admin/api/lineup");
+    const { names, provider_models: providerModels, menu_limit: menuLimit } = await api("/admin/api/lineup");
     if (request !== lineup.request) return;
     lineup.rows = names;
     lineup.providerModels = providerModels;
+    lineup.menuLimit = menuLimit;
     renderLineup();
   } catch (error) {
     byId("lineupGroups").textContent = `Could not load the lineup: ${error.message}`;
@@ -166,16 +167,31 @@ function providerModelsShown() {
   return !field || field.checked;
 }
 
+// Antigravity drops everything past its limit, so the best of each provider go in.
+function fittingProviderModels() {
+  if (!providerModelsShown()) return [];
+  const room = lineup.menuLimit - 1 - lineup.rows.filter(lineupVisible).length;
+  return lineup.providerModels.filter((model) => model.turn < room);
+}
+
+function providerModelsNote() {
+  const count = lineup.providerModels.length;
+  if (!count) return "Models from your providers appear here once you add a key.";
+  const offer = `Your providers offer ${count} chat model${count === 1 ? "" : "s"}.`;
+  if (!providerModelsShown()) return `${offer} They are left out of the menu.`;
+  const fitting = fittingProviderModels().length;
+  if (fitting === count) return `${offer} They are listed after the names.`;
+  return `${offer} Antigravity shows ${lineup.menuLimit} entries at most, so the best ${fitting} are listed, shared between your providers. Hide names you do not use to make room for more, or pick any model behind a name.`;
+}
+
 // The menu in Antigravity's order: Default, the names, then provider models.
 function menuEntries() {
   const entries = [{ id: DEFAULT_ENTRY, label: "Default", icon: () => menuIcon("../app-icon.svg", "OrbitDeck") }];
   for (const row of lineup.rows.filter(lineupVisible)) {
     entries.push({ id: row.id, label: row.label, icon: () => makerIcon(row.maker) });
   }
-  if (providerModelsShown()) {
-    for (const model of lineup.providerModels) {
-      entries.push({ id: model.ref, label: model.label, icon: () => providerIcon(model.provider), fromProvider: true });
-    }
+  for (const model of fittingProviderModels()) {
+    entries.push({ id: model.ref, label: model.label, icon: () => providerIcon(model.provider), fromProvider: true });
   }
   return entries;
 }
@@ -206,10 +222,7 @@ function renderPicker() {
   const label = document.createElement("span");
   label.textContent = current.label;
   byId("pickerCurrent").replaceChildren(current.icon(), label);
-  const count = lineup.providerModels.length;
-  byId("providerModelsNote").textContent = count
-    ? `Your providers offer ${count} chat model${count === 1 ? "" : "s"}. ${providerModelsShown() ? "They are listed after the names." : "They are left out of the menu."}`
-    : "Models from your providers appear here once you add a key.";
+  byId("providerModelsNote").textContent = providerModelsNote();
 }
 
 function pickEntry(id) {

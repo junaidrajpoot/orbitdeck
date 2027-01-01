@@ -212,6 +212,9 @@
           <p id="providerSearchEmpty" class="provider-search-empty" hidden>
             No providers match. Try a shorter name, or add a custom provider.
           </p>
+          <div class="panel-actions provider-test-actions">
+            <button id="openProviderTest" class="secondary-button" type="button">Test my providers</button>
+          </div>
           <div id="providerGroups"></div>
         </section>
 
@@ -314,6 +317,20 @@
         <button id="applyAutoSet" class="primary-button" type="button" disabled>Use this setup</button>
       </div>
     </dialog>
+    <dialog id="providerTestDialog" class="integration-dialog auto-set-dialog" aria-labelledby="providerTestTitle" aria-describedby="providerTestDescription">
+      <div class="section-heading">
+        <h3 id="providerTestTitle">Test my providers</h3>
+        <button id="closeProviderTest" class="ghost-button" type="button" aria-label="Close">×</button>
+      </div>
+      <p id="providerTestDescription">
+        Sends one tiny request to up to three models of every provider you added. Models known to cost money are left out.
+      </p>
+      <p id="providerTestStatus" class="message-area" role="status"></p>
+      <div id="providerTestResults" class="auto-set-plan"></div>
+      <div class="provider-dialog-footer">
+        <button id="runProviderTest" class="secondary-button" type="button">Test again</button>
+      </div>
+    </dialog>
     <dialog id="providerDialog" class="integration-dialog provider-dialog" aria-labelledby="providerDialogTitle">
       <div class="section-heading">
         <h3 id="providerDialogTitle"></h3>
@@ -337,6 +354,7 @@
     <script src="/admin/assets/__OD_VERSION__/lineup.js"></script>
     <script src="/admin/assets/__OD_VERSION__/dashboard.js"></script>
     <script src="/admin/assets/__OD_VERSION__/plugins.js"></script>
+    <script src="/admin/assets/__OD_VERSION__/provider_test.js"></script>
     <script src="/admin/assets/__OD_VERSION__/admin.js"></script>
   </body>
 </html>

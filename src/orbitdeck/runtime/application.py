@@ -10,6 +10,7 @@ from dataclasses import replace
 from loguru import logger
 
 from orbitdeck.application.antigravity_models import (
+    MENU_LIMIT,
     describe_lineup,
     describe_provider_models,
 )
@@ -263,6 +264,7 @@ class ApplicationRuntime:
         """Each picker name with the model that really answers for it."""
         return {
             "names": describe_lineup(self.settings, self.provider_manager),
+            "menu_limit": MENU_LIMIT,
             "provider_models": describe_provider_models(
                 self.settings, self.provider_manager
             ),

@@ -2359,6 +2359,7 @@ setupAutoSet();
 setupTheme();
 setupSource();
 setupLineup();
+setupProviderTest();
 
 load().then(showRestartNotice).catch((error) => {
   showMessage(error.message, "error");

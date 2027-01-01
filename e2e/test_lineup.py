@@ -2,7 +2,9 @@
 
 import json
 
-from playwright.sync_api import Page, expect
+from playwright.sync_api import Page, Route, expect
+
+from tests.wire_payload import decode_object
 
 
 def _open(page: Page, admin_base_url: str) -> None:
@@ -57,3 +59,28 @@ def test_a_model_is_chosen_behind_a_name_and_saved(page: Page, admin_base_url: s
     page.get_by_role("option", name="Uses Default", exact=True).click()
     expect(model).to_have_value("")
     expect(row).to_contain_text("Answered by Default")
+
+
+def test_a_long_list_is_cut_to_what_antigravity_shows(page: Page, admin_base_url: str):
+    def many(route: Route) -> None:
+        body = decode_object(route.fetch().text())
+        body["provider_models"] = [
+            {
+                "ref": f"open_router/v/m{index}",
+                "label": f"M{index} (OpenRouter)",
+                "provider": "open_router",
+                "turn": index,
+            }
+            for index in range(60)
+        ]
+        route.fulfill(body=json.dumps(body), content_type="application/json")
+
+    page.route("**/admin/api/lineup", many)
+    _open(page, admin_base_url)
+    entries = page.locator("#pickerList .picker-row")
+    expect(entries).to_have_count(32)
+    note = page.locator("#providerModelsNote")
+    expect(note).to_contain_text("so the best 15 are listed")
+    page.get_by_role("checkbox", name="Show GPT-6 Astra in Antigravity").uncheck()
+    expect(entries).to_have_count(32)
+    expect(note).to_contain_text("so the best 16 are listed")

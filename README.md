@@ -84,6 +84,10 @@ The **Lineup** page is Antigravity's model menu, in this order:
 3. The models your own providers offer. Turn off **Also list my providers' models**
    to leave them out.
 
+Antigravity shows 32 entries at most. When your providers offer more, OrbitDeck
+lists the strongest models of each one, shared evenly. Hide names you do not use to
+make room, or pick any other model behind a name.
+
 The preview on the right shows the menu with company logos. Antigravity draws no icons
 for models added this way, so on a Mac **Connect** adds a small font with the logos to
 your own Fonts folder, and **Disconnect** removes it. Windows and Linux show a coloured
@@ -164,6 +168,12 @@ for every visible name, plus shared backups and an image model. Backups alternat
 between providers, so one outage cannot stop a job. Models that fail the test are
 skipped and listed. You see the full plan before anything is saved, and **Use this
 setup** saves it in one click. Run it again whenever free tiers change.
+
+### Test my providers
+
+**Keys → Test my providers** sends one tiny request to up to three models of every
+provider you added, and shows which answer, how fast, and why the others did not.
+Free tiers get busy at different times, so run it when something feels slow.
 
 ### Free models only, by default
 

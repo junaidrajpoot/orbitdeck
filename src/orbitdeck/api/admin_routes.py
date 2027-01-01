@@ -18,6 +18,7 @@ from fastapi.responses import FileResponse, HTMLResponse, JSONResponse
 from loguru import logger
 from pydantic import BaseModel, Field
 
+from orbitdeck.application.antigravity_models import models_to_test
 from orbitdeck.application.connected_accounts import (
     ConnectedAccountLoginMode,
 )
@@ -63,6 +64,7 @@ _ADMIN_ASSET_FILENAMES = frozenset(
         "lineup.js",
         "dashboard.js",
         "plugins.js",
+        "provider_test.js",
         "form_controls.js",
         "app-icon.svg",
         "model_combobox.js",
@@ -468,6 +470,46 @@ async def recommend_models(
                 ref: {"status": str(health[ref]), "reason": reasons.get(ref, "")}
                 for ref in health
             },
+        }
+    )
+
+
+# Enough to tell a broken provider from one broken model, and still quick.
+_TESTS_PER_PROVIDER = 3
+
+
+@router.post("/admin/api/providers/probe")
+async def probe_providers(
+    request: Request, services: ApiServices = Depends(get_services)
+):
+    """Ask a few models of every saved provider for one word."""
+    require_loopback_admin(request)
+    picked = models_to_test(
+        services.requests.current_settings(), services.requests, _TESTS_PER_PROVIDER
+    )
+    lease = await services.requests.acquire()
+    try:
+        results = await probe_models(
+            [ref for refs in picked.values() for ref in refs], lease
+        )
+    finally:
+        await lease.release()
+    return _no_store(
+        {
+            "providers": [
+                {
+                    "provider": provider,
+                    "models": [
+                        {
+                            "ref": ref,
+                            "status": str(results[ref][0]),
+                            "reason": results[ref][1],
+                        }
+                        for ref in refs
+                    ],
+                }
+                for provider, refs in picked.items()
+            ]
         }
     )
 

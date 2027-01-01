@@ -2728,3 +2728,49 @@ def test_admin_recommend_can_skip_testing(monkeypatch: pytest.MonkeyPatch) -> No
     )
     assert response.status_code == 200
     assert response_object(response)["tested"] is False
+
+
+def test_admin_tests_a_few_free_models_of_every_provider(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from orbitdeck.api import admin_routes
+    from orbitdeck.application.model_recommendation import Health
+
+    settings = settings_from_env(
+        {
+            "MODEL": "nvidia_nim/vendor/never-discovered",
+            "OPENROUTER_API_KEY": normalize_api_keys("open-router-key"),
+            "XKIRO_API_KEY": normalize_api_keys("xkiro-key"),
+        }
+    )
+    app = create_test_app(settings)
+    manager = provider_manager_for_app(app)
+    manager.cache_model_infos(
+        "open_router",
+        {ProviderModelInfo(f"vendor/model-{index}", free=True) for index in range(9)},
+    )
+    manager.cache_model_infos("xkiro", {ProviderModelInfo("vendor/paid", free=False)})
+
+    async def fake_probe(
+        refs: Iterable[str], _lease: object
+    ) -> dict[str, tuple[Health, str]]:
+        return dict.fromkeys(refs, (Health.OK, "answered in 1.0s"))
+
+    monkeypatch.setattr(admin_routes, "probe_models", fake_probe)
+    response = _local_client(app).post("/admin/api/providers/probe", json={})
+
+    assert response.status_code == 200
+    assert response_object(response)["providers"] == [
+        {
+            "provider": "open_router",
+            "models": [
+                {
+                    "ref": f"open_router/vendor/model-{index}",
+                    "status": "ok",
+                    "reason": "answered in 1.0s",
+                }
+                for index in (8, 7, 6)  # Higher versions first.
+            ],
+        },
+        {"provider": "xkiro", "models": []},
+    ]

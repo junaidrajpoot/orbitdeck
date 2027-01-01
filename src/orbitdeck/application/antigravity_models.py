@@ -1,9 +1,11 @@
 """The model list OrbitDeck gives Antigravity, built from the saved lineup.
 
-Default comes first, then every visible name, then the saved providers' models. Entry ids stay the same when
-the model behind a name changes, so the choice made in Antigravity keeps working.
+Default comes first, then every visible name, then the saved providers' models.
+Entry ids stay the same when the model behind a name changes, so the choice made
+in Antigravity keeps working.
 """
 
+from collections.abc import Sequence
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
@@ -19,7 +21,7 @@ from .model_catalog import (
     context_window_for_client,
     read_model_catalog,
 )
-from .model_recommendation import is_chat_model
+from .model_recommendation import OfferedModel, Role, is_chat_model, ranked_for
 from .slot_identity import model_name, provider_name
 
 if TYPE_CHECKING:
@@ -29,6 +31,8 @@ if TYPE_CHECKING:
 
 # Antigravity caps the output of models it does not know unless told otherwise.
 _DEFAULT_OUTPUT_TOKENS = 65_536
+# Antigravity shows the first 32 added models and silently drops the others.
+MENU_LIMIT = 32
 # Antigravity uses these tiers for background work such as titles and subagents.
 _TIER_ENGINES = {"pro": "opus", "flash": "sonnet", "flashLite": "haiku"}
 # Antigravity has no icon setting for added models, so the name carries a symbol.
@@ -114,11 +118,43 @@ def antigravity_models(
         models.append(
             entry(choice.name.public_id, label, by_ref[ref], choice.engine.key)
         )
+    offered = listed_provider_models(settings, catalog)
+    turns = fair_turns(offered)
+    room = MENU_LIMIT - len(models)
     models.extend(
         entry(model.wire_slug, provider_model_label(settings, model), model)
-        for model in listed_provider_models(settings, catalog)
+        for model in offered
+        if turns[model.provider_model_ref] < room
     )
     return tuple(models)
+
+
+def fair_turns(models: Sequence[CatalogModel]) -> dict[str, int]:
+    """Number the models so every provider gets a place before any gets two.
+
+    Each provider puts its strongest free models forward first. Another variant
+    of a model it already listed, such as ``:auto``, waits until the end.
+    """
+    by_provider: dict[str, list[OfferedModel]] = {}
+    for model in models:
+        offered = OfferedModel(
+            model.provider_model_ref, model.context_window_tokens, free=model.free
+        )
+        by_provider.setdefault(offered.provider, []).append(offered)
+    queue: list[tuple[int, int, str]] = []
+    for position, offers in enumerate(by_provider.values()):
+        ranked = ranked_for(Role.CODER, offers, {})
+        ranked += [model for model in offers if model not in ranked]
+        seen: set[str] = set()
+        variants: set[str] = set()
+        for model in ranked:
+            base = model.name.partition(":")[0]
+            if base in seen:
+                variants.add(model.ref)
+            seen.add(base)
+        ranked.sort(key=lambda model: (model.free is False, model.ref in variants))
+        queue += [(turn, position, model.ref) for turn, model in enumerate(ranked)]
+    return {ref: index for index, (_, _, ref) in enumerate(sorted(queue))}
 
 
 def listed_provider_models(
@@ -136,6 +172,29 @@ def listed_provider_models(
         if model.provider_model_ref not in named
         and is_chat_model(model.provider_model_ref)
     )
+
+
+def models_to_test(
+    settings: Settings, runtime: ModelCatalogPort, per_provider: int
+) -> dict[str, list[str]]:
+    """Each provider's strongest models, without any known to cost money."""
+    offered = [
+        model
+        for model in read_model_catalog(runtime, settings).models
+        if is_chat_model(model.provider_model_ref)
+        and runtime.cached_model_info(
+            *split_provider_model_ref(model.provider_model_ref)
+        )
+    ]
+    picked = {
+        split_provider_model_ref(model.provider_model_ref)[0]: list[str]()
+        for model in offered
+    }
+    for ref in fair_turns([model for model in offered if model.free is not False]):
+        refs = picked[split_provider_model_ref(ref)[0]]
+        if len(refs) < per_provider:
+            refs.append(ref)
+    return picked
 
 
 def provider_model_label(settings: Settings, model: CatalogModel) -> str:
@@ -167,16 +226,20 @@ def antigravity_model_config(models: tuple[AntigravityModel, ...]) -> JsonObject
 def describe_provider_models(
     settings: Settings, runtime: ModelCatalogPort
 ) -> list[JsonObject]:
-    """The rest of the menu, for the preview on OrbitDeck's Lineup page."""
+    """The rest of the menu, for the preview on OrbitDeck's Lineup page.
+
+    ``turn`` tells which ones fit: hiding a name makes room for the next turn.
+    """
+    offered = listed_provider_models(settings, read_model_catalog(runtime, settings))
+    turns = fair_turns(offered)
     return [
         {
             "ref": model.provider_model_ref,
             "label": provider_model_label(settings, model),
             "provider": split_provider_model_ref(model.provider_model_ref)[0],
+            "turn": turns[model.provider_model_ref],
         }
-        for model in listed_provider_models(
-            settings, read_model_catalog(runtime, settings)
-        )
+        for model in offered
     ]
 
 

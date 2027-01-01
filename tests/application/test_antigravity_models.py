@@ -1,10 +1,15 @@
 """The model list Antigravity receives follows the saved mapping."""
 
 import json
+from collections import Counter
+from typing import cast
 
 from orbitdeck.application.antigravity_models import (
+    MENU_LIMIT,
+    AntigravityModel,
     antigravity_model_config,
     antigravity_models,
+    describe_provider_models,
 )
 from orbitdeck.application.lineup import recommended_lineup
 from orbitdeck.application.model_metadata import ProviderModelInfo
@@ -230,3 +235,63 @@ def test_automatic_setup_fills_names_and_keeps_hidden_ones() -> None:
             for key, value in values.items()
         }
     )
+
+
+def _many(**counts: int) -> list[ProviderModelInfo]:
+    return [
+        ProviderModelInfo(f"{provider}/vendor/model-{index:03}")
+        for provider, count in counts.items()
+        for index in range(count)
+    ]
+
+
+def _providers(models: tuple[AntigravityModel, ...]) -> Counter[str]:
+    return Counter(
+        model.model_id.partition("/")[0] for model in models if "/" in model.model_id
+    )
+
+
+def test_every_provider_gets_a_place_in_antigravitys_short_menu() -> None:
+    infos = _many(agnes=5, modelscope=112, orcarouter=183, sealion=1, xkiro=148)
+    models = _models(_settings(MODEL="agnes/vendor/model-000"), *infos)
+    assert len(models) == MENU_LIMIT == 32
+    # 15 places are left after Default and 16 names.
+    assert _providers(models) == {
+        "agnes": 4,
+        "modelscope": 4,
+        "orcarouter": 3,
+        "sealion": 1,
+        "xkiro": 3,
+    }
+
+
+def test_hiding_names_makes_room_for_more_models() -> None:
+    infos = _many(agnes=40, xkiro=40)
+    hidden = json.dumps({"gpt-6-astra": "off", "claude-opus-5-5": "off"})
+    settings = _settings(MODEL="agnes/vendor/model-000", LINEUP=hidden)
+    models = _models(settings, *infos)
+    assert len(models) == MENU_LIMIT
+    assert sum(_providers(models).values()) == 17
+    rows = describe_provider_models(settings, ModelCatalogSnapshot(settings, (*infos,)))
+    assert len(rows) == 80
+    shown = {row["ref"] for row in rows if cast(int, row["turn"]) < 17}
+    assert shown == {model.model_id for model in models if "/" in model.model_id}
+
+
+def test_strong_free_models_go_before_paid_ones_and_repeats() -> None:
+    infos = [
+        ProviderModelInfo("xkiro/moonshotai/kimi-k3.1-pro", free=False),
+        ProviderModelInfo("xkiro/qwen/qwen3-coder", free=True),
+        ProviderModelInfo("xkiro/qwen/qwen3-coder:auto", free=True),
+        ProviderModelInfo("xkiro/a/unknown", free=True),
+    ]
+    settings = _settings(MODEL="agnes/agnes-3.0-pro")
+    rows = describe_provider_models(settings, ModelCatalogSnapshot(settings, (*infos,)))
+    turns = {str(row["ref"]): cast(int, row["turn"]) for row in rows}
+    assert sorted(turns, key=turns.__getitem__) == [
+        "agnes/agnes-3.0-pro",
+        "xkiro/qwen/qwen3-coder",
+        "xkiro/a/unknown",
+        "xkiro/qwen/qwen3-coder:auto",
+        "xkiro/moonshotai/kimi-k3.1-pro",
+    ]
